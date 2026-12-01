@@ -115,6 +115,60 @@ int WSOSYSTEM_DLL_API _stdcall wso_system::getOctScanPatternList(OctPatternDescr
     return 0;
 }
 
+int WSOSYSTEM_DLL_API _stdcall wso_system::getOctScanPatternListForExam(OctPatternDescript* patterns, int buff_size)
+{
+    if (auto* p = OctScanHelper::getInstance(); p) {
+        vector<OctPatternDescript> list;
+        const int count = p->getScanPatternListForExam(list);
+        for (int i = 0; i < count && i < buff_size; i++) {
+            patterns[i] = list[i];
+        }
+        return count;
+    }
+    return 0;
+}
+
+int WSOSYSTEM_DLL_API _stdcall wso_system::getOctScanPatternListForExamByRegion(OctPatternDescript* patterns, int buff_size, EyeRegion region)
+{
+    if (auto* p = OctScanHelper::getInstance(); p) {
+        vector<OctPatternDescript> list;
+        const int count = p->getScanPatternListForExam(list, region);
+        for (int i = 0; i < count && i < buff_size; i++) {
+            patterns[i] = list[i];
+        }
+        return count;
+    }
+    return 0;
+}
+
+int WSOSYSTEM_DLL_API _stdcall wso_system::getOctPatternCodeListForExam(OctPatternCode* codes, int buff_size)
+{
+    if (auto* p = OctScanHelper::getInstance(); p) {
+        vector<OctPatternCode> list;
+        p->getPatternCodeListForExam(list);
+        const int count = (int)list.size();
+        for (int i = 0; i < count && i < buff_size; i++) {
+            codes[i] = list[i];
+        }
+        return count;
+    }
+    return 0;
+}
+
+int WSOSYSTEM_DLL_API _stdcall wso_system::getOctPatternCodeListForExamByRegion(OctPatternCode* codes, int buff_size, EyeRegion region)
+{
+    if (auto* p = OctScanHelper::getInstance(); p) {
+        vector<OctPatternCode> list;
+        p->getPatternCodeListForExam(list, region);
+        const int count = (int)list.size();
+        for (int i = 0; i < count && i < buff_size; i++) {
+            codes[i] = list[i];
+        }
+        return count;
+    }
+    return 0;
+}
+
 int WSOSYSTEM_DLL_API _stdcall wso_system::getOctScanPatternAscanList(int* ascans, int buff_size, OctPatternCode code)
 {
     if (auto* p = OctScanHelper::getInstance(); p) {
@@ -183,6 +237,28 @@ int WSOSYSTEM_DLL_API _stdcall wso_system::getOctScanPatternRangeYList(float* ra
         }
     }
     return 0;
+}
+
+void WSOSYSTEM_DLL_API _stdcall wso_system::getOctScanPatternRangeMinMax(float* x_min, float* x_max, float* y_min, float* y_max, OctPatternCode code)
+{
+    float xMin = 0.0f, xMax = 0.0f, yMin = 0.0f, yMax = 0.0f;
+    if (auto* p = OctScanHelper::getInstance(); p) {
+        p->getPatternRangeMinMax(xMin, xMax, yMin, yMax, code);
+    }
+    *x_min = xMin;
+    *x_max = xMax;
+    *y_min = yMin;
+    *y_max = yMax;
+}
+
+void WSOSYSTEM_DLL_API _stdcall wso_system::getOctScanPatternAngleMinMax(float* angle_min, float* angle_max, OctPatternCode code)
+{
+    float angleMin = 0.0f, angleMax = 0.0f;
+    if (auto* p = OctScanHelper::getInstance(); p) {
+        p->getPatternAngleMinMax(angleMin, angleMax, code);
+    }
+    *angle_min = angleMin;
+    *angle_max = angleMax;
 }
 
 int WSOSYSTEM_DLL_API _stdcall wso_system::getOctDetectorWavelengths(double* wlens)

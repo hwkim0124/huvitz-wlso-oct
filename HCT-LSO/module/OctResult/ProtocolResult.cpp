@@ -227,8 +227,11 @@ bool oct_result::ProtocolResult::importFiles(const std::wstring & dirPath,
 		// return false;
 	}
 
-	int numPreviews = (getScanProtocol().isPreviewCrossLines() ? 2 : 1);
+	int numPreviews = getScanProtocol().getMeasurePreviewNumLines();
+	auto previewType = getScanProtocol().getMeasurePreviewType();
+
 	if (!previewName.empty() && !getPreviewOutput().importImages(numPreviews, dirPath, previewName)) {
+		getPreviewOutput().getDescript().previewType = previewType;
 		// return false;
 	}
 

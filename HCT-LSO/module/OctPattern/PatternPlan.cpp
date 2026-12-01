@@ -186,7 +186,7 @@ bool oct_pattern::PatternPlan::buildPreviewPattern(OctScanProtocol& protocol)
 	bool usePattern = protocol.isPreviewPattern;
 	bool useEnface = protocol.isPhasingEnface;
 
-	OctScanPattern pattern = protocol.measure;
+	OctScanPattern pattern = protocol.preview;
 	OctScanOffset offset = pattern.scanOffset;
 
 	float offsetX = (offset._mmAsUnit ? offset._offsetX : 0.0f);
@@ -201,7 +201,8 @@ bool oct_pattern::PatternPlan::buildPreviewPattern(OctScanProtocol& protocol)
 	updatePatternOffset(pattern, offsetX, offsetY);
 
 	EyeRegion domain = pattern.eyeRegion;
-	OctPatternType type = pattern.patternType;
+	// OctPatternType type = pattern.patternType;
+	OctPatternType type = protocol.measure.previewType;
 
 	int numPoints = pattern.numAscan; 
 	int numLines = pattern.numBscan;
@@ -231,6 +232,8 @@ bool oct_pattern::PatternPlan::buildPreviewPattern(OctScanProtocol& protocol)
 		// A-lines, so they have to lie as close together as in the captured scan: the live
 		// preview takes the A-scan count of the pattern.
 		if (protocol.isFullRangeDomain) {
+			type = pattern.isVerticalScan() ? OctPatternType::VERT_LINE : OctPatternType::LINE;
+			numLines = 1;
 			numPoints = pattern.numAscan;
 		}
 	}
@@ -259,7 +262,6 @@ bool oct_pattern::PatternPlan::buildPreviewPattern(OctScanProtocol& protocol)
 		LogD() << "Pattern frames: " << scan.getNumberOfPatternFrames();
 		LogD() << "HD line repeats: " << scan.getNumberOfRepeatsHD() << ", averaging: " << protocol.isPreviewAveraging;
 	}
-	
 	return true;
 }
 

@@ -29,13 +29,13 @@ namespace oct_pattern
 		int getNumberOfRepeatsHD(void) const;
 
 	protected:
-		virtual void buildPatternPoint(void);
-		virtual void buildPatternLine(bool isVert);
-		virtual void buildPatternCircle(void);
-		virtual void buildPatternCross(void);
-		virtual void buildPatternRadial(void);
-		virtual void buildPatternRaster(bool isVert);
-		virtual void buildPatternCube(bool isVert);
+		void buildPatternPoint(void) override;
+		void buildPatternLine(bool isVert) override;
+		void buildPatternCircle(void) override;
+		void buildPatternCross(void) override;
+		void buildPatternRadial(void) override;
+		void buildPatternRaster(bool isVert) override;
+		void buildPatternCube(bool isVert) override;
 
 		void buildPreviewPoint(void);
 		void buildPreviewHidden(void);

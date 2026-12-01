@@ -30,6 +30,10 @@ namespace WsoNativeLib
         private static extern bool fetchStepMotorStatus(int type, out StepMotorStatus status);
 
         [DllImport(LibraryName)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        private static extern bool refreshStepMotorStatus(int type, out StepMotorStatus status);
+
+        [DllImport(LibraryName)]
         private static extern void connectStepMotorPositionChanged(int type, StepMotorPositionChanged clb);
 
         [DllImport(LibraryName)]
@@ -171,6 +175,15 @@ namespace WsoNativeLib
         public static bool FetchStepMotorStatus(MotorType type, out StepMotorStatus status)
         {
             return fetchStepMotorStatus((int)type, out status);
+        }
+
+        // Reads the status from the board first (one USB control read, so it blocks for that
+        // transaction: keep a polling caller off the UI thread). FetchStepMotorStatus() only
+        // returns the values kept from the last board read. When this returns false the board
+        // read failed and status holds no board values.
+        public static bool RefreshStepMotorStatus(MotorType type, out StepMotorStatus status)
+        {
+            return refreshStepMotorStatus((int)type, out status);
         }
 
         public static void ConnectStepMotorPositionChanged(MotorType type, StepMotorPositionChanged clb)

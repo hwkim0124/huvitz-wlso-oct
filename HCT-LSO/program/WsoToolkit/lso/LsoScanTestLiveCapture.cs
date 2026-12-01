@@ -18,6 +18,7 @@ namespace WsoToolkit
             }
             if (LsoCamera.IsCapturing())
                 return;
+            clearIrSnapshot_(_irSnapshotAttempt);
             if (_alignActive)
                 myCheckAlignMode.IsChecked = false;
             if (IsRetinaPreviewing_())

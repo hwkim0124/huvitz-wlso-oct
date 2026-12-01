@@ -73,16 +73,20 @@ bool oct_pattern::PreviewScan::buildPattern(bool hidden)
 		case RASTER:
 			buildPatternRaster(false);
 			break;
+		case VERT_RASTER:
+			buildPatternRaster(true);
+			break;
 		case CUBE:
 		case ANGIO:
 			buildPatternCube(false);
 			break;
-		case VERT_RASTER:
-			buildPatternRaster(true);
-			break;
 		case VERT_CUBE:
 		case VERT_ANGIO:
 			buildPatternCube(true);
+			break;
+		case MULTI_LINE:
+		case CROSS_LINE:
+			buildPatternCross();
 			break;
 		default:
 			return false;
@@ -636,20 +640,6 @@ void oct_pattern::PreviewScan::buildPreviewMultiLine(bool isVert)
 	float yClose = PATTERN_SCAN_CENTER_Y + radiusY;
 
 	double angle = getScanAngle();
-	if (angle > 0.0) {
-		double radian = degreeToRadian(angle);
-		double radius = (isVert ? radiusY : radiusX);
-		xStart = (float)(radius * cos(radian) * -1.0);
-		yStart = (float)(radius * sin(radian) * -1.0);
-		xClose = (float)(radius * cos(radian) * +1.0);
-		yClose = (float)(radius * sin(radian) * +1.0);
-	}
-
-	xStart += getScanRangeOffsetX(true);
-	xClose += getScanRangeOffsetX(true);
-	yStart += getScanRangeOffsetY(true);
-	yClose += getScanRangeOffsetY(true);
-
 	float xCenter = (xStart + xClose) / 2.0f;
 	float yCenter = (yStart + yClose) / 2.0f;
 
@@ -688,6 +678,23 @@ void oct_pattern::PreviewScan::buildPreviewMultiLine(bool isVert)
 			y2 = (isVert ? yCenter : yClose);
 		}
 
+		if (angle != 0.0) {
+			double radian = degreeToRadian(angle);
+			auto rx1 = (float)(cos(radian) * x1 - sin(radian) * y1);
+			auto ry1 = (float)(sin(radian) * x1 + cos(radian) * y1);
+			auto rx2 = (float)(cos(radian) * x2 - sin(radian) * y2);
+			auto ry2 = (float)(sin(radian) * x2 + cos(radian) * y2);
+			x1 = rx1;
+			y1 = ry1;
+			x2 = rx2;
+			y2 = ry2;
+		}
+
+		x1 += getScanRangeOffsetX(true);
+		x2 += getScanRangeOffsetX(true);
+		y1 += getScanRangeOffsetY(true);
+		y2 += getScanRangeOffsetY(true);
+
 		LineTrace line;
 		line.initLine(TRACE_ID_PREVIEW_MULTI + lidx,
 			OctPoint(x1, y1),
@@ -725,6 +732,23 @@ void oct_pattern::PreviewScan::buildPreviewMultiLine(bool isVert)
 			y1 = (isVert ? yCenter : yStart);
 			y2 = (isVert ? yCenter : yClose);
 		}
+
+		if (angle != 0.0) {
+			double radian = degreeToRadian(angle);
+			auto rx1 = (float)(cos(radian) * x1 - sin(radian) * y1);
+			auto ry1 = (float)(sin(radian) * x1 + cos(radian) * y1);
+			auto rx2 = (float)(cos(radian) * x2 - sin(radian) * y2);
+			auto ry2 = (float)(sin(radian) * x2 + cos(radian) * y2);
+			x1 = rx1;
+			y1 = ry1;
+			x2 = rx2;
+			y2 = ry2;
+		}
+
+		x1 += getScanRangeOffsetX(true);
+		x2 += getScanRangeOffsetX(true);
+		y1 += getScanRangeOffsetY(true);
+		y2 += getScanRangeOffsetY(true);
 
 		LineTrace line;
 		line.initLine(TRACE_ID_PREVIEW_MULTI_HD + lidx,

@@ -25,11 +25,24 @@ namespace wso_system
 		int WSOSYSTEM_DLL_API _stdcall getOctScanPatternCount(bool not_point);
 		int WSOSYSTEM_DLL_API _stdcall getOctScanPatternList(OctPatternDescript* patterns, int buff_size, bool not_point);
 
+		// Patterns offered for a patient exam, in display order: all of them, or those of one eye
+		// region. Each returns how many there are, which can be more than buff_size, so a call
+		// with buff_size 0 asks for the count alone.
+		int WSOSYSTEM_DLL_API _stdcall getOctScanPatternListForExam(OctPatternDescript* patterns, int buff_size);
+		int WSOSYSTEM_DLL_API _stdcall getOctScanPatternListForExamByRegion(OctPatternDescript* patterns, int buff_size, EyeRegion region);
+		int WSOSYSTEM_DLL_API _stdcall getOctPatternCodeListForExam(OctPatternCode* codes, int buff_size);
+		int WSOSYSTEM_DLL_API _stdcall getOctPatternCodeListForExamByRegion(OctPatternCode* codes, int buff_size, EyeRegion region);
+
 		int WSOSYSTEM_DLL_API _stdcall getOctScanPatternAscanList(int* ascans, int buff_size, OctPatternCode code);
 		int WSOSYSTEM_DLL_API _stdcall getOctScanPatternBscanList(int* bscans, int buff_size, OctPatternCode code, int ascans);
 		int WSOSYSTEM_DLL_API _stdcall getOctScanPatternOverlapList(int* overlaps, int buff_size, OctPatternCode code, int ascans, int bscans);
 		int WSOSYSTEM_DLL_API _stdcall getOctScanPatternRangeXList(float* ranges, int buff_size, OctPatternCode code);
 		int WSOSYSTEM_DLL_API _stdcall getOctScanPatternRangeYList(float* ranges, int buff_size, OctPatternCode code);
+		// Smallest and largest scan range of a pattern. All four are 0 for a pattern with none set.
+		void WSOSYSTEM_DLL_API _stdcall getOctScanPatternRangeMinMax(float* x_min, float* x_max, float* y_min, float* y_max, OctPatternCode code);
+		// Smallest and largest scan angle of a pattern, in degrees. Both are 0 for a pattern that
+		// cannot be rotated.
+		void WSOSYSTEM_DLL_API _stdcall getOctScanPatternAngleMinMax(float* angle_min, float* angle_max, OctPatternCode code);
 
 		int WSOSYSTEM_DLL_API _stdcall getOctDetectorWavelengths(double* wlens);
 		double WSOSYSTEM_DLL_API _stdcall getOctAxialPixelResolution(double fwhm, double ref_index);

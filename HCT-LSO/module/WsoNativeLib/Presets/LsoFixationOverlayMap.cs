@@ -4,8 +4,8 @@ using WsoNativeLib.Utils;
 
 namespace WsoNativeLib.Presets
 {
-    // Maps the fixation LCD grid (row 0-319 = Y, column 0-239 = X) onto a W x H preview image:
-    //   x = W/2 + sx*(col-CenterCol)*ScaleX*W/240,  y = H/2 + sy*(row-CenterRow)*ScaleY*H/320
+    // Maps the fixation LCD grid (row 0-319 = X, column 0-239 = Y) onto a W x H preview image:
+    //   x = W/2 + sx*(row-CenterRow)*ScaleX*W/320,  y = H/2 + sy*(col-CenterCol)*ScaleY*H/240
     // with sx/sy = -1 when FlipX/FlipY. ToLcd is the exact inverse, rounded and clamped to the grid.
     //
     // Values come from the [FIXATION_OVERLAY] section of the device INI. Load only reads that
@@ -40,15 +40,15 @@ namespace WsoNativeLib.Presets
 
         public (double X, double Y) ToImage(int row, int col, double width, double height)
         {
-            double x = width / 2.0 + SignX * (col - CenterCol) * PositiveOrOne(ScaleX) * width / LcdCols;
-            double y = height / 2.0 + SignY * (row - CenterRow) * PositiveOrOne(ScaleY) * height / LcdRows;
+            double x = width / 2.0 + SignX * (row - CenterRow) * PositiveOrOne(ScaleX) * width / LcdRows;
+            double y = height / 2.0 + SignY * (col - CenterCol) * PositiveOrOne(ScaleY) * height / LcdCols;
             return (x, y);
         }
 
         public (int Row, int Col) ToLcd(double x, double y, double width, double height)
         {
-            double col = CenterCol + (x - width / 2.0) / (SignX * PositiveOrOne(ScaleX) * width / LcdCols);
-            double row = CenterRow + (y - height / 2.0) / (SignY * PositiveOrOne(ScaleY) * height / LcdRows);
+            double row = CenterRow + (x - width / 2.0) / (SignX * PositiveOrOne(ScaleX) * width / LcdRows);
+            double col = CenterCol + (y - height / 2.0) / (SignY * PositiveOrOne(ScaleY) * height / LcdCols);
             return (RoundClamp(row, LcdRows - 1), RoundClamp(col, LcdCols - 1));
         }
 

@@ -24,11 +24,14 @@ namespace WsoToolkit
         bool _isDraggingStarted = false;
         string _exportRootPath = ".\\results";
         string _openedExamPath = "";
+        private readonly OctLsoPreview _lsoPreview;
 
         public OctAngioModeWindow()
         {
             InitializeComponent();
+            _lsoPreview = new OctLsoPreview(lsoPreview, btnLsoPreview);
 
+            _onCorneaLowerFrameCaptured = new WsoCallback.CorneaCameraFrameCaptured(this.OnCorneaCameraLowerFrameCaptured);
             _onJoystickButtonPressed = new WsoCallback.JoystickButtonPressed(this.OnJoystickButtonPressed);
             _onOptimizeButtonPressed = new WsoCallback.OptimizeButtonPressed(this.OnOptimizeButtonPressed);
 
@@ -42,7 +45,11 @@ namespace WsoToolkit
             _onAutoScanOptimized = new WsoCallback.OctAutoScanOptimized(this.OnOctAutoScanOptimized);
 
             _readyAlign = new ReadyAlignButtons(this, btnReadyOd, btnReadyOs, btnReadyMiddle,
-                enabled => stereoCorneaPreview.IsStageControlEnabled = enabled);
+                enabled =>
+                {
+                    stereoCorneaPreview.IsStageControlEnabled = enabled;
+                    corneaPreview3.IsStageControlEnabled = enabled;
+                });
 
             octScanEnfacePreivew.ChartCenterRelocated = OnChartCenterRelocated;
         }
@@ -67,6 +74,7 @@ namespace WsoToolkit
             ReflectScanPatternSelected(true);
 
             StartCorneaCameraPreview();
+            _lsoPreview.Initialize();
 
             BoardDevice.ConnectJoystickButtonPressed(_onJoystickButtonPressed);
             BoardDevice.ConnectOptimizeButtonPressed(_onOptimizeButtonPressed);
@@ -90,6 +98,7 @@ namespace WsoToolkit
             OctAnalysis.ClearAllDataReports();
             OctAnalysis.ClearAllDataSources();
 
+            _lsoPreview.Close();
             CloseCorneaCameraPreview();
             Thread.Sleep(500);
             Mouse.OverrideCursor = null;
@@ -106,6 +115,11 @@ namespace WsoToolkit
 
         // Operational button event handlers
         /////////////////////////////////////////////////////////////////////////////////////////////
+        private void BtnLsoPreview_Click(object sender, RoutedEventArgs e)
+        {
+            _lsoPreview.Toggle(IsOctScanning());
+        }
+
         private void BtnStartScan_Click(object sender, RoutedEventArgs e)
         {
             Mouse.OverrideCursor = Cursors.Wait;
@@ -115,6 +129,7 @@ namespace WsoToolkit
             }
             else
             {
+                _lsoPreview.Stop();
                 StartOctScanPreview();
             }
             Mouse.OverrideCursor = null;

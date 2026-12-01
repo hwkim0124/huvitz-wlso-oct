@@ -86,6 +86,7 @@ namespace WsoToolkit
             if (reason != null) throw new InvalidOperationException(reason);
             if (DeviceMotors.IsStepMotorMoving(MotorType.LsoFocus))
                 throw new InvalidOperationException("The LSO focus motor is still moving; wait for it to stop and start again.");
+            clearIrSnapshot_(_irSnapshotAttempt);
             stopLiveCapture_();
             if (IsRetinaPreviewing_()) StopRetinaPreview_();
             if (IsColorCameraLive()) PauseColorCameraLive();

@@ -260,8 +260,8 @@ namespace WsoToolkit
             var index = cmbScanPattern.SelectedIndex;
             _octInitParam.patternCode = index switch
             {
-                0 => (IsScanOnRetina == true ? WsoOctDefs.OctPatternCode.MACULAR_POINT : WsoOctDefs.OctPatternCode.CORNEA_POINT),
-                _ => (IsScanOnRetina == true ? WsoOctDefs.OctPatternCode.MACULAR_LINE : WsoOctDefs.OctPatternCode.CORNEA_LINE)
+                0 => (IsScanOnRetina == true ? WsoOctDefs.OctPatternCode.MACULAR_POINT : WsoOctDefs.OctPatternCode.ANTERIOR_POINT),
+                _ => (IsScanOnRetina == true ? WsoOctDefs.OctPatternCode.MACULAR_LINE : WsoOctDefs.OctPatternCode.ANTERIOR_LINE)
             };
             _octInitParam.previewType = index == 0 ? WsoOctDefs.OctPatternType.POINT : WsoOctDefs.OctPatternType.LINE;
 

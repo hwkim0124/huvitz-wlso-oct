@@ -17,7 +17,11 @@ namespace wso_domain
 
 	// Galvanometer 
 	////////////////////////////////////////////////////////////////////////////////////////////
-	constexpr int GALVANO_POSITION_FUNCTION_DEGREE = 5; // 8;
+	constexpr int GALVANO_POSITION_RETINA_DEGREE = 5;
+	constexpr int GALVANO_POSITION_CORNEA_DEGREE = 5;
+	constexpr int GALVANO_POSITION_RETINA_COEFFS_SIZE = 6;
+	constexpr int GALVANO_POSITION_CORNEA_COEFFS_SIZE = 6;
+
 	constexpr int GALVANO_STEP_RANGE_MIN = -32767;
 	constexpr int GALVANO_STEP_RANGE_MAX = +32767;
 	constexpr int GALVANO_STEP_RANGE_SIZE = (GALVANO_STEP_RANGE_MAX - GALVANO_STEP_RANGE_MIN);

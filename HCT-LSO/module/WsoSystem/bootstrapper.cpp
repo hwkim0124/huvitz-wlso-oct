@@ -1,5 +1,7 @@
 #include "pch.h"
 #include "Bootstrapper.h"
+#include "Cam3IrSnapshot.h"
+#include "Cam3IrPreview.h"
 #include "Hardware.h"
 #include "OctScanning.h"
 #include "EyeAlignment.h"
@@ -123,6 +125,7 @@ bool wso_system::Bootstrapper::isWsoSystemInitialized(void) const
 
 void wso_system::Bootstrapper::releaseWsoSystem(void)
 {
+	ir::snapshots().shutdown();
 	if (isWsoSystemInitialized()) {
 		// Stop the aligner (and its frame sink) before the board and camera go away.
 		if (auto* align = EyeAlignment::getInstance(); align) {
@@ -140,6 +143,7 @@ void wso_system::Bootstrapper::releaseWsoSystem(void)
 	}
 
 	impl().isSystemInitialized = false;
+	ir::forgetReleasedPreview();
 	WsoLogInfo("Wso system released");
 	return;
 }

@@ -81,11 +81,11 @@ namespace oct_pattern
 	constexpr int TRACE_ID_PREVIEW_LINE = 2;
 	constexpr int TRACE_ID_PREVIEW_CUBE = 2;
 	constexpr int TRACE_ID_PREVIEW_MULTI = 2;
-	constexpr int TRACE_ID_PREVIEW_LINE_HD = 7;
-	constexpr int TRACE_ID_PREVIEW_MULTI_HD = 7;
+	constexpr int TRACE_ID_PREVIEW_LINE_HD = 6;
+	constexpr int TRACE_ID_PREVIEW_MULTI_HD = 6;
 
-	constexpr int TRACE_ID_ENFACE_START = 13;
-	constexpr int TRACE_ID_ENFACE_CUBE = 13; 
+	constexpr int TRACE_ID_ENFACE_START = 10;
+	constexpr int TRACE_ID_ENFACE_CUBE = 10; 
 
 	constexpr int TRACE_ID_MEASURE_START = 0;
 	constexpr int TRACE_ID_MEASURE_LINE = 0;

@@ -10,7 +10,7 @@ namespace WsoNativeLib
     using static WsoLsoDefs;
     using static WsoLsoScan;
 
-    public static class LsoCamera
+    public static partial class LsoCamera
     {
         const string LibraryName = WsoSystemDllPath;
 

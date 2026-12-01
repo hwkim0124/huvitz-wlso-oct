@@ -116,14 +116,24 @@ bool oct_pattern::PatternScan::buildPattern(bool hidden)
 		buildPatternRadial();
 		break;
 	case OctPatternType::RASTER:
+		buildPatternRaster(false);
+		break;
+	case OctPatternType::VERT_RASTER:
+		buildPatternRaster(true);
+		break;
 	case OctPatternType::CUBE:
 	case OctPatternType::ANGIO:
 		buildPatternCube(false);
 		break;
-	case OctPatternType::VERT_RASTER:
 	case OctPatternType::VERT_CUBE:
 	case OctPatternType::VERT_ANGIO:
 		buildPatternCube(true);
+		break;
+	case OctPatternType::MULTI_LINE:
+		buildPatternMultiLine(false);
+		break;
+	case OctPatternType::VERT_MULTI_LINE:
+		buildPatternMultiLine(true);
 		break;
 	default:
 		return false;
@@ -341,13 +351,13 @@ int oct_pattern::PatternScan::getFrameCapacityFromPoints(int numPoints, int numL
 		// enface has PATTERN_FRAMES_ENFACE_MAX of them (see EnfaceScan::buildEnfaceCube).
 		// Values match the non-enface cube sizes that have been exercised on hardware.
 		if (numPoints >= (int)OctAscanSize::ASCAN_1024) {
-			frameSize = 8; // 4;
+			frameSize = 4; // 8; // 4;
 		}
 		else if (numPoints >= (int)OctAscanSize::ASCAN_512) {
-			frameSize = 16; //  8;
+			frameSize = 8; // 16; //  8;
 		}
 		else {
-			frameSize = 16;
+			frameSize = 8; // 16;
 		}
 	}
 	else
@@ -568,7 +578,7 @@ void oct_pattern::PatternScan::buildPatternPoint(void)
 }
 
 
-void oct_pattern::PatternScan::buildPatternLine(bool isVert, int lineCount)
+void oct_pattern::PatternScan::buildPatternLine(bool isVert)
 {
 	return;
 }
@@ -603,6 +613,10 @@ void oct_pattern::PatternScan::buildPatternCube(bool isVert)
 	return;
 }
 
+void oct_pattern::PatternScan::buildPatternMultiLine(bool isVert)
+{
+	return;
+}
 
 
 PatternScan::PatternScanImpl & oct_pattern::PatternScan::getImpl(void) const

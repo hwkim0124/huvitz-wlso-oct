@@ -3,6 +3,8 @@
 #include "exts_device_lights.h"
 #include "exts_lso_scanner.h"
 #include "CaptureSequence.h"
+#include "Cam3IrSnapshot.h"
+#include "Cam3IrPreview.h"
 #include "Hardware.h"
 
 #include <algorithm>
@@ -1620,7 +1622,7 @@ namespace {
 		// verified all of it. Letting startTriggeredLiveMode run its hardcoded setup on top
 		// would replace exactly those values - the overwrite this work removes - so it is
 		// told to arm only.
-		if (!c.cam->startTriggeredLiveMode(c.req.triggerDelayUs, kPreviewArmTimeoutMs, c.triggerInstalled)) {
+		if (!c.cam->startTriggeredLiveMode(c.req.triggerDelayUs, kPreviewArmTimeoutMs, c.triggerInstalled, ir::beginPreview(c.req))) {
 			setLastCaptureError("preview camera trigger start/arming failed (delayUs="
 				+ std::to_string(c.req.triggerDelayUs) + ", budget "
 				+ std::to_string(kPreviewArmTimeoutMs) + "ms) - see [COLOR-PRV]/[COLOR-CAP] log");
@@ -1741,6 +1743,7 @@ bool WSOSYSTEM_DLL_API __stdcall wso_system::startLsoFundusPreview(const LsoFund
 		const capture::PreviewOps ops = previewOps();
 		const capture::PreviewStep failed = capture::runPreviewStart(s_fundusPreviewState, ops, &ctx);
 		if (failed != capture::PreviewStep::Done) {
+			ir::snapshots().closePreview();
 			// A refused cleanup retains ownership, so stop can retry and start stays busy.
 			s_fundusPreviewActive = !s_fundusPreviewState.teardownPlan().empty();
 			WsoLogWarn("[FUNDUS-PRV] start failed at step " + std::to_string((int)failed));
@@ -1749,10 +1752,12 @@ bool WSOSYSTEM_DLL_API __stdcall wso_system::startLsoFundusPreview(const LsoFund
 
 		s_fundusPreviewActive = true;
 		WsoLogInfo("[FUNDUS-PRV] running (camera armed on trigger, scanner on)");
+		ir::snapshots().admitPreview();
 		return true;
 	}
 	catch (...) {
 		// Nothing here can leak: the driver owns the ledger and rolls it back itself.
+		ir::snapshots().closePreview();
 		setLastCaptureError("unexpected exception in startLsoFundusPreview");
 		return false;
 	}
@@ -1762,6 +1767,7 @@ bool WSOSYSTEM_DLL_API __stdcall wso_system::stopLsoFundusPreview(void)
 {
 	std::lock_guard<std::mutex> lock(s_captureStateLock);
 	try {
+		ir::snapshots().closePreview();
 		if (!s_fundusPreviewActive) {
 			// A preview that never started owns nothing; the legacy mono-preview export and
 			// the free-running Color Live have their own stop paths.
@@ -1796,6 +1802,15 @@ bool WSOSYSTEM_DLL_API __stdcall wso_system::stopLsoFundusPreview(void)
 }
 
 // --- Diagnostics -----------------------------------------------------------------------
+void wso_system::ir::forgetReleasedPreview()
+{
+	std::lock_guard<std::mutex> lock(s_captureStateLock);
+	s_fundusPreviewActive = false;
+	s_hasSavedMono = false;
+	s_hasSavedMonoExt = false;
+	s_fundusPreviewState.armStart();
+}
+
 int WSOSYSTEM_DLL_API __stdcall wso_system::validateLsoFundusCaptureRequest(const LsoFundusCaptureRequest* request, unsigned int* totalFrameCount)
 {
 	CaptureValidationReason reason = CAP_REQ_VALID;

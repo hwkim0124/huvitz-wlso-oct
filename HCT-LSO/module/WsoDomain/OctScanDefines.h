@@ -97,41 +97,60 @@ namespace wso_domain
 	constexpr int TRIGGER_POST_PADDING_POINTS_AT_FASTER = 2;		// 500us // 42
 	constexpr int TRIGGER_POST_PADDING_POINTS_AT_NORMAL = 2;		// 500us // 78
 
+
 	// Pattern description Name
 	/////////////////////////////////////////////////////////////////////////////////////////////
 	constexpr const char* PATTERN_MACULAR_POINT_NAME = "Macular Point";
 	constexpr const char* PATTERN_MACULAR_LINE_NAME = "Macular Line";
 	constexpr const char* PATTERN_MACULAR_CROSS_NAME = "Macular Cross";
-	constexpr const char* PATTERN_MACULAR_CUBE_NAME = "Macular Cube";
 	constexpr const char* PATTERN_MACULAR_RASTER_NAME = "Macular Raster";
 	constexpr const char* PATTERN_MACULAR_RADIAL_NAME = "Macular Radial";
+	constexpr const char* PATTERN_MACULAR_CUBE_NAME = "Macular Cube";
 	constexpr const char* PATTERN_MACULAR_ANGIO_NAME = "Macular Angio";
+	constexpr const char* PATTERN_MACULAR_MULTI_LINE_NAME = "Macular Multi-Line";
+	constexpr const char* PATTERN_MACULAR_CROSS_LINE_NAME = "Macular Cross-Line";
 
 	constexpr const char* PATTERN_DISC_POINT_NAME = "Disc Point";
+	constexpr const char* PATTERN_DISC_LINE_NAME = "Disc Line";
+	constexpr const char* PATTERN_DISC_CROSS_NAME = "Disc Cross";
 	constexpr const char* PATTERN_DISC_RASTER_NAME = "Disc Raster";
 	constexpr const char* PATTERN_DISC_RADIAL_NAME = "Disc Radial";
-	constexpr const char* PATTERN_DISC_CUBE_NAME = "Disc Cube";
 	constexpr const char* PATTERN_DISC_CIRCLE_NAME = "Disc Circle";
+	constexpr const char* PATTERN_DISC_CUBE_NAME = "Disc Cube";
 	constexpr const char* PATTERN_DISC_ANGIO_NAME = "Disc Angio";
+	constexpr const char* PATTERN_DISC_MULTI_LINE_NAME = "Disc Multi-Line";
+	constexpr const char* PATTERN_DISC_CROSS_LINE_NAME = "Disc Cross-Line";
 
+	constexpr const char* PATTERN_FUNDUS_POINT_NAME = "Fundus Point";
 	constexpr const char* PATTERN_FUNDUS_LINE_NAME = "Fundus Line";
 	constexpr const char* PATTERN_FUNDUS_CROSS_NAME = "Fundus Cross";
-	constexpr const char* PATTERN_FUNDUS_CUBE_NAME = "Fundus Cube";
 	constexpr const char* PATTERN_FUNDUS_RASTER_NAME = "Fundus Raster";
+	constexpr const char* PATTERN_FUNDUS_RADIAL_NAME = "Fundus Radial";
+	constexpr const char* PATTERN_FUNDUS_CUBE_NAME = "Fundus Cube";
 	constexpr const char* PATTERN_FUNDUS_ANGIO_NAME = "Fundus Angio";
+	constexpr const char* PATTERN_FUNDUS_MULTI_LINE_NAME = "Fundus Multi-Line";
+	constexpr const char* PATTERN_FUNDUS_CROSS_LINE_NAME = "Fundus Cross-Line";
+	constexpr const char* PATTERN_FUNDUS_FULL_LINE_NAME = "Fundus FR Line";
+	constexpr const char* PATTERN_FUNDUS_FULL_MULTI_NAME = "Fundus FR Multi";
+	constexpr const char* PATTERN_FUNDUS_FULL_CROSS_NAME = "Fundus FR Cross";
 
-	constexpr const char* PATTERN_CORNEA_POINT_NAME = "Anterior Point";
-	constexpr const char* PATTERN_CORNEA_LINE_NAME = "Anterior Line";
-	constexpr const char* PATTERN_CORNEA_RADIAL_NAME = "Anterior Radial";
-	constexpr const char* PATTERN_CORNEA_CUBE_NAME = "Anterior 3D";
+	constexpr const char* PATTERN_ANTERIOR_POINT_NAME = "Anterior Point";
+	constexpr const char* PATTERN_ANTERIOR_LINE_NAME = "Anterior Line";
+	constexpr const char* PATTERN_ANTERIOR_CROSS_NAME = "Anterior Cross";
+	constexpr const char* PATTERN_ANTERIOR_RADIAL_NAME = "Anterior Radial";
+	constexpr const char* PATTERN_ANTERIOR_CUBE_NAME = "Anterior Cube";
+	constexpr const char* PATTERN_ANTERIOR_ANGIO_NAME = "Anterior Angio";
+	constexpr const char* PATTERN_ANTERIOR_CROSS_LINE_NAME = "Anterior Cross-Line";
+	constexpr const char* PATTERN_ANTERIOR_FULL_LINE_NAME = "Anterior FR Line";
+	constexpr const char* PATTERN_ANTERIOR_FULL_RADIAL_NAME = "Anterior FR Radial";
+	constexpr const char* PATTERN_ANTERIOR_FULL_CROSS_NAME = "Anterior FR Cross";
 
-	constexpr const char* PATTERN_ANTERIOR_WIDE_NAME = "Anterior Full";
+	constexpr const char* PATTERN_ANTERIOR_CHAMBER_NAME = "Anterior Chamber";
+	constexpr const char* PATTERN_ANTERIOR_WIDE_NAME = "Anterior Wide";
 	constexpr const char* PATTERN_ANTERIOR_AL_NAME = "Axial Length";
 	constexpr const char* PATTERN_ANTERIOR_LT_NAME = "Lens Thickness";
 	constexpr const char* PATTERN_CALIBRATION_POINT_NAME = "Calibration Point";
 	constexpr const char* PATTERN_TOPOGRAPHY_NAME = "Topography";
-
-
 
 	enum class OctScanSpeed : int {
 		UNKNOWN = 0,
@@ -141,7 +160,6 @@ namespace wso_domain
 		CUSTOM = 4,
 		N_SCAN_SPEED_MODE = 4
 	};
-
 
 	enum class OctCompensationLensMode : int {
 		Zero = 0,
@@ -159,6 +177,8 @@ namespace wso_domain
 		MACULAR_RADIAL = 1005,
 		MACULAR_CUBE = 1007, 
 		MACULAR_ANGIO = 1108,
+		MACULAR_MULTI_LINE = 1009,
+		MACULAR_CROSS_LINE = 1010,
 		DISC_POINT = 2001,
 		DISC_LINE = 2002,
 		DISC_CROSS = 2003,
@@ -167,14 +187,31 @@ namespace wso_domain
 		DISC_CIRCLE = 2006, 
 		DISC_CUBE = 2007, 
 		DISC_ANGIO = 2108, 
+		DISC_MULTI_LINE = 2009,
+		DISC_CROSS_LINE = 2010,
+		FUNDUS_POINT = 3001,
 		FUNDUS_LINE = 3002,
+		FUNDUS_CROSS = 3003,
 		FUNDUS_RASTER = 3004,
+		FUNDUS_RADIAL = 3005,
 		FUNDUS_CUBE = 3007,
 		FUNDUS_ANGIO = 3108, 
-		CORNEA_POINT = 4001,
-		CORNEA_LINE = 4002,
-		CORNEA_RADIAL = 4005,
-		CORNEA_CUBE = 4007,
+		FUNDUS_MULTI_LINE = 3009,
+		FUNDUS_CROSS_LINE = 3010,
+		FUNDUS_FULL_LINE = 3202,
+		FUNDUS_FULL_MULTI = 3209,
+		FUNDUS_FULL_CROSS = 3210,
+		ANTERIOR_POINT = 4001,
+		ANTERIOR_LINE = 4002,
+		ANTERIOR_CROSS = 4003,
+		ANTERIOR_RADIAL = 4005,
+		ANTERIOR_CUBE = 4007,
+		ANTERIOR_ANGIO = 4108,
+		ANTERIOR_CROSS_LINE = 4010,
+		ANTERIOR_FULL_LINE = 4202,
+		ANTERIOR_FULL_RADIAL = 4205,
+		ANTERIOR_FULL_CROSS = 4210,
+		ANTERIOR_CHAMBER = 4302,
 	};
 
 	enum class OctPatternType : int {
@@ -188,11 +225,12 @@ namespace wso_domain
 		CUBE = 7,
 		ANGIO = 8,
 		MULTI_LINE = 9,
-		VERT_LINE = 12, 
-		VERT_RASTER = 14,
-		VERT_CUBE = 17,
-		VERT_ANGIO = 18, 
-		VERT_MULTI_LINE = 19,
+		CROSS_LINE = 10,
+		VERT_LINE = 102, 
+		VERT_RASTER = 104,
+		VERT_CUBE = 107,
+		VERT_ANGIO = 108, 
+		VERT_MULTI_LINE = 109,
 	};
 
 	enum class OctScanDirection : int {
@@ -224,6 +262,7 @@ namespace wso_domain
 		BSCAN_256 = 256,
 		BSCAN_384 = 384,
 		BSCAN_512 = 512,
+		BSCAN_768 = 768,
 		BSCAN_1024 = 1024,
 	};
 

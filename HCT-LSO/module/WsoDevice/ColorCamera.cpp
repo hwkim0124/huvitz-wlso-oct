@@ -4,6 +4,7 @@
 #include "MainBoard.h"
 #include "Spinnaker.h"
 #include "ColorCameraHighDepth.h"
+#include "TriggeredPreviewPump.h"
 
 #include <format>
 #include <chrono> // steady clock
@@ -150,6 +151,7 @@ struct ColorCamera::ColorCameraImpl
 	atomic<bool> hasSavedTriggerDelay{ false };
 	atomic<double> savedTriggerDelayUs{ 0.0 };
 	thread worker;
+	wso_device::detail::TriggeredPreviewPump previewPump;
 
 	int nOffsetFrameCount = 0;
 
@@ -568,6 +570,12 @@ void wso_device::ColorCamera::startLiveMode(void)
 bool wso_device::ColorCamera::startTriggeredLiveMode(unsigned int triggerDelayUs, unsigned int armTimeoutMs,
 	bool triggerAlreadyInstalled)
 {
+	return startTriggeredLiveMode(triggerDelayUs, armTimeoutMs, triggerAlreadyInstalled, {});
+}
+
+bool wso_device::ColorCamera::startTriggeredLiveMode(unsigned int triggerDelayUs, unsigned int armTimeoutMs,
+	bool triggerAlreadyInstalled, const wso_device::detail::TriggeredPreviewTap& tap)
+{
 	if (!isInitiated()) {
 		WsoLogError("[COLOR-PRV] triggered live start refused: camera not initiated");
 		return false;
@@ -612,6 +620,7 @@ bool wso_device::ColorCamera::startTriggeredLiveMode(unsigned int triggerDelayUs
 			WsoLogInfo("[COLOR-PRV] trigger configuration was installed by the preset apply - arming only");
 		}
 
+		impl().previewPump = {tap};
 		impl().getCamera()->BeginAcquisition();
 
 		// Bounded arm verification BEFORE the caller starts the board: a trigger that
@@ -2933,27 +2942,16 @@ void wso_device::ColorCamera::acquireCameraTriggeredLiveData(void)
 			+ " waitMs=" + std::to_string(imageTimeoutMs));
 
 		uint32_t frameCount = 0;
+		auto& pump = impl().previewPump;
 		while (impl().liveMode) {
-			try {
-				impl().rawImage = impl().getCamera()->GetNextImage(imageTimeoutMs);
-			}
-			catch (const Spinnaker::Exception&) {
-				// No trigger within the budget: re-test liveMode and wait again. This is
-				// the normal idle path, so it must not be logged per iteration.
-				continue;
-			}
-
-			try {
+			pump.next<Spinnaker::Exception, Spinnaker::SPINNAKER_ERR_TIMEOUT>(impl().getCamera(), impl().rawImage, imageTimeoutMs, [&] {
 				wso_device::detail::copyCameraFrame(buffer, impl().rawImage, frameSize);
+				return wso_device::detail::TriggeredPreviewFrame{buffer, int32_t(width), int32_t(height), int32_t(flipMode), nPixelFormat, nBytesPerPixel};
+			}, [&](const auto& frame) {
 				++frameCount;
 				unique_lock<mutex> lock(impl().mutexLock);
-				CallbackRegistry::getInstance()->runColorCameraFrameCaptured(buffer, width, height, frameCount, flipMode, nPixelFormat, nBytesPerPixel);
-			}
-			catch (...) {
-				impl().rawImage->Release();
-				throw;
-			}
-			impl().rawImage->Release();
+				CallbackRegistry::getInstance()->runColorCameraFrameCaptured(frame.bits, frame.width, frame.height, frameCount, frame.flip, frame.format, frame.bpp);
+			});
 		}
 
 		WsoLogInfo("[COLOR-PRV] triggered live end frames=" + std::to_string(frameCount));

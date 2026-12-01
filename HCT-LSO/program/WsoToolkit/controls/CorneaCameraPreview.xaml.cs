@@ -159,6 +159,15 @@ namespace WsoToolkit.controls
             };
         }
 
+        public void CallbackCorneaCameraFrame(byte[] pixels, int width, int height)
+        {
+            // Toolkit dispatches the managed copy; only pin it for this synchronous render.
+            var pin = System.Runtime.InteropServices.GCHandle.Alloc(pixels,
+                System.Runtime.InteropServices.GCHandleType.Pinned);
+            try { CallbackCorneaCameraFrame(pin.AddrOfPinnedObject(), width, height); }
+            finally { pin.Free(); }
+        }
+
         public void CallbackCorneaCameraFrame(nint data, int width, int height)
         {
             if (data == 0) return;

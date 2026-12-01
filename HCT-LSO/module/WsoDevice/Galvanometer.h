@@ -53,10 +53,10 @@ namespace wso_device
 		std::uint32_t getTriggerForePaddings(OctScanSpeed speed);
 		std::uint32_t getTriggerPostPaddings(OctScanSpeed speed);
 
-		void setRetinaPositionFunctionCoefficientsX(double coeffs[GALVANO_POSITION_FUNCTION_DEGREE]);
-		void setCorneaPositionFunctionCoefficientsX(double coeffs[GALVANO_POSITION_FUNCTION_DEGREE]);
-		void setRetinaPositionFunctionCoefficientsY(double coeffs[GALVANO_POSITION_FUNCTION_DEGREE]);
-		void setCorneaPositionFunctionCoefficientsY(double coeffs[GALVANO_POSITION_FUNCTION_DEGREE]);
+		void setRetinaPositionFunctionCoefficientsX(double coeffs[GALVANO_POSITION_RETINA_COEFFS_SIZE]);
+		void setCorneaPositionFunctionCoefficientsX(double coeffs[GALVANO_POSITION_CORNEA_COEFFS_SIZE]);
+		void setRetinaPositionFunctionCoefficientsY(double coeffs[GALVANO_POSITION_RETINA_COEFFS_SIZE]);
+		void setCorneaPositionFunctionCoefficientsY(double coeffs[GALVANO_POSITION_CORNEA_COEFFS_SIZE]);
 
 		TraceProfile* getTraceProfile(int traceId);
 		bool setTraceProfile(int traceId, short forePadd, short numPoints, short postPadd, short numRepeats);

@@ -8,6 +8,7 @@
 namespace wso_device
 {
 	class MainBoard;
+	namespace detail { struct TriggeredPreviewTap; }
 
 	class SpinnakerCamera
 	{
@@ -49,6 +50,8 @@ namespace wso_device
 		// With it set, this only begins the acquisition and verifies arming.
 		bool startTriggeredLiveMode(unsigned int triggerDelayUs, unsigned int armTimeoutMs,
 			bool triggerAlreadyInstalled = false);
+		bool startTriggeredLiveMode(unsigned int triggerDelayUs, unsigned int armTimeoutMs,
+			bool triggerAlreadyInstalled, const detail::TriggeredPreviewTap& tap);
 
 		void startSingleFrameLiveMode(void);
 		void startFrameSeqROILiveMode(void);

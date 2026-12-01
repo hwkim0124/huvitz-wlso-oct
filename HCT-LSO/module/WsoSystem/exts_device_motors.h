@@ -12,6 +12,12 @@ namespace wso_system
 		// Step Motors 
 		///////////////////////////////////////////////////////////////////////////////////////////
 		bool WSOSYSTEM_DLL_API __stdcall fetchStepMotorStatus(MotorType type, StepMotorStatus* status);
+
+		// Reads the motor status from the board (one USB control read), then fills status like
+		// fetchStepMotorStatus(), which only returns the values kept from the last board read.
+		// Returns false without writing status when the board read fails.
+		bool WSOSYSTEM_DLL_API __stdcall refreshStepMotorStatus(MotorType type, StepMotorStatus* status);
+
 		void WSOSYSTEM_DLL_API __stdcall connectStepMotorPositionChanged(MotorType type, StepMotorPositionChanged clb);
 		void WSOSYSTEM_DLL_API __stdcall releaseStepMotorPositionChanged(MotorType type);
 

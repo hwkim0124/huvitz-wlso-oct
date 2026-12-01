@@ -23,13 +23,13 @@ namespace oct_pattern
 		virtual bool buildPattern(bool hidden=false);
 
 	protected:
-		virtual void buildPatternPoint(void);
-		virtual void buildPatternLine(bool isVert, int lineCount = 0);
-		virtual void buildPatternCircle(void);
-		virtual void buildPatternCross(void);
-		virtual void buildPatternRadial(void);
-		virtual void buildPatternRaster(bool isVert);
-		virtual void buildPatternCube(bool isVert);
+		void buildPatternPoint(void) override;
+		void buildPatternLine(bool isVert) override;
+		void buildPatternCircle(void) override;
+		void buildPatternCross(void) override;
+		void buildPatternRadial(void) override;
+		void buildPatternRaster(bool isVert) override;
+		void buildPatternCube(bool isVert) override;
 
 	private:
 		struct MeasureScanImpl;

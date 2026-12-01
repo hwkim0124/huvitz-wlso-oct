@@ -96,7 +96,12 @@
                             <Button x:Name="myBtImageAdjust" Style="{StaticResource ButtonM1Style}" Content="Image Adjust" Margin="8,0,0,0" Click="myBtImageAdjust_Click"/>
                             <!-- Draft postprocessing review (a TIFF or the latest capture): debayer, WB, median, 8-bit. -->
                             <Button x:Name="myBtPostProcess" Style="{StaticResource ButtonM1Style}" Content="Post Process" Margin="8,0,0,0" Click="myBtPostProcess_Click"/>
+                            <CheckBox x:Name="myCheckLsoScanDebug" Style="{StaticResource CheckBoxStyle}"
+                                      Content="LSO Scan Debug 저장" Margin="16,0,0,0" VerticalAlignment="Center"
+                                      Checked="myCheckLsoScanDebug_Changed" Unchecked="myCheckLsoScanDebug_Changed"/>
                         </StackPanel>
+                        <TextBlock x:Name="myTxtLsoScanDebugPaths" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="myTxtLsoScanDebugStatus" TextWrapping="Wrap"/>
                         <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                             <CheckBox x:Name="myCheckAlignGuide" Style="{StaticResource CheckBoxStyle}" Content="Align Guide" VerticalAlignment="Center"
                                       IsChecked="False" Checked="myCheckAlignGuide_CheckedNUnchecked" Unchecked="myCheckAlignGuide_CheckedNUnchecked"/>
@@ -111,6 +116,8 @@
                             <ToggleButton x:Name="myToggleZoomView" Content="Zoom View" Width="96" Height="26" Margin="8,0,0,0" VerticalAlignment="Center"
                                           ToolTip="Opens the Zoom Area View: drag the ROI label on the preview to move it, or Select Area to draw a new one."
                                           Click="myToggleZoomView_Click"/>
+                            <Button x:Name="myBtGetIrPreview" Content="Get IR Preview" Style="{StaticResource ButtonM1Style}" Margin="8,0,0,0"
+                                    ToolTip="View the IR frame held before the last ordinary Capture." Click="myBtGetIrPreview_Click"/>
                         </StackPanel>
                     </StackPanel>
                 </GroupBox>
@@ -182,8 +189,8 @@
                         <Label Grid.Row="1" Grid.Column="0" Content="Col :" Style="{StaticResource LabelStyle}"/>
                         <Slider x:Name="mySliderFixationCol" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" VerticalAlignment="Center" TickFrequency="1" LargeChange="1" SmallChange="1" IsSnapToTickEnabled="True" AutoToolTipPlacement="BottomRight" ValueChanged="mySliderFixationCol_ValueChanged"/>
                         <TextBox x:Name="myTbFixationCol" Grid.Row="1" Grid.Column="4" Style="{StaticResource TextBoxS2Style}" HorizontalAlignment="Center" KeyDown="myTbFixationCol_KeyDown"/>
-                        <RadioButton x:Name="myRbSideOD" Grid.Row="2" Grid.Column="0" GroupName="groupFixationEyeSide" Content="OD" Style="{StaticResource RadioButtonStyle}" IsChecked="True"/>
-                        <RadioButton x:Name="myRbSideOS" Grid.Row="2" Grid.Column="1" GroupName="groupFixationEyeSide" Content="OS" Style="{StaticResource RadioButtonStyle}"/>
+                        <RadioButton x:Name="myRbSideOD" Grid.Row="2" Grid.Column="0" GroupName="groupFixationEyeSide" Content="OD" Style="{StaticResource RadioButtonStyle}" IsChecked="True" Checked="myLsoScanDebugEye_Changed"/>
+                        <RadioButton x:Name="myRbSideOS" Grid.Row="2" Grid.Column="1" GroupName="groupFixationEyeSide" Content="OS" Style="{StaticResource RadioButtonStyle}" Checked="myLsoScanDebugEye_Changed"/>
                         <Button x:Name="myBtFixationFundus" Grid.Row="2" Grid.Column="2" Content="Fundus" Style="{StaticResource ButtonS1Style}" Width="50" Click="myBtFixationFundus_Click" ToolTip="LCD centre: row 160, col 120 (both eyes)"/>
                         <Button x:Name="myBtFixationMarcular" Grid.Row="2" Grid.Column="3" Content="Macular" Style="{StaticResource ButtonS1Style}" Width="56" Click="myBtFixationMarcular_Click" ToolTip="LCD centre: row 160, col 120 (both eyes)"/>
                         <Button x:Name="myBtFixationDisc" Grid.Row="2" Grid.Column="4" Content="Disc" Style="{StaticResource ButtonS1Style}" Width="50" Click="myBtFixationDisc_Click" ToolTip="Optic-disc preset of the system configuration for the selected eye (OD / OS)"/>

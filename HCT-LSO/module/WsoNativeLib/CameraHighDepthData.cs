@@ -89,12 +89,28 @@ namespace WsoNativeLib
             int channels = rgb ? 3 : 1;
             if (pixels.Length != checked(width * height * channels))
                 throw new ArgumentException("TIFF dimensions do not match the pixels.", nameof(pixels));
-            BitmapSource bitmap = BitmapSource.Create(width, height, 96, 96,
-                rgb ? PixelFormats.Rgb48 : PixelFormats.Gray16, null, pixels, checked(width * channels * 2));
-            var encoder = new TiffBitmapEncoder { Compression = TiffCompressOption.None };
-            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            var encoder = CreateEncoder(new TiffBitmapEncoder { Compression = TiffCompressOption.None },
+                width, height, pixels, rgb ? PixelFormats.Rgb48 : PixelFormats.Gray16, checked(width * channels * 2));
             using var stream = File.Create(path);
             encoder.Save(stream);
+        }
+
+        // Lossless either way: PNG for preview frames, uncompressed TIFF for fundus frames.
+        internal static void WriteImage(Stream stream, int width, int height, byte[] pixels, PixelFormat format, int stride,
+            bool png) =>
+            CreateEncoder(png ? new PngBitmapEncoder() : new TiffBitmapEncoder { Compression = TiffCompressOption.None },
+                width, height, pixels, format, stride).Save(stream);
+
+        private static BitmapEncoder CreateEncoder(BitmapEncoder encoder, int width, int height, Array pixels,
+            PixelFormat format, int stride)
+        {
+            BitmapSource bitmap = BitmapSource.Create(width, height, 96, 96, format, null, pixels, stride);
+            // WIC's 24-bit TIFF/PNG input is BGR. Swap the channel order losslessly when
+            // the camera supplies RGB; leave its original array and hash unchanged.
+            if (format == PixelFormats.Rgb24)
+                bitmap = new FormatConvertedBitmap(bitmap, PixelFormats.Bgr24, null, 0);
+            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            return encoder;
         }
     }
 }

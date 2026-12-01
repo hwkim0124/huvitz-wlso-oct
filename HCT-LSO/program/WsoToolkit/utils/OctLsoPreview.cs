@@ -1,27 +1,33 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using WsoNativeLib;
 using WsoNativeLib.Presets;
 using WsoToolkit.controls;
-using WsoToolkit.utils;
 using static WsoNativeLib.WsoDevice;
 using static WsoNativeLib.WsoLsoDefs;
 using static WsoNativeLib.WsoLsoScan;
 
-namespace WsoToolkit
+namespace WsoToolkit.utils
 {
     // LSO aiming preview with the Preview preset, the same one-call LsoScanTestWindow's Start Scan runs.
-    public partial class OctSignalTestWindow
+    internal sealed class OctLsoPreview
     {
+        private readonly ColorCameraPreview _preview;
+        private readonly Button _button;
         private readonly LsoScanTestModel _lsoModel = new LsoScanTestModel();
-        private WsoCallback.ColorCameraFrameCaptured? _onLsoFrameCaptured;
         private volatile bool _isLsoFramePending = false;
 
-        private void initLsoPreview_()
+        public OctLsoPreview(ColorCameraPreview preview, Button button)
+        {
+            _preview = preview;
+            _button = button;
+        }
+
+        public void Initialize()
         {
             var issues = new List<string>();
             string? seeded = LsoPreviewPresetSeed.Load(_lsoModel.ModePresets, LsoScanTestModel.DefaultConfigIniPath);
@@ -32,9 +38,8 @@ namespace WsoToolkit
             issues.AddRange(_lsoModel.ModePresets.DrainIssues());
             _lsoModel.LoadConfigFromIniFile();
 
-            lsoPreview.Image.SetDefaultAdjustPreset(_lsoModel.ImageAdjust.ToParam());
-            _onLsoFrameCaptured = new WsoCallback.ColorCameraFrameCaptured(this.OnLsoFrameCaptured);
-            lsoPreview.LiveCallback = _onLsoFrameCaptured;
+            _preview.Image.SetDefaultAdjustPreset(_lsoModel.ImageAdjust.ToParam());
+            _preview.LiveCallback = OnLsoFrameCaptured;
 
             if (issues.Count > 0)
             {
@@ -43,26 +48,37 @@ namespace WsoToolkit
             }
         }
 
-        private void releaseLsoPreview_()
+        public void Close()
         {
-            lsoPreview.StopPreview();
-            lsoPreview.CloseAdjustmentWindow();
+            Stop();
+            _preview.LiveCallback = null;
+            _preview.CloseAdjustmentWindow();
         }
 
-        private void BtnLsoPreview_Click(object sender, RoutedEventArgs e)
+        public void Stop()
         {
-            if (lsoPreview.IsPreviewing())
-            {
-                lsoPreview.StopPreview();
-            }
-            else
-            {
-                startLsoPreview_();
-            }
-            btnLsoPreview.Content = lsoPreview.IsPreviewing() ? "Stop Preview" : "Start Preview";
+            _preview.StopPreview();
+            _button.Content = "Start Preview";
         }
 
-        private void startLsoPreview_()
+        public void Toggle(bool isOctScanning = false)
+        {
+            if (_preview.IsPreviewing())
+            {
+                Stop();
+                return;
+            }
+            if (isOctScanning)
+            {
+                MsgBoxUtil.ShowWarning("Stop the OCT scan before starting LSO preview.");
+                return;
+            }
+
+            Start();
+            _button.Content = _preview.IsPreviewing() ? "Stop Preview" : "Start Preview";
+        }
+
+        private void Start()
         {
             LsoModePreset preset = _lsoModel.ModePresets.Preview;
             if (!LsoModeTrajectory.TryLoad(preset.Scan, out short[]? table, out string issue, out _)
@@ -87,7 +103,7 @@ namespace WsoToolkit
             }
 
             LsoCamera.GetCameraParameters(out LsoColorCameraSettingParam cameraReadBack);
-            lsoPreview.PlayPreview(ColorPreviewMonoMode.SensorMono8,
+            _preview.PlayPreview(ColorPreviewMonoMode.SensorMono8,
                 LsoFundusRequestFactory.BuildPreviewRequest(preset, ColorMonoPreviewMode.SensorMono8,
                     cameraReadBack, DeviceLights.GetLightIntensity(preset.Light.Led)));
         }
@@ -103,12 +119,15 @@ namespace WsoToolkit
             Marshal.Copy(data, frameData, 0, frameData.Length);
             _isLsoFramePending = true;
 
-            Dispatcher.BeginInvoke(() =>
+            _preview.Dispatcher.BeginInvoke(() =>
             {
                 try
                 {
-                    lsoPreview.UpdateFramerate();
-                    lsoPreview.CallbackLsoScanFrameImage(frameData, width, height, 1, nFlipMode, nPixelFormat, nBytesPerPixel);
+                    if (_preview.IsPreviewing())
+                    {
+                        _preview.UpdateFramerate();
+                        _preview.CallbackLsoScanFrameImage(frameData, width, height, 1, nFlipMode, nPixelFormat, nBytesPerPixel);
+                    }
                 }
                 finally
                 {

@@ -27,6 +27,7 @@ namespace WsoToolkit
         FocusMotorWindow? _focusMotorWindow = null;
         StageMotorWindow? _stageMotorWindow = null;
         private bool _isWindowLoaded = false;
+        private readonly OctLsoPreview _lsoPreview;
 
         DispatcherTimer _timer = new DispatcherTimer();
 
@@ -34,6 +35,7 @@ namespace WsoToolkit
         public OctSignalTestWindow()
         {
             InitializeComponent();
+            _lsoPreview = new OctLsoPreview(lsoPreview, btnLsoPreview);
 
             // The left and right cornea frames go to the stereo preview's own callbacks.
             _onRetinaCameraFrameCaptured = new WsoCallback.RetinaCameraFrameCaptured(this.OnRetinaCameraFrameCaptured);
@@ -74,7 +76,7 @@ namespace WsoToolkit
             BoardDevice.ConnectJoystickButtonPressed(_onJoystickButtonPressed);
             BoardDevice.ConnectOptimizeButtonPressed(_onOptimizeButtonPressed);
             StartCorneaCameraPreview();
-            initLsoPreview_();
+            _lsoPreview.Initialize();
             _isWindowLoaded = true;
 
             _timer.Interval = TimeSpan.FromMilliseconds(100);
@@ -102,11 +104,16 @@ namespace WsoToolkit
             BoardDevice.ReleaseOptimizeButtonPressed();
 
             CancelOctScanning(false);
-            releaseLsoPreview_();
+            _lsoPreview.Close();
             CloseCorneaCameraPreview();
 
             Thread.Sleep(500);
             Mouse.OverrideCursor = null;
+        }
+
+        private void BtnLsoPreview_Click(object sender, RoutedEventArgs e)
+        {
+            _lsoPreview.Toggle();
         }
 
         private void OnTimerTick(object? sender, EventArgs e)

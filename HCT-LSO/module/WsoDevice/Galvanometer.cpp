@@ -13,6 +13,12 @@
 using namespace wso_device;
 using namespace wso_board;
 
+// The position functions index their coefficient arrays by degree, highest power first.
+static_assert(GALVANO_POSITION_RETINA_COEFFS_SIZE == GALVANO_POSITION_RETINA_DEGREE + 1,
+	"Retina position function needs degree + 1 coefficients");
+static_assert(GALVANO_POSITION_CORNEA_COEFFS_SIZE == GALVANO_POSITION_CORNEA_DEGREE + 1,
+	"Cornea position function needs degree + 1 coefficients");
+
 
 struct Galvanometer::GalvanometerImpl
 {
@@ -29,10 +35,10 @@ struct Galvanometer::GalvanometerImpl
 	std::uint32_t forePadds[3];
 	std::uint32_t postPadds[3];
 
-	double retinaPositionFunctionCoeffsX[GALVANO_POSITION_FUNCTION_DEGREE];
-	double corneaPositionFunctionCoeffsX[GALVANO_POSITION_FUNCTION_DEGREE];
-	double retinaPositionFunctionCoeffsY[GALVANO_POSITION_FUNCTION_DEGREE];
-	double corneaPositionFunctionCoeffsY[GALVANO_POSITION_FUNCTION_DEGREE];
+	double retinaPositionFunctionCoeffsX[GALVANO_POSITION_RETINA_COEFFS_SIZE];
+	double corneaPositionFunctionCoeffsX[GALVANO_POSITION_CORNEA_COEFFS_SIZE];
+	double retinaPositionFunctionCoeffsY[GALVANO_POSITION_RETINA_COEFFS_SIZE];
+	double corneaPositionFunctionCoeffsY[GALVANO_POSITION_CORNEA_COEFFS_SIZE];
 
 	vector<TraceProfile> traceProfiles;
 
@@ -81,37 +87,53 @@ void wso_device::Galvanometer::initializeGalvanometer(void)
 	impl().initiated = true;
 
 	/*
-	double xRetinaCoeffs[GALVANO_POSITION_FUNCTION_DEGREE] = {
+	double xRetinaCoeffs[GALVANO_POSITION_RETINA_COEFFS_SIZE] = {
 		1.4410187436827788e-06, -9.7133441484331052e-20, -0.00011985701023880836, 6.4674054049174615e-18, 0.0028552466717464307, -1.0430290493911516e-16, 0.66944698562503657, 1.8456898150141549e-16
 	};
 
-	double yRetinaCoeffs[GALVANO_POSITION_FUNCTION_DEGREE] = {
+	double yRetinaCoeffs[GALVANO_POSITION_RETINA_COEFFS_SIZE] = {
 		1.4623770940168971e-06, -6.9165776219763975e-20, -0.00012335554136967943, 3.6829185051551137e-18, 0.0028881275879500323, -5.9318454642637446e-17, 0.68738835283477329, 8.4979040753390628e-17
 	};
 
-	double xCorneaCoeffs[GALVANO_POSITION_FUNCTION_DEGREE] = {
+	double xCorneaCoeffs[GALVANO_POSITION_CORNEA_COEFFS_SIZE] = {
 		2.8877598008545472e-07, -5.2958064497304126e-20, 1.733657564647471e-05, -9.3165194010950477e-19, 0.0017106442380195397, 2.9964659245129259e-17, 0.53901998508231752, -1.8046256185991158e-17
 	};
 
-	double yCorneaCoeffs[GALVANO_POSITION_FUNCTION_DEGREE] = {
+	double yCorneaCoeffs[GALVANO_POSITION_CORNEA_COEFFS_SIZE] = {
 		3.9484961372912463e-07, 3.8841787253834272e-19, 1.3405609824851101e-05, -1.6076132093176448e-17, 0.0017142318572031768, 1.5137119801673921e-16, 0.52497030846982484, -3.6192091564353036e-17
 	};
 	*/
 
-	double xRetinaCoeffs[GALVANO_POSITION_FUNCTION_DEGREE] = {
+	// Previous retina coefficients: 5 terms (4th degree), from when the coefficient arrays held 5 values.
+	/*
+	double xRetinaCoeffs[GALVANO_POSITION_RETINA_COEFFS_SIZE] = {
 		-4e-05, -2e-05, 0.0007, 0.6045, 0.0016
 	};
 
-	double yRetinaCoeffs[GALVANO_POSITION_FUNCTION_DEGREE] = {
+	double yRetinaCoeffs[GALVANO_POSITION_RETINA_COEFFS_SIZE] = {
 		2e-05, -0.0001, -0.0006, 0.6033, -0.0002
 	};
+	*/
 
-	double xCorneaCoeffs[GALVANO_POSITION_FUNCTION_DEGREE] = {
-		5e-6, 0.0003, -0.0008, 0.4676, 0.0097
+	// 5th-degree fit, highest power first: retina arc position (mm) -> galvo mechanical angle (deg).
+	// Fitted on the Zemax folded-path sweep in LSO_OCT_Galvo_Retina_Anterior_Final.xlsx
+	// (retina radius 12 mm, galvo within +/-3.8 deg). Valid for +/-12.4 mm in X and +/-12.2 mm in Y.
+	// The sweep is odd-symmetric, so the even and constant terms are zero.
+	double xRetinaCoeffs[GALVANO_POSITION_RETINA_COEFFS_SIZE] = {
+		2.365640477080e-07, 0.0, -1.238468112816e-04, 0.0, 3.192687701167e-01, 0.0
 	};
 
-	double yCorneaCoeffs[GALVANO_POSITION_FUNCTION_DEGREE] = {
-		5e-06, 0.0003, -3e-05, 0.4647, -0.0048
+	double yRetinaCoeffs[GALVANO_POSITION_RETINA_COEFFS_SIZE] = {
+		2.979560350442e-07, 0.0, -1.374673726801e-04, 0.0, 3.253257122203e-01, 0.0
+	};
+
+	// The cornea fits are 4th degree; the leading 0.0 is the unused 5th-degree term.
+	double xCorneaCoeffs[GALVANO_POSITION_CORNEA_COEFFS_SIZE] = {
+		0.0, 5e-6, 0.0003, -0.0008, 0.4676, 0.0097
+	};
+
+	double yCorneaCoeffs[GALVANO_POSITION_CORNEA_COEFFS_SIZE] = {
+		0.0, 5e-06, 0.0003, -3e-05, 0.4647, -0.0048
 	};
 
 	setRetinaPositionFunctionCoefficientsX(xRetinaCoeffs);
@@ -143,11 +165,11 @@ short wso_device::Galvanometer::getStepXatRetina(float mm)
 {
 	double pos;
 	double angle = 0.0;
-	int degree = GALVANO_POSITION_FUNCTION_DEGREE;
+	int degree = GALVANO_POSITION_RETINA_DEGREE;
 
 	pos = mm * impl().scaleX;
-	for (int i = 0; i < degree; i++) {
-		angle += (pow(pos, i) * impl().retinaPositionFunctionCoeffsX[degree - i - 1]);
+	for (int i = 0; i <= degree; i++) {
+		angle += (pow(pos, i) * impl().retinaPositionFunctionCoeffsX[degree - i]);
 	}
 
 	//angle = pos;
@@ -163,11 +185,11 @@ short wso_device::Galvanometer::getStepXatCornea(float mm)
 {
 	double pos;
 	double angle = 0.0;
-	int degree = GALVANO_POSITION_FUNCTION_DEGREE;
+	int degree = GALVANO_POSITION_CORNEA_DEGREE;
 
 	pos = mm * impl().scaleX;
-	for (int i = 0; i < degree; i++) {
-		angle += (pow(pos, i) * impl().corneaPositionFunctionCoeffsX[degree - i - 1]);
+	for (int i = 0; i <= degree; i++) {
+		angle += (pow(pos, i) * impl().corneaPositionFunctionCoeffsX[degree - i]);
 	}
 
 	int nStep = (int)(floor(((angle / 5.0) * GALVANO_STEP_RANGE_HALF) + 0.5));
@@ -193,11 +215,11 @@ short wso_device::Galvanometer::getStepYatRetina(float mm)
 {
 	double pos;
 	double angle = 0.0;
-	int degree = GALVANO_POSITION_FUNCTION_DEGREE;
+	int degree = GALVANO_POSITION_RETINA_DEGREE;
 
 	pos = mm * impl().scaleY;
-	for (int i = 0; i < degree; i++) {
-		angle += (pow(pos, i) * impl().retinaPositionFunctionCoeffsY[degree - i - 1]);
+	for (int i = 0; i <= degree; i++) {
+		angle += (pow(pos, i) * impl().retinaPositionFunctionCoeffsY[degree - i]);
 	}
 
 	//angle = pos;
@@ -213,11 +235,11 @@ short wso_device::Galvanometer::getStepYatCornea(float mm)
 {
 	double pos;
 	double angle = 0.0;
-	int degree = GALVANO_POSITION_FUNCTION_DEGREE;
+	int degree = GALVANO_POSITION_CORNEA_DEGREE;
 
 	pos = mm * impl().scaleY;
-	for (int i = 0; i < degree; i++) {
-		angle += (pow(pos, i) * impl().corneaPositionFunctionCoeffsY[degree - i - 1]);
+	for (int i = 0; i <= degree; i++) {
+		angle += (pow(pos, i) * impl().corneaPositionFunctionCoeffsY[degree - i]);
 	}
 
 	int nStep = (int)(floor(((angle / 5.0) * GALVANO_STEP_RANGE_HALF) + 0.5));
@@ -298,36 +320,36 @@ std::uint32_t wso_device::Galvanometer::getTriggerPostPaddings(OctScanSpeed spee
 }
 
 
-void wso_device::Galvanometer::setRetinaPositionFunctionCoefficientsX(double coeffs[GALVANO_POSITION_FUNCTION_DEGREE])
+void wso_device::Galvanometer::setRetinaPositionFunctionCoefficientsX(double coeffs[GALVANO_POSITION_RETINA_COEFFS_SIZE])
 {
-	for (int i = 0; i < GALVANO_POSITION_FUNCTION_DEGREE; i++) {
+	for (int i = 0; i < GALVANO_POSITION_RETINA_COEFFS_SIZE; i++) {
 		impl().retinaPositionFunctionCoeffsX[i] = coeffs[i];
 	}
 	return;
 }
 
 
-void wso_device::Galvanometer::setCorneaPositionFunctionCoefficientsX(double coeffs[GALVANO_POSITION_FUNCTION_DEGREE])
+void wso_device::Galvanometer::setCorneaPositionFunctionCoefficientsX(double coeffs[GALVANO_POSITION_CORNEA_COEFFS_SIZE])
 {
-	for (int i = 0; i < GALVANO_POSITION_FUNCTION_DEGREE; i++) {
+	for (int i = 0; i < GALVANO_POSITION_CORNEA_COEFFS_SIZE; i++) {
 		impl().corneaPositionFunctionCoeffsX[i] = coeffs[i];
 	}
 	return;
 }
 
 
-void wso_device::Galvanometer::setRetinaPositionFunctionCoefficientsY(double coeffs[GALVANO_POSITION_FUNCTION_DEGREE])
+void wso_device::Galvanometer::setRetinaPositionFunctionCoefficientsY(double coeffs[GALVANO_POSITION_RETINA_COEFFS_SIZE])
 {
-	for (int i = 0; i < GALVANO_POSITION_FUNCTION_DEGREE; i++) {
+	for (int i = 0; i < GALVANO_POSITION_RETINA_COEFFS_SIZE; i++) {
 		impl().retinaPositionFunctionCoeffsY[i] = coeffs[i];
 	}
 	return;
 }
 
 
-void wso_device::Galvanometer::setCorneaPositionFunctionCoefficientsY(double coeffs[GALVANO_POSITION_FUNCTION_DEGREE])
+void wso_device::Galvanometer::setCorneaPositionFunctionCoefficientsY(double coeffs[GALVANO_POSITION_CORNEA_COEFFS_SIZE])
 {
-	for (int i = 0; i < GALVANO_POSITION_FUNCTION_DEGREE; i++) {
+	for (int i = 0; i < GALVANO_POSITION_CORNEA_COEFFS_SIZE; i++) {
 		impl().corneaPositionFunctionCoeffsY[i] = coeffs[i];
 	}
 	return;
@@ -708,7 +730,7 @@ bool wso_device::Galvanometer::scanRepeatX(int traceId, int repeats, short offse
 	}
 
 	UsbComm& usbComm = getMainBoard()->getUsbComm();
-	if (usbComm.GalvanoRasterX(traceId, repeats, offsetY, offsetX)) {
+	if (usbComm.GalvanoRasterX(traceId, repeats, offsetX, offsetY)) {
 		return true;
 	}
 	return false;
@@ -727,7 +749,7 @@ bool wso_device::Galvanometer::scanRepeatY(int traceId, int repeats, short offse
 	}
 
 	UsbComm& usbComm = getMainBoard()->getUsbComm();
-	if (usbComm.GalvanoRasterY(traceId, repeats, offsetY, offsetX)) {
+	if (usbComm.GalvanoRasterY(traceId, repeats, offsetX, offsetY)) {
 		return true;
 	}
 	return false;
@@ -746,7 +768,7 @@ bool wso_device::Galvanometer::scanRepeatFastX(int traceId, int repeats, short o
 	}
 
 	UsbComm& usbComm = getMainBoard()->getUsbComm();
-	if (usbComm.GalvanoRasterFastX(traceId, repeats, offsetY, offsetX)) {
+	if (usbComm.GalvanoRasterFastX(traceId, repeats, offsetX, offsetY)) {
 		return true;
 	}
 	return false;
@@ -765,7 +787,7 @@ bool wso_device::Galvanometer::scanRepeatFastY(int traceId, int repeats, short o
 	}
 
 	UsbComm& usbComm = getMainBoard()->getUsbComm();
-	if (usbComm.GalvanoRasterFastY(traceId, repeats, offsetY, offsetX)) {
+	if (usbComm.GalvanoRasterFastY(traceId, repeats, offsetX, offsetY)) {
 		return true;
 	}
 	return false;

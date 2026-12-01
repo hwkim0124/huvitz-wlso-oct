@@ -1771,10 +1771,10 @@ bool wso_device::UsbComm::GalvanoSlewXY(short x, short y)
 	MsgCommand* msg = getMsgCommand(CommandType::GALVO_SLEWXY, 4);
 
 	// X, Y motor switched. 
-	// msg->packet.galv2.s1 = x;
-	// msg->packet.galv2.s2 = y;
-	msg->packet.galv2.s1 = y;
-	msg->packet.galv2.s2 = x;
+	msg->packet.galv2.s1 = x;
+	msg->packet.galv2.s2 = y;
+	// msg->packet.galv2.s1 = y;
+	// msg->packet.galv2.s2 = x;
 
 	attachCRC(msg->packet.galv2.crc);
 	return sendMsgCmd(msg);

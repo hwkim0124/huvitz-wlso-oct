@@ -1,6 +1,7 @@
 #pragma once
 
 #include "WsoSystem2.h"
+#include "Cam3IrSnapshotResult.h"
 
 
 namespace wso_system
@@ -174,6 +175,11 @@ namespace wso_system
 		// board (off/on twice per transition).
 		bool WSOSYSTEM_DLL_API __stdcall startLsoFundusPreview(const LsoFundusPreviewRequest* request, ColorCameraFrameCaptured cb);
 		bool WSOSYSTEM_DLL_API __stdcall stopLsoFundusPreview(void);
+		Cam3IrSnapshotResult WSOSYSTEM_DLL_API __stdcall freezeLsoFundusIrSnapshot(uint64_t* attemptId);
+		Cam3IrSnapshotResult WSOSYSTEM_DLL_API __stdcall getLsoFundusIrSnapshot(uint64_t attemptId, uint8_t* dst,
+			uint32_t capacity, uint32_t* side, uint32_t* requiredBytes);
+		Cam3IrSnapshotResult WSOSYSTEM_DLL_API __stdcall clearLsoFundusIrSnapshot(uint64_t expectedAttemptId);
+		Cam3IrSnapshotResult WSOSYSTEM_DLL_API __stdcall invalidateLsoFundusIrSnapshotContext();
 
 		// --- Diagnostics: request gates and the deterministic race seam ---------------------
 		// validate* run the same request-only rules the one-call runs, with no device access,

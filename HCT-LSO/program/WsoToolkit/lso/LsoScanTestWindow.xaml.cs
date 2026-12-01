@@ -43,7 +43,9 @@ namespace WsoToolkit
 
             InitializeComponent();
 
+            invalidateIrSnapshot_();
             initSetting_();
+            initScanDebug_();
             LightControlState.Changed += onLightStateChanged_;
             initLsoFocusMotor_();
             initRetMirrorMotor_();
@@ -60,6 +62,8 @@ namespace WsoToolkit
 
         private void Window_Closed(object sender, EventArgs e)
         {
+            invalidateIrSnapshot_();
+            _debugClosing = true;
             LightControlState.Changed -= onLightStateChanged_;
             stopLiveCapture_();
             // Stop a running capture one-call first (cancels + joins the native worker).
@@ -67,6 +71,7 @@ namespace WsoToolkit
             {
                 LsoCamera.StopColorCapture();
             }
+            completeManualScanDebug_(ColorCaptureStage.Cancelled, null);
 
             myColorPreview.CloseAdjustmentWindow();
 
@@ -122,31 +127,6 @@ namespace WsoToolkit
             }
 
             ShowRetinaPreview_();
-        }
-
-        private void myBtCapture_Click(object sender, RoutedEventArgs e)
-        {
-            stopLiveCapture_();
-            System.Console.WriteLine("myBtCapture_Click");
-            if (LsoCamera.IsCapturing())
-            {
-                return; // capture one-call in progress
-            }
-            if (IsRetinaPreviewing_())
-            {
-                StopRetinaPreview_();
-            }
-
-            ShowColorPreview_();
-
-            if (IsColorCameraLive())
-            {
-                PauseColorCameraLive();
-            }
-
-            readyToCapture_();
-
-            StartColorCameraOriginal();
         }
 
         private void myBtCorneaStart_Click(object sender, RoutedEventArgs e)

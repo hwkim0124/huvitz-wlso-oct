@@ -86,15 +86,10 @@ int oct_result::PreviewOutput::importImages(int numImages, const std::wstring & 
 	}
 	*/
 
-	if (importImage(0, dirName, prefix)) {
-		count++;
-	}
-	if (importImage(1, dirName, prefix)) {
-		count++;
-	}
-
-	if (count >= 2) {
-		getDescript().previewType = OctPatternType::CROSS;
+	for (count = 0; count < numImages; count++) {
+		if (!importImage(count, dirName, prefix)) {
+			// break;
+		}
 	}
 
 	LogD() << "Preview images imported, count: " << count;

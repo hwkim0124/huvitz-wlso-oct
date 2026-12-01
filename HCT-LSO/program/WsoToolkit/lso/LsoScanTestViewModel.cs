@@ -456,9 +456,8 @@ namespace WsoToolkit
         private StepMotorStatus _lsoFilterMotorStatus = new();
         private StepMotorPositionChanged _onLsoFilterPositionChanged;
 
-        private volatile bool _corneaLeftPending = false;
-        private volatile bool _corneaRightPending = false;
-        private volatile bool _corneaLowerPending = false;
+        private readonly int[] _corneaPending = new int[3];
+        private readonly int[] _corneaFrameSequence = new int[3];
 
 
         private void initSetting_()
@@ -562,7 +561,9 @@ namespace WsoToolkit
                 _scanTestModel.ModePresets.Capture.FafOption);
         }
 
-        public bool StartColorCameraOriginal()
+        public bool StartColorCameraOriginal() => startColorCameraOriginal_(null);
+
+        private bool startColorCameraOriginal_(ManualDebugCapture? debugCapture)
         {
             // New moves are refused by StageJog while capturing; this stops one already in flight.
             StageJog.StopAll();
@@ -669,8 +670,15 @@ namespace WsoToolkit
                 FlatField = new LsoCaptureFlatField { File = prepared.FlatField?.Path ?? string.Empty },
             };
             _captureReflectedLight = correction;
+            if (debugCapture != null)
+            {
+                submitManualScanDebug_(debugCapture, prepared, focusPosition, correction, reflectedNote);
+                System.Threading.Volatile.Write(ref _manualDebugCapture, debugCapture);
+            }
             var stage = LsoCamera.StartFundusCapture(ref prepared.Request,
                 _onColorCaptureImageCaptured, _onColorCaptureCompleted);
+            if (debugCapture != null)
+                debugCapture.NativeStarted = stage == ColorCaptureStage.Ok;
             refreshLightControls_();
             if (stage != ColorCaptureStage.Ok)
             {
@@ -787,6 +795,7 @@ namespace WsoToolkit
 
         public void StartCorneaCameraPreview()
         {
+            setDebugAnteriorPreviews_(true);
             corneaPreview1.CameraType = CameraType.IrCorneaLeft;
             corneaPreview2.CameraType = CameraType.IrCorneaRight;
             corneaPreview3.CameraType = CameraType.IrCorneaLower;
@@ -803,12 +812,14 @@ namespace WsoToolkit
             corneaPreview2.IsStageControlEnabled = true;
             corneaPreview3.IsStageControlEnabled = true;
 
-            CorneaCamera.StartPreview(_onCorneaLeftFrameCaptured, _onCorneaRightFrameCaptured, _onCorneaLowerFrameCaptured);
+            if (!CorneaCamera.StartPreview(_onCorneaLeftFrameCaptured, _onCorneaRightFrameCaptured, _onCorneaLowerFrameCaptured))
+                setDebugAnteriorPreviews_(false);
             updateCorneaButtonLabel_();
         }
 
         public void CloseCorneaCameraPreview()
         {
+            setDebugAnteriorPreviews_(false);
             CorneaCamera.ClosePreview();
             updateCorneaButtonLabel_();
         }
@@ -850,8 +861,12 @@ namespace WsoToolkit
                 return;
             }
 
-            myColorPreview.LiveCallback = _onColorLiveFrameCaptured;
-            myColorPreview.PlayPreview(ColorPreviewMonoMode.SensorMono8, buildFundusPreviewRequest_());
+            var request = buildFundusPreviewRequest_();
+            beginDebugIrPreview_(request);
+            myColorPreview.LiveCallback = OnIrAimingFrameCaptured;
+            myColorPreview.PlayPreview(ColorPreviewMonoMode.SensorMono8, request);
+            if (!IsRetinaPreviewing_())
+                setDebugIrPreview_(null);
             refreshLightControls_();
             updateScanButtonLabel_();
         }
@@ -860,6 +875,7 @@ namespace WsoToolkit
         // applies the restore illumination, and restores camera params.
         private void StopRetinaPreview_()
         {
+            setDebugIrPreview_(null);
             myColorPreview.StopPreview();
             refreshLightControls_();
             updateScanButtonLabel_();
@@ -1827,7 +1843,15 @@ namespace WsoToolkit
 
         // Color Live 
         private void OnColorCameraFrameCaptured(IntPtr data, int width, int height, int frameCount, int nFlipMode, int nPixelFormat, int nBytesPerPixel)
+            => handleColorCameraFrame_(data, width, height, frameCount, nFlipMode, nPixelFormat, nBytesPerPixel, false);
+
+        private void OnIrAimingFrameCaptured(IntPtr data, int width, int height, int frameCount, int nFlipMode, int nPixelFormat, int nBytesPerPixel)
+            => handleColorCameraFrame_(data, width, height, frameCount, nFlipMode, nPixelFormat, nBytesPerPixel, true);
+
+        private void handleColorCameraFrame_(IntPtr data, int width, int height, int frameCount,
+            int nFlipMode, int nPixelFormat, int nBytesPerPixel, bool aiming)
         {
+            int ticket = aiming ? debugPreviewTicket_(DebugIrSlot) : 0;
             // 이전 프레임이 아직 UI에서 처리 중이면 이번 프레임은 버려서 Dispatcher 큐 적체를 방지한다.
             if (_isColorLiveFramePending)
             {
@@ -1838,6 +1862,8 @@ namespace WsoToolkit
 
             byte[] frameData = new byte[totalBytes];
             Marshal.Copy(data, frameData, 0, totalBytes);
+            retainDebugPreview_(DebugIrSlot, ticket, frameData, width, height, nBytesPerPixel,
+                nPixelFormat, nFlipMode, frameCount);
             rememberAlignFrame_(frameData, width, height, nBytesPerPixel, nPixelFormat);
 
             int channel = 1;
@@ -1905,6 +1931,9 @@ namespace WsoToolkit
             var refl = _captureReflectedLight;
             LsoFlatField? flat = _captureFlatField;
             byte[]? uncorrected = refl != null || flat != null ? (byte[])frameData.Clone() : null;
+            var debugCapture = System.Threading.Volatile.Read(ref _manualDebugCapture);
+            int debugOrdinal = debugCapture == null ? 0 : offerDebugFundusFrame_(debugCapture, uncorrected ?? frameData,
+                width, height, nBytesPerPixel, nPixelFormat, nFlipMode, frameCount, needsCopy: uncorrected == null);
             int bitDepth = nPixelFormat == (int)ColorPixelFormat.BayerRG12Packed ? 12 : 16;
             bool reflApplied = false;
             string reflSkipped = string.Empty;
@@ -1953,6 +1982,8 @@ namespace WsoToolkit
             {
                 uncorrected = null;
             }
+            if (debugCapture != null)
+                recordDebugFrameProcessing_(debugCapture, debugOrdinal, reflApplied, reflSkipped, flatApplied);
             LsoCaptureRecord? frameRecord = _captureRecord?.ForFrame(frameCount + 1, totalFrameCount, nFlipMode, bitDepth,
                 reflApplied, reflSkipped, flatApplied);
 
@@ -1988,10 +2019,14 @@ namespace WsoToolkit
                 return;
             }
 
+            var stage = (ColorCaptureStage)result;
+            var irAttempt = stage == ColorCaptureStage.Ok ? null : _irSnapshotAttempt;
+            irAttempt?.Retire();
+            completeManualScanDebug_(stage, framesAcquired);
             Dispatcher.BeginInvoke(new Action(async () =>
             {
                 int liveGeneration = _liveCaptureGeneration;
-                var stage = (ColorCaptureStage)result;
+                clearIrSnapshot_(irAttempt);
                 System.Console.WriteLine($"Color capture completed: {stage}, frames={framesAcquired}");
                 if (stage != ColorCaptureStage.Ok && stage != ColorCaptureStage.Cancelled)
                 {
@@ -2073,49 +2108,38 @@ namespace WsoToolkit
         // Cornea Cameras
 
         private void OnCorneaCameraLeftFrameCaptured(nint data, int width, int height)
-        {
-            if (data == 0) return;
-
-            // Update GUI preview control asynchronously.
-            corneaPreview1.MarkFrameCaptured();
-            if (_corneaLeftPending) return;
-
-            _corneaLeftPending = true;
-            // Update GUI preview control asynchronously.
-            Dispatcher.BeginInvoke(() => {
-                corneaPreview1.CallbackCorneaCameraFrame(data, width, height);
-                _corneaLeftPending = false;
-            }, DispatcherPriority.Background);
-        }
+            => handleCorneaFrame_(1, corneaPreview1, data, width, height);
 
         private void OnCorneaCameraRightFrameCaptured(nint data, int width, int height)
-        {
-            if (data == 0) return;
-
-            corneaPreview2.MarkFrameCaptured();
-            if (_corneaRightPending) return;
-
-            _corneaRightPending = true;
-            // Update GUI preview control asynchronously.
-            Dispatcher.BeginInvoke(() => {
-                corneaPreview2.CallbackCorneaCameraFrame(data, width, height);
-                _corneaRightPending = false;
-            }, DispatcherPriority.Background);
-        }
+            => handleCorneaFrame_(2, corneaPreview2, data, width, height);
 
         private void OnCorneaCameraLowerFrameCaptured(nint data, int width, int height)
+            => handleCorneaFrame_(0, corneaPreview3, data, width, height);
+
+        private void handleCorneaFrame_(int slot, WsoToolkit.controls.CorneaCameraPreview preview,
+            nint data, int width, int height)
         {
-            if (data == 0) return;
-
-            corneaPreview3.MarkFrameCaptured();
-            if (_corneaLowerPending) return;
-
-            _corneaLowerPending = true;
-            // Update GUI preview control asynchronously.
-            Dispatcher.BeginInvoke(() => {
-                corneaPreview3.CallbackCorneaCameraFrame(data, width, height);
-                _corneaLowerPending = false;
-            }, DispatcherPriority.Background);
+            int ticket = debugPreviewTicket_(slot);
+            if (data == 0 || width <= 0 || height <= 0 || (long)width * height > int.MaxValue) return;
+            preview.MarkFrameCaptured();
+            if (System.Threading.Interlocked.Exchange(ref _corneaPending[slot], 1) != 0) return;
+            try
+            {
+                var pixels = new byte[width * height];
+                Marshal.Copy(data, pixels, 0, pixels.Length);
+                retainDebugPreview_(slot, ticket, pixels, width, height, 1, (int)ColorPixelFormat.Mono8, 0,
+                    ticket == 0 ? 0 : System.Threading.Interlocked.Increment(ref _corneaFrameSequence[slot]));
+                Dispatcher.BeginInvoke(() =>
+                {
+                    try { preview.CallbackCorneaCameraFrame(pixels, width, height); }
+                    finally { System.Threading.Volatile.Write(ref _corneaPending[slot], 0); }
+                }, DispatcherPriority.Background);
+            }
+            catch (Exception ex)
+            {
+                System.Threading.Volatile.Write(ref _corneaPending[slot], 0);
+                System.Console.WriteLine($"[LSO-CORNEA] Could not deliver the frame: {ex.Message}");
+            }
         }
 
         #endregion Callbacks

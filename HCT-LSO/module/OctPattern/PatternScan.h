@@ -83,12 +83,13 @@ namespace oct_pattern
 
  	protected:
 		virtual void buildPatternPoint(void);
-		virtual void buildPatternLine(bool isVert, int lineCount=0);
+		virtual void buildPatternLine(bool isVert);
 		virtual void buildPatternCircle(void);
 		virtual void buildPatternCross(void);
 		virtual void buildPatternRadial(void);
 		virtual void buildPatternRaster(bool isVert);
 		virtual void buildPatternCube(bool isVert);
+		virtual void buildPatternMultiLine(bool isVert);
 
 	private:
 		struct PatternScanImpl;

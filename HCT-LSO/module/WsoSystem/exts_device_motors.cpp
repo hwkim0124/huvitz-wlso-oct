@@ -14,6 +14,17 @@ bool WSOSYSTEM_DLL_API __stdcall wso_system::fetchStepMotorStatus(MotorType type
 	return false;
 }
 
+bool WSOSYSTEM_DLL_API __stdcall wso_system::refreshStepMotorStatus(MotorType type, StepMotorStatus* status)
+{
+	if (auto* motor = Hardware::getInstance()->getStepMotor(type); motor) {
+		// fetchStatus() only copies the kept values; updateStatus() is the board read.
+		if (motor->updateStatus()) {
+			return motor->fetchStatus(status);
+		}
+	}
+	return false;
+}
+
 void WSOSYSTEM_DLL_API __stdcall wso_system::connectStepMotorPositionChanged(MotorType type, StepMotorPositionChanged clb)
 {
 	Hardware::getInstance()->connectStepMotorPositionChanged(type, clb);

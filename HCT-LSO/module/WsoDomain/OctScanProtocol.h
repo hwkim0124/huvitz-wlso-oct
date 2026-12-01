@@ -119,7 +119,7 @@ namespace wso_domain
 			auto& measure = this->measure;
 			measure.patternCode = param.patternCode;
 			measure.patternType = OctScanHelper::getPatternType(param.patternCode, param.scanDirection);
-			measure.previewType = OctScanHelper::getPreviewType(param.previewType, param.scanDirection);
+			measure.previewType = OctScanHelper::getPreviewType(param.patternCode, param.previewType, param.scanDirection);
 			measure.eyeRegion = OctScanHelper::getPatternRegion(param.patternCode);
 
 			measure.rangeX = act_rangeX;
@@ -167,11 +167,13 @@ namespace wso_domain
 			preview.scanSpeed = param.scanSpeed;
 			preview.scanOffset.set(param.scanOffsetX, param.scanOffsetY, param.scanAngle, param.scanScaleX, param.scanScaleY);
 
+			preview.eyeRegion = OctScanHelper::getPatternRegion(param.patternCode);
+
 			this->isInitialScan = param.isFirstScanOnSide;
 			this->isPhasingEnface = param.isPhasingEnface;
 			this->isNotFocusAlign = param.isNotFocusAlign;
 			this->isNotImageGrabbing = param.isNotImageGrabbing;
-			this->isFullRangeDomain = param.isFullRangeDomain;
+			this->isFullRangeDomain = param.isFullRangeDomain || measure.isFullRangePattern();
 
 			// Kept within the supported range, so the protocol records the count actually used.
 			int averageSize = param.previewAverageSize;
@@ -284,6 +286,38 @@ namespace wso_domain
 			return preview.scanSpeed;
 		}
 
+		OctPatternType getMeasurePreviewType(void) {
+			if (isPreviewMultiLines()) {
+				return measure.isVerticalScan() ? OctPatternType::VERT_MULTI_LINE : OctPatternType::MULTI_LINE;
+			}
+			else if (isPreviewCrossLines()) {
+				return OctPatternType::CROSS_LINE;
+			}	
+			else {
+				return measure.isVerticalScan() ? OctPatternType::VERT_LINE : OctPatternType::LINE;
+			}
+		}	
+
+		int getMeasurePreviewNumLines(void) {
+			if (isPreviewMultiLines()) {
+				return 4;
+			}
+			else if (isPreviewCrossLines()) {
+				return 2;
+			}
+			else {
+				return 1;
+			}
+		}
+
+		bool isPreviewLine(void) const {
+			return preview.patternType == OctPatternType::LINE || preview.patternType == OctPatternType::VERT_LINE;
+		}
+
+		bool isPreviewMultiLines(void) const {
+			return preview.patternType == OctPatternType::MULTI_LINE || preview.patternType == OctPatternType::VERT_MULTI_LINE;
+		}
+
 		bool isPreviewCrossLines(void) const {
 			return measure.previewType == OctPatternType::CROSS;
 		}
@@ -342,6 +376,10 @@ namespace wso_domain
 
 		bool isRadialScan(void) const {
 			return measure.isRadialPattern();
+		}
+
+		bool isFullRangeScan(void) const {
+			return measure.isFullRangePattern();
 		}
 
 		bool isPreviewOverlapped(void) const {

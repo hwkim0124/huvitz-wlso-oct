@@ -68,6 +68,20 @@ namespace WsoNativeLib
         [DllImport(LibraryName)]
         private static extern int getOctScanPatternList([Out] WsoOctScan.OctScanPattern[] patterns, int buff_size, [MarshalAs(UnmanagedType.I1)] bool not_point);
 
+        // Each returns how many there are, which can be more than buff_size; a null buffer with
+        // buff_size 0 asks for the count alone.
+        [DllImport(LibraryName)]
+        private static extern int getOctScanPatternListForExam([Out] WsoOctScan.OctScanPattern[]? patterns, int buff_size);
+
+        [DllImport(LibraryName)]
+        private static extern int getOctScanPatternListForExamByRegion([Out] WsoOctScan.OctScanPattern[]? patterns, int buff_size, WsoDomain.EyeRegion region);
+
+        [DllImport(LibraryName)]
+        private static extern int getOctPatternCodeListForExam([Out] OctPatternCode[]? codes, int buff_size);
+
+        [DllImport(LibraryName)]
+        private static extern int getOctPatternCodeListForExamByRegion([Out] OctPatternCode[]? codes, int buff_size, WsoDomain.EyeRegion region);
+
         [DllImport(LibraryName)]
         private static extern int getOctScanPatternAscanList([Out] int[] ascans, int buff_size, int code);
 
@@ -82,6 +96,12 @@ namespace WsoNativeLib
 
         [DllImport(LibraryName)]
         private static extern int getOctScanPatternRangeYList([Out] float[] ranges, int buff_size, int code);
+
+        [DllImport(LibraryName)]
+        private static extern void getOctScanPatternRangeMinMax(out float x_min, out float x_max, out float y_min, out float y_max, int code);
+
+        [DllImport(LibraryName)]
+        private static extern void getOctScanPatternAngleMinMax(out float angle_min, out float angle_max, int code);
 
         [DllImport(LibraryName)]
         private static extern int getOctDetectorWavelengths([Out] double[] wlens);
@@ -217,6 +237,52 @@ namespace WsoNativeLib
             return getOctScanPatternList(patterns, buff_size, not_point);
         }
 
+        // Patterns offered for a patient exam, in display order: all of them, or those of one
+        // eye region. The array comes back holding exactly the patterns found.
+        public static int GetOctScanPatternListForExam(out WsoOctScan.OctScanPattern[] patterns)
+        {
+            int count = getOctScanPatternListForExam(null, 0);
+            patterns = new WsoOctScan.OctScanPattern[count];
+            if (count > 0)
+            {
+                getOctScanPatternListForExam(patterns, count);
+            }
+            return count;
+        }
+
+        public static int GetOctScanPatternListForExam(out WsoOctScan.OctScanPattern[] patterns, WsoDomain.EyeRegion region)
+        {
+            int count = getOctScanPatternListForExamByRegion(null, 0, region);
+            patterns = new WsoOctScan.OctScanPattern[count];
+            if (count > 0)
+            {
+                getOctScanPatternListForExamByRegion(patterns, count, region);
+            }
+            return count;
+        }
+
+        public static bool GetOctPatternCodeListForExam(out OctPatternCode[] codes)
+        {
+            int count = getOctPatternCodeListForExam(null, 0);
+            codes = new OctPatternCode[count];
+            if (count > 0)
+            {
+                getOctPatternCodeListForExam(codes, count);
+            }
+            return count > 0;
+        }
+
+        public static bool GetOctPatternCodeListForExam(out OctPatternCode[] codes, WsoDomain.EyeRegion region)
+        {
+            int count = getOctPatternCodeListForExamByRegion(null, 0, region);
+            codes = new OctPatternCode[count];
+            if (count > 0)
+            {
+                getOctPatternCodeListForExamByRegion(codes, count, region);
+            }
+            return count > 0;
+        }
+
         public static int GetOctScanPatternAscanList(int[] ascans, int buff_size, OctPatternCode code)
         {
             return getOctScanPatternAscanList(ascans, buff_size, (int)code);
@@ -246,6 +312,19 @@ namespace WsoNativeLib
             ranges = new float[count];
             Array.Copy(_floatBuff, ranges, count);
             return count;
+        }
+
+        // Smallest and largest scan range of a pattern. All four are 0 for a pattern with none set.
+        public static void GetOctScanPatternRangeMinMax(out float x_min, out float x_max, out float y_min, out float y_max, OctPatternCode code)
+        {
+            getOctScanPatternRangeMinMax(out x_min, out x_max, out y_min, out y_max, (int)code);
+        }
+
+        // Smallest and largest scan angle of a pattern, in degrees. Both are 0 for a pattern that
+        // cannot be rotated.
+        public static void GetOctScanPatternAngleMinMax(out float angle_min, out float angle_max, OctPatternCode code)
+        {
+            getOctScanPatternAngleMinMax(out angle_min, out angle_max, (int)code);
         }
 
         public static int GetOctDetectorWavelengths(out double[] wlens)

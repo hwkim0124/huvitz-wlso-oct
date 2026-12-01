@@ -987,19 +987,30 @@ bool oct_scan::ScanGrab::triggerLineTracesToEnface(int frameIdx)
 		return false;
 	}
 
-	int offsetX = frame->getPositionIntervalX();
-	int offsetY = frame->getPositionIntervalY();
-	int numLines = frame->getLineTraceListSize();
-
 	LineTrace* line = frame->getLineTraceFirst();
 	if (line == nullptr) {
 		LogD() << "Empty frame to trigger enface, frameIdx: " << frameIdx;
 		return false;
 	}
 
-	short firstX = line->getPositionX(0);
-	short firstY = line->getPositionY(0);
+	int offsetX = frame->getPositionIntervalX();
+	int offsetY = frame->getPositionIntervalY();
+	int numLines = frame->getNumberOfLineTraces(false);
+
+	auto traceId = line->getTraceId();
+	short firstX = line->getPositionFirstX();
+	short firstY = line->getPositionFirstY();
+	short lastX = line->getPositionLastX();
+	short lastY = line->getPositionLastY();
+	float x1 = line->getStartX();
+	float y1 = line->getStartY();
+	float x2 = line->getCloseX();
+	float y2 = line->getCloseY();
 	bool res = true;
+
+	// LogD() << "Trigger enface line, trace-id: " << traceId << ", frame_idx : " << frameIdx << ", n_lines : " << numLines;
+	// LogD() << "Galvano x-move, pos1: " << firstX << ", pos2: " << lastX << ", interval: " << offsetX << ", x1: " << x1 << " = > x2: " << x2;
+	// LogD() << "Galvano y-move, pos1: " << firstY << ", pos2: " << lastY << ", interval: " << offsetY << ", y1: " << y1 << " = > y2: " << y2;
 
 	impl().galvano->slewMoveXY(firstX, firstY);
 	res = triggerTraceProfile(*line, numLines, offsetX, offsetY);
@@ -1110,7 +1121,7 @@ int oct_scan::ScanGrab::processGrabBufferToEnface(int frameIdx, int buffIdx)
 
 	res = getUsb3Grabber()->grabEnfaceProcessWait(buffIdx, numLines);
 	if (res) {
-		// LogD() << "Preview buffer grabbed, buffIdx: " << buffIdx << ", numLines: " << numLines;
+		LogD() << "Enface buffer grabbed, buffIdx: " << buffIdx << ", numLines: " << numLines;
 	}
 	else {
 		LogD() << "Grab enface usb3 buffer failed!, buffIdx: " << buffIdx << ", numLines: " << numLines;

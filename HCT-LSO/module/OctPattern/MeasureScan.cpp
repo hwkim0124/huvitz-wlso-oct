@@ -66,23 +66,26 @@ bool oct_pattern::MeasureScan::buildPattern(bool hidden)
 	case RASTER:
 		buildPatternRaster(false);
 		break;
+	case VERT_RASTER:
+		buildPatternRaster(true);
+		break;
 	case CUBE:
 	case ANGIO:
 		buildPatternCube(false);
 		break;
-	case VERT_RASTER:
-		buildPatternRaster(true);
-		break;
 	case VERT_CUBE:
 	case VERT_ANGIO:
 		buildPatternCube(true);
+		break;
+	case MULTI_LINE:
+	case CROSS_LINE:
+		buildPatternCross();
 		break;
 	default:
 		return false;
 	}
 	return true;
 }
-
 
 void oct_pattern::MeasureScan::buildPatternPoint(void)
 {
@@ -112,8 +115,7 @@ void oct_pattern::MeasureScan::buildPatternPoint(void)
 	return;
 }
 
-
-void oct_pattern::MeasureScan::buildPatternLine(bool isVert, int lineCount)
+void oct_pattern::MeasureScan::buildPatternLine(bool isVert)
 {
 	float radiusX, radiusY;
 
@@ -134,7 +136,7 @@ void oct_pattern::MeasureScan::buildPatternLine(bool isVert, int lineCount)
 	float yClose = PATTERN_SCAN_CENTER_Y + radiusY;
 
 	double angle = getScanAngle();
-	if (angle > 0.0) {
+	if (angle != 0.0) {
 		double radian = degreeToRadian(angle);
 		double radius = (isVert ? radiusY : radiusX);
 		xStart = (float)(radius * cos(radian) * -1.0);
@@ -152,11 +154,11 @@ void oct_pattern::MeasureScan::buildPatternLine(bool isVert, int lineCount)
 	int numRepeats = getNumberOfScanOverlaps();
 
 	LineTrace line;
-	line.initLine(TRACE_ID_MEASURE_LINE + lineCount,
+	line.initLine(TRACE_ID_MEASURE_LINE,
 		OctPoint(xStart, yStart),
 		OctPoint(xClose, yClose),
 		numPoints, 
-		numRepeats); // PREVIEW_LINE_NUM_POINTS);
+		numRepeats); 
 
 	PatternFrame frame;
 	frame.addLineTrace(line);
@@ -235,6 +237,18 @@ void oct_pattern::MeasureScan::buildPatternCross(void)
 		y1 = PATTERN_SCAN_CENTER_Y + yInterval * (lineIdx - halfSize/2);
 		y2 = PATTERN_SCAN_CENTER_Y + yInterval * (lineIdx - halfSize/2);
 
+		if (angle != 0.0) {
+			double radian = degreeToRadian(angle);
+			auto rx1 = (float)(cos(radian) * x1 - sin(radian) * y1);
+			auto ry1 = (float)(sin(radian) * x1 + cos(radian) * y1);
+			auto rx2 = (float)(cos(radian) * x2 - sin(radian) * y2);
+			auto ry2 = (float)(sin(radian) * x2 + cos(radian) * y2);
+			x1 = rx1;
+			y1 = ry1;
+			x2 = rx2;
+			y2 = ry2;
+		}
+
 		x1 += getScanRangeOffsetX(true);
 		x2 += getScanRangeOffsetX(true);
 		y1 += getScanRangeOffsetY(true);
@@ -259,6 +273,18 @@ void oct_pattern::MeasureScan::buildPatternCross(void)
 		x2 = PATTERN_SCAN_CENTER_X + xInterval * ((lineIdx - halfSize) - halfSize / 2);
 		y1 = yStart;
 		y2 = yClose;
+
+		if (angle != 0.0) {
+			double radian = degreeToRadian(angle);
+			auto rx1 = (float)(cos(radian) * x1 - sin(radian) * y1);
+			auto ry1 = (float)(sin(radian) * x1 + cos(radian) * y1);
+			auto rx2 = (float)(cos(radian) * x2 - sin(radian) * y2);
+			auto ry2 = (float)(sin(radian) * x2 + cos(radian) * y2);
+			x1 = rx1;
+			y1 = ry1;
+			x2 = rx2;
+			y2 = ry2;
+		}
 
 		x1 += getScanRangeOffsetX(true);
 		x2 += getScanRangeOffsetX(true);
@@ -343,14 +369,10 @@ void oct_pattern::MeasureScan::buildPatternRaster(bool isVert)
 	float yStart = PATTERN_SCAN_CENTER_Y - radiusY;
 	float yClose = PATTERN_SCAN_CENTER_Y + radiusY;
 
-	xStart += getScanRangeOffsetX(true);
-	xClose += getScanRangeOffsetX(true);
-	yStart += getScanRangeOffsetY(true);
-	yClose += getScanRangeOffsetY(true);
-
 	int numPoints = getNumberOfScanPoints();
 	int numLines = getNumberOfScanLines();
 	int numRepeats = getNumberOfScanOverlaps();
+	double angle = getScanAngle();
 
 	float yInterval = (yClose - yStart) / (numLines - 1);
 	float xInterval = (xClose - xStart) / (numLines - 1);
@@ -376,55 +398,30 @@ void oct_pattern::MeasureScan::buildPatternRaster(bool isVert)
 			y2 = yStart + yInterval*lineIdx;
 		}
 
+		if (angle != 0.0) {
+			double radian = degreeToRadian(angle);
+			auto rx1 = (float)(cos(radian) * x1 - sin(radian) * y1);
+			auto ry1 = (float)(sin(radian) * x1 + cos(radian) * y1);
+			auto rx2 = (float)(cos(radian) * x2 - sin(radian) * y2);
+			auto ry2 = (float)(sin(radian) * x2 + cos(radian) * y2);
+			x1 = rx1;
+			y1 = ry1;
+			x2 = rx2;
+			y2 = ry2;
+		}
+
+		x1 += getScanRangeOffsetX(true);
+		x2 += getScanRangeOffsetX(true);
+		y1 += getScanRangeOffsetY(true);
+		y2 += getScanRangeOffsetY(true);
+
 		if (lineIdx != 0) {
 			frameIdx++;
 		}
 
 		traceId = (TRACE_ID_MEASURE_RASTER + lineIdx) % TRACE_ID_MAX_LINES;
 
-		/*
-		if (lineIdx % 2 != 0) {
-			if (isVert) {
-				temp = y1;
-				y1 = y2;
-				y2 = temp;
-			}
-			else {
-				temp = x1;
-				x1 = x2;
-				x2 = temp;
-			}
-		}
-		*/
-
 		LineTrace line;
-		/*
-		if (useForeDistance()) {
-			// Calculate fore paddings corresponding to 0.6mm of galvano accerlation distance prior to measure points.  
-			float dist = max(fabs(xClose - xStart), fabs(yClose - yStart));
-			float rate = numPoints / dist;
-			int numForePadds = (int)(rate * 0.60f);
-
-			line.initLine(traceId,
-				OctPoint(x1, y1),
-				OctPoint(x2, y2),
-				numPoints,
-				numRepeats, 
-				numForePadds);
-		}
-		else {
-			line.initLine(traceId,
-				OctPoint(x1, y1),
-				OctPoint(x2, y2),
-				numPoints,
-				numRepeats);
-		}
-
-		PatternFrame frame;
-		frame.addLineTrace(line);
-		addPatternFrame(frame);
-		*/
-
 		if (isVert) {
 			line.initVertRaster(TRACE_ID_MEASURE_CUBE + frameIdx * 1, // + frameIdx,
 				OctPoint(x1, y1),

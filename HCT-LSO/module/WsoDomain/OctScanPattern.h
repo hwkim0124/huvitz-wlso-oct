@@ -121,6 +121,18 @@ namespace wso_domain
 			return patternType == OctPatternType::CIRCLE;
 		}
 
+		bool isMultiLinePattern(void) const {
+			return patternType == OctPatternType::MULTI_LINE || patternType == OctPatternType::VERT_MULTI_LINE;
+		}	
+
+		bool isCrossLinePattern(void) const {
+			return patternType == OctPatternType::CROSS_LINE;
+		}
+
+		bool isFullRangePattern(void) const {
+			return OctScanHelper::isFullRangePattern(patternCode);
+		}
+
 		bool isSpeedFaster(void) const {
 			return scanSpeed == OctScanSpeed::FASTER;
 		}
@@ -300,26 +312,22 @@ namespace wso_domain
 		{
 			OctRoute route;
 
-			switch (patternCode) {
-			case OctPatternCode::MACULAR_CUBE:
-			case OctPatternCode::DISC_CUBE:
-			case OctPatternCode::FUNDUS_CUBE:
-			case OctPatternCode::MACULAR_ANGIO:
-			case OctPatternCode::DISC_ANGIO:
-			case OctPatternCode::FUNDUS_ANGIO:
+			if (isAngioPattern() || isCubePattern()) {
 				return getRouteOfCube(index);
-			case OctPatternCode::DISC_RADIAL:
+			}
+			else if (isRadialPattern()) {
 				return getRouteOfRadial(index);
-			case OctPatternCode::MACULAR_RASTER:
-			case OctPatternCode::FUNDUS_RASTER:
+			}
+			else if (isRasterPattern() || isMultiLinePattern()) {
 				return getRouteOfRaster(index);
-			case OctPatternCode::MACULAR_CROSS:
+			}
+			else if (isCrossPattern() || isCrossLinePattern()) {
 				return getRouteOfCross(index);
-			case OctPatternCode::DISC_CIRCLE:
+			}
+			else if (isCirclePattern()) {
 				return getRouteOfCircle();
-			case OctPatternCode::MACULAR_LINE:
-			case OctPatternCode::FUNDUS_LINE:
-			default:
+			}
+			else {
 				return getRouteOfLine();
 			}
 		}
