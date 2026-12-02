@@ -19,7 +19,8 @@ namespace eye_align
 	//
 	// Sequence (AUTO / FULL)
 	//   1  Z -> readyPosZ          2  X -> eye side        3  swing -> tilt
-	//      (2: the swing goes to zero first when the head stands on the other eye's side)
+	//      (2: the swing goes to zero first when the head stands on the other eye's side;
+	//       once X has arrived, Y -> eyePosY, and only then the swing tilts)
 	//   4  Z -> searchLimitPosZ: searchStepZ per frame until the side camera locks, which
 	//      goes straight to 5a; no lock at the limit: Z stops, waits 5 s, then cancels
 	//   5  Z advances (approachStepZ per frame) while Y centres the side-camera pupil
@@ -47,7 +48,7 @@ namespace eye_align
 	//   camera thread  -> onCorneaFrame(): copies the frame into CorneaFrameStore, returns.
 	//   worker thread  -> one control iteration per new frame: detect, track, drive the
 	//                     motors, run the phase machine, enqueue events. The position
-	//                     phases (ready Z, eye-side X, swing tilt) each run one blocking
+	//                     phases (ready Z, eye-side X + eye Y, swing tilt) each run one blocking
 	//                     position move; the search and approach phases advance Z by
 	//                     searchStepZ / approachStepZ per frame, and the centring phases move one axis by a
 	//                     short blocking position move (error px * stepsPerPx); every
@@ -159,7 +160,7 @@ namespace eye_align
 		// return false.
 		bool movePhaseAxisTo(class AxisController& axis, int target, EyeAlignPhase phase, int timeoutMs);
 		bool phaseToReadyZ(void);
-		bool phaseToEyeX(void);
+		bool phaseToEyeX(void);			// X -> eye side, then Y -> eyePosY
 		bool phaseSwingToTilt(void);
 		bool phaseToMiddle(void);		// READY_MIDDLE: swing -> origin, X -> origin, then completes
 		// Requests the COMPLETED ending (ALIGN_COMPLETED); returns false like every run end.

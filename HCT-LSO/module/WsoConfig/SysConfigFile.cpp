@@ -810,6 +810,7 @@ bool wso_config::SysConfigFile::loadSectionOfAlignment(AlignmentSettings* aset, 
 		readInt(elem, "swingTiltPosOS", param.swingTiltPos_OS);
 		readInt(elem, "eyePosXOD", param.eyePosX_OD);
 		readInt(elem, "eyePosXOS", param.eyePosX_OS);
+		readInt(elem, "eyePosY", param.eyePosY);
 		readInt(elem, "searchLimitPosZ", param.searchLimitPosZ);
 		readInt(elem, "minSafePosZ", param.minSafePosZ);
 		readInt(elem, "posToleranceSteps", param.posToleranceSteps);
@@ -869,6 +870,7 @@ bool wso_config::SysConfigFile::saveSectionOfAlignment(const AlignmentSettings* 
 	item->SetAttribute("swingTiltPosOS", param.swingTiltPos_OS);
 	item->SetAttribute("eyePosXOD", param.eyePosX_OD);
 	item->SetAttribute("eyePosXOS", param.eyePosX_OS);
+	item->SetAttribute("eyePosY", param.eyePosY);
 	item->SetAttribute("searchLimitPosZ", param.searchLimitPosZ);
 	item->SetAttribute("minSafePosZ", param.minSafePosZ);
 	item->SetAttribute("posToleranceSteps", param.posToleranceSteps);

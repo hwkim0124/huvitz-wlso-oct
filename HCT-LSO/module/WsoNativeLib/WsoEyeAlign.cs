@@ -12,7 +12,7 @@ namespace WsoNativeLib
             Manual = 0,
             Auto = 1,
             Full = 2,
-            Ready = 3,          // ready Z -> eye-side X -> swing tilt, then AlignCompleted
+            Ready = 3,          // ready Z -> eye-side X -> eye Y -> swing tilt, then AlignCompleted
             ReadyMiddle = 4,    // ready Z -> swing origin -> X origin, then AlignCompleted
         }
 
@@ -105,6 +105,7 @@ namespace WsoNativeLib
             public int swingTiltPos_OS;
             public int eyePosX_OD;
             public int eyePosX_OS;
+            public int eyePosY;
             public int searchLimitPosZ;
             public int minSafePosZ;
             public int posToleranceSteps;
@@ -142,6 +143,7 @@ namespace WsoNativeLib
                 swingTiltPos_OS = +1500;
                 eyePosX_OD = +15000;
                 eyePosX_OS = -15000;
+                eyePosY = -21000;
                 searchLimitPosZ = -5000;
                 minSafePosZ = 0;
                 posToleranceSteps = 100;

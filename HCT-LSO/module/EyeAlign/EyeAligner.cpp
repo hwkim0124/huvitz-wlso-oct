@@ -1222,6 +1222,10 @@ bool eye_align::EyeAligner::phaseToEyeX(void)
 	if (!movePhaseAxisTo(state.axisX, target, EyeAlignPhase::TO_EYE_X, EYE_X_TIMEOUT_MS)) {
 		return false;
 	}
+	// X stands at the eye side: Y takes its eye position before the swing tilts.
+	if (!movePhaseAxisTo(state.axisY, state.runConfig.eyePosY, EyeAlignPhase::TO_EYE_X, EYE_Y_TIMEOUT_MS)) {
+		return false;
+	}
 	raiseEvent(EyeAlignEvent::EYE_SIDE_POSITION_REACHED, static_cast<int>(state.eyeSide));
 	changePhase(EyeAlignPhase::SWING_TO_TILT, PHASE_END_DWELL_MS);
 	return true;
@@ -1236,7 +1240,7 @@ bool eye_align::EyeAligner::phaseSwingToTilt(void)
 	}
 	raiseEvent(EyeAlignEvent::SWING_AT_TILT, static_cast<int>(state.eyeSide));
 	if (state.mode == EyeAlignMode::READY) {
-		return completeRun();		// the eye's ready position: ready Z, eye-side X, swing tilt
+		return completeRun();		// the eye's ready position: ready Z, eye-side X, eye Y, swing tilt
 	}
 	changePhase(EyeAlignPhase::SEARCHING, PHASE_END_DWELL_MS);
 	state.searchDeadline = state.phaseStartTime + std::chrono::milliseconds(state.runConfig.searchTimeoutMs);

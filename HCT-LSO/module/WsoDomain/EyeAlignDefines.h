@@ -12,9 +12,9 @@ namespace wso_domain
 	enum class EyeAlignMode : int
 	{
 		MANUAL = 0,		// detector only, operator moves the head; FOCUS_ALIGNED when centred on both cameras
-		AUTO = 1,		// ready Z -> eye-side X -> swing tilt -> search -> centre -> follow, eye side given at start
+		AUTO = 1,		// ready Z -> eye-side X -> eye Y -> swing tilt -> search -> centre -> follow, eye side given at start
 		FULL = 2,		// same as AUTO, always starts with the right eye (OD)
-		READY = 3,		// ready Z -> eye-side X -> swing tilt, then the run completes (ALIGN_COMPLETED); eye side given at start
+		READY = 3,		// ready Z -> eye-side X -> eye Y -> swing tilt, then the run completes (ALIGN_COMPLETED); eye side given at start
 		READY_MIDDLE = 4	// ready Z -> swing origin -> X origin, then the run completes (ALIGN_COMPLETED); eye side not used
 	};
 
@@ -22,7 +22,7 @@ namespace wso_domain
 	{
 		IDLE = 0,
 		TO_READY_Z,			// 1   Z -> readyPosZ
-		TO_EYE_X,			// 2   X -> eyePosX_OD | eyePosX_OS
+		TO_EYE_X,			// 2   X -> eyePosX_OD | eyePosX_OS, then Y -> eyePosY
 		SWING_TO_TILT,		// 3   swing -> swingTiltPos_OD | swingTiltPos_OS
 		SEARCHING,			// 4   Z forward (searchStepZ per frame) until the side camera locks -> 5; at searchLimitPosZ it stops, waits 5 s, then cancels
 		CENTERING_Y,		// re-entered from FOCUSED: Y centres the side-camera pupil vertically -> 7; rests without a side lock
@@ -55,7 +55,7 @@ namespace wso_domain
 		MOTOR_NOT_READY,
 		// failures
 		MOTOR_MOVE_FAILED,
-		LIMIT_REACHED,				// a position phase (ready Z, eye X, swing) stopped at an end switch short of its target
+		LIMIT_REACHED,				// a position phase (ready Z, eye X, eye Y, swing) stopped at an end switch short of its target
 		EYE_TOO_CLOSE,				// not raised any more (Z holds at minSafePosZ instead); kept for the C# mirror
 		TIMEOUT,
 		INTERNAL_ERROR
@@ -74,7 +74,7 @@ namespace wso_domain
 		ALIGN_FAILED,
 		// sequence progress
 		READY_POSITION_REACHED,		// step 1 done
-		EYE_SIDE_POSITION_REACHED,	// step 2 done (arg = EyeSide)
+		EYE_SIDE_POSITION_REACHED,	// step 2 done: X at the eye side and Y at eyePosY (arg = EyeSide)
 		SWING_AT_TILT,				// step 3 done (arg = EyeSide); READY completes here
 		SEARCH_STARTED,				// step 4: Z advancing toward searchLimitPosZ
 		SIDE_EYE_FOUND,					// side pupil seen detectConsecutive frames (arg = IrCameraId)
@@ -121,6 +121,7 @@ namespace wso_domain
 		int32_t swingTiltPos_OS = +1500;		// step 3 tilt for the left eye
 		int32_t eyePosX_OD = +15000;			// step 2 X position for the right eye
 		int32_t eyePosX_OS = -15000;			// step 2 X position for the left eye
+		int32_t eyePosY = -21000;			// step 2 Y position, taken right after X has arrived at the eye side (before the swing tilt)
 		int32_t searchLimitPosZ = 0;	// step 4 advances Z up to here; no side lock within 5 s there cancels (SIDE_EYE_NOT_FOUND)
 		int32_t minSafePosZ = 5000;			// Z never goes forward past this (moves are clipped); EYE_TOO_CLOSE once per excursion
 		int32_t posToleranceSteps = 100;		// a position move or a jog toward a target counts as arrived within this band
@@ -155,7 +156,7 @@ namespace wso_domain
 	};
 	// Mirrored by WsoNativeLib/EyeAlignDefines.cs; the C# side checks Marshal.SizeOf at
 	// run time (getEyeAlignConfigStructSize). Update both when the layout changes.
-	static_assert(sizeof(EyeAlignConfigParam) == 29 * 4, "EyeAlignConfigParam layout changed; update the C# mirror");
+	static_assert(sizeof(EyeAlignConfigParam) == 30 * 4,"EyeAlignConfigParam layout changed; update the C# mirror");
 
 	struct PupilDetectResult
 	{

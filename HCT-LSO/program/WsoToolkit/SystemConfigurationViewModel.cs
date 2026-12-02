@@ -42,6 +42,7 @@ namespace WsoToolkit
             editAlignMinSafeZ.Text = p.minSafePosZ.ToString();
             editAlignEyeXOD.Text = p.eyePosX_OD.ToString();
             editAlignEyeXOS.Text = p.eyePosX_OS.ToString();
+            editAlignEyeY.Text = p.eyePosY.ToString();
             editAlignPosTol.Text = p.posToleranceSteps.ToString();
             editAlignSearchStepZ.Text = p.searchStepZ.ToString();
             editAlignApproachStepZ.Text = p.approachStepZ.ToString();
@@ -79,6 +80,7 @@ namespace WsoToolkit
             p.minSafePosZ = ToInt(editAlignMinSafeZ.Text);
             p.eyePosX_OD = ToInt(editAlignEyeXOD.Text);
             p.eyePosX_OS = ToInt(editAlignEyeXOS.Text);
+            p.eyePosY = ToInt(editAlignEyeY.Text);
             p.posToleranceSteps = ToInt(editAlignPosTol.Text);
             p.searchStepZ = ToInt(editAlignSearchStepZ.Text);
             p.approachStepZ = ToInt(editAlignApproachStepZ.Text);

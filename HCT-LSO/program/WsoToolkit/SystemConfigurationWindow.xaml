@@ -174,6 +174,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="8"/>
                     </Grid.RowDefinitions>
                     <Label Content="Eye Alignment (steps)" Style="{StaticResource HeaderStyle}" Grid.Row="1" Grid.ColumnSpan="3" Margin="16,0,0,0" HorizontalAlignment="Left"/>
@@ -199,45 +200,49 @@
                     <Label Content="Pos Tol" Style="{StaticResource LabelStyle}" Grid.Row="5" Grid.Column="5"/>
                     <TextBox x:Name="editAlignPosTol" Style="{StaticResource TextBoxStyleS1}" Grid.Column="6" Grid.Row="5" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
 
-                    <Label Content="Swing (OD)" Style="{StaticResource LabelStyle}" Grid.Row="6" Grid.Column="1"/>
-                    <TextBox x:Name="editAlignSwingOD" Style="{StaticResource TextBoxStyleS1}" Grid.Column="2" Grid.Row="6" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
-                    <Label Content="Swing (OS)" Style="{StaticResource LabelStyle}" Grid.Row="6" Grid.Column="3"/>
-                    <TextBox x:Name="editAlignSwingOS" Style="{StaticResource TextBoxStyleS1}" Grid.Column="4" Grid.Row="6" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
-                    <CheckBox x:Name="checkAlignBackOff" Style="{StaticResource CheckBoxStyle}" Content="Back off Z" Grid.Row="6" Grid.Column="5" Grid.ColumnSpan="2"/>
+                    <Label Content="Eye Y" Style="{StaticResource LabelStyle}" Grid.Row="6" Grid.Column="1"/>
+                    <TextBox x:Name="editAlignEyeY" Style="{StaticResource TextBoxStyleS1}" Grid.Column="2" Grid.Row="6" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                    <Label Content="(Y after the eye-side X move, before the swing tilt)" Style="{StaticResource LabelStyle}" Grid.Row="6" Grid.Column="3" Grid.ColumnSpan="5" HorizontalAlignment="Left"/>
 
-                    <Label Content="Control (px)" Style="{StaticResource HeaderStyle}" Grid.Row="7" Grid.ColumnSpan="3" Margin="16,0,0,0" HorizontalAlignment="Left"/>
-                    <Label Content="Tolerance" Style="{StaticResource LabelStyle}" Grid.Row="8" Grid.Column="1"/>
-                    <TextBox x:Name="editAlignTolY" Style="{StaticResource TextBoxStyleS1}" Grid.Column="2" Grid.Row="8" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
-                    <TextBox x:Name="editAlignTolX" Style="{StaticResource TextBoxStyleS1}" Grid.Column="3" Grid.Row="8" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
-                    <TextBox x:Name="editAlignTolZ" Style="{StaticResource TextBoxStyleS1}" Grid.Column="4" Grid.Row="8" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
-                    <Label Content="(Y / X / Z)" Style="{StaticResource LabelStyle}" Grid.Row="8" Grid.Column="5" Grid.ColumnSpan="3" HorizontalAlignment="Left"/>
+                    <Label Content="Swing (OD)" Style="{StaticResource LabelStyle}" Grid.Row="7" Grid.Column="1"/>
+                    <TextBox x:Name="editAlignSwingOD" Style="{StaticResource TextBoxStyleS1}" Grid.Column="2" Grid.Row="7" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                    <Label Content="Swing (OS)" Style="{StaticResource LabelStyle}" Grid.Row="7" Grid.Column="3"/>
+                    <TextBox x:Name="editAlignSwingOS" Style="{StaticResource TextBoxStyleS1}" Grid.Column="4" Grid.Row="7" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                    <CheckBox x:Name="checkAlignBackOff" Style="{StaticResource CheckBoxStyle}" Content="Back off Z" Grid.Row="7" Grid.Column="5" Grid.ColumnSpan="2"/>
 
-                    <Label Content="Frames" Style="{StaticResource LabelStyle}" Grid.Row="9" Grid.Column="1"/>
-                    <TextBox x:Name="editAlignDetectN" Style="{StaticResource TextBoxStyleS1}" Grid.Column="2" Grid.Row="9" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
-                    <TextBox x:Name="editAlignSettleN" Style="{StaticResource TextBoxStyleS1}" Grid.Column="3" Grid.Row="9" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
-                    <TextBox x:Name="editAlignLostStop" Style="{StaticResource TextBoxStyleS1}" Grid.Column="4" Grid.Row="9" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
-                    <TextBox x:Name="editAlignLostCancel" Style="{StaticResource TextBoxStyleS1}" Grid.Column="5" Grid.Row="9" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
-                    <Label Content="(detect/settle/lostStop/lostCancel)" Style="{StaticResource LabelStyle}" Grid.Row="9" Grid.Column="6" Grid.ColumnSpan="2" HorizontalAlignment="Left"/>
+                    <Label Content="Control (px)" Style="{StaticResource HeaderStyle}" Grid.Row="8" Grid.ColumnSpan="3" Margin="16,0,0,0" HorizontalAlignment="Left"/>
+                    <Label Content="Tolerance" Style="{StaticResource LabelStyle}" Grid.Row="9" Grid.Column="1"/>
+                    <TextBox x:Name="editAlignTolY" Style="{StaticResource TextBoxStyleS1}" Grid.Column="2" Grid.Row="9" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
+                    <TextBox x:Name="editAlignTolX" Style="{StaticResource TextBoxStyleS1}" Grid.Column="3" Grid.Row="9" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
+                    <TextBox x:Name="editAlignTolZ" Style="{StaticResource TextBoxStyleS1}" Grid.Column="4" Grid.Row="9" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
+                    <Label Content="(Y / X / Z)" Style="{StaticResource LabelStyle}" Grid.Row="9" Grid.Column="5" Grid.ColumnSpan="3" HorizontalAlignment="Left"/>
 
-                    <Label Content="Filter" Style="{StaticResource LabelStyle}" Grid.Row="10" Grid.Column="1"/>
-                    <TextBox x:Name="editAlignMaxJump" Style="{StaticResource TextBoxStyleS1}" Grid.Column="2" Grid.Row="10" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
-                    <TextBox x:Name="editAlignSmooth" Style="{StaticResource TextBoxStyleS1}" Grid.Column="3" Grid.Row="10" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
-                    <Label Content="(maxJump px / alpha)" Style="{StaticResource LabelStyle}" Grid.Row="10" Grid.Column="4" HorizontalAlignment="Left"/>
-                    <Label Content="Deadband" Style="{StaticResource LabelStyle}" Grid.Row="10" Grid.Column="5"/>
-                    <TextBox x:Name="editAlignStartDb" Style="{StaticResource TextBoxStyleS1}" Grid.Column="6" Grid.Row="10" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
-                    <Label Content="(manual drift px)" Style="{StaticResource LabelStyle}" Grid.Row="10" Grid.Column="7" HorizontalAlignment="Left"/>
+                    <Label Content="Frames" Style="{StaticResource LabelStyle}" Grid.Row="10" Grid.Column="1"/>
+                    <TextBox x:Name="editAlignDetectN" Style="{StaticResource TextBoxStyleS1}" Grid.Column="2" Grid.Row="10" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                    <TextBox x:Name="editAlignSettleN" Style="{StaticResource TextBoxStyleS1}" Grid.Column="3" Grid.Row="10" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                    <TextBox x:Name="editAlignLostStop" Style="{StaticResource TextBoxStyleS1}" Grid.Column="4" Grid.Row="10" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                    <TextBox x:Name="editAlignLostCancel" Style="{StaticResource TextBoxStyleS1}" Grid.Column="5" Grid.Row="10" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                    <Label Content="(detect/settle/lostStop/lostCancel)" Style="{StaticResource LabelStyle}" Grid.Row="10" Grid.Column="6" Grid.ColumnSpan="2" HorizontalAlignment="Left"/>
 
-                    <Label Content="Steps / px" Style="{StaticResource LabelStyle}" Grid.Row="11" Grid.Column="1"/>
-                    <TextBox x:Name="editAlignStepsPxX" Style="{StaticResource TextBoxStyleS1}" Grid.Column="2" Grid.Row="11" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
-                    <TextBox x:Name="editAlignStepsPxY" Style="{StaticResource TextBoxStyleS1}" Grid.Column="3" Grid.Row="11" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
-                    <TextBox x:Name="editAlignStepsPxZ" Style="{StaticResource TextBoxStyleS1}" Grid.Column="4" Grid.Row="11" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
-                    <Label Content="(X / Y / Z position move ratio)" Style="{StaticResource LabelStyle}" Grid.Row="11" Grid.Column="5" Grid.ColumnSpan="3" HorizontalAlignment="Left"/>
+                    <Label Content="Filter" Style="{StaticResource LabelStyle}" Grid.Row="11" Grid.Column="1"/>
+                    <TextBox x:Name="editAlignMaxJump" Style="{StaticResource TextBoxStyleS1}" Grid.Column="2" Grid.Row="11" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
+                    <TextBox x:Name="editAlignSmooth" Style="{StaticResource TextBoxStyleS1}" Grid.Column="3" Grid.Row="11" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
+                    <Label Content="(maxJump px / alpha)" Style="{StaticResource LabelStyle}" Grid.Row="11" Grid.Column="4" HorizontalAlignment="Left"/>
+                    <Label Content="Deadband" Style="{StaticResource LabelStyle}" Grid.Row="11" Grid.Column="5"/>
+                    <TextBox x:Name="editAlignStartDb" Style="{StaticResource TextBoxStyleS1}" Grid.Column="6" Grid.Row="11" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
+                    <Label Content="(manual drift px)" Style="{StaticResource LabelStyle}" Grid.Row="11" Grid.Column="7" HorizontalAlignment="Left"/>
 
-                    <Label Content="Timeout ms" Style="{StaticResource LabelStyle}" Grid.Row="12" Grid.Column="1" Margin="0,0,0,8"/>
-                    <TextBox x:Name="editAlignToSearch" Style="{StaticResource TextBoxStyleS1}" Grid.Column="2" Grid.Row="12" Margin="0,0,0,8" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
-                    <TextBox x:Name="editAlignToAlign" Style="{StaticResource TextBoxStyleS1}" Grid.Column="3" Grid.Row="12" Margin="0,0,0,8" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
-                    <Label Content="(search / align)" Style="{StaticResource LabelStyle}" Grid.Row="12" Grid.Column="4" Grid.ColumnSpan="2" Margin="0,0,0,8" HorizontalAlignment="Left"/>
-                    <Border Style="{StaticResource BorderStyle}" Grid.ColumnSpan="8" Grid.RowSpan="14"/>
+                    <Label Content="Steps / px" Style="{StaticResource LabelStyle}" Grid.Row="12" Grid.Column="1"/>
+                    <TextBox x:Name="editAlignStepsPxX" Style="{StaticResource TextBoxStyleS1}" Grid.Column="2" Grid.Row="12" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
+                    <TextBox x:Name="editAlignStepsPxY" Style="{StaticResource TextBoxStyleS1}" Grid.Column="3" Grid.Row="12" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
+                    <TextBox x:Name="editAlignStepsPxZ" Style="{StaticResource TextBoxStyleS1}" Grid.Column="4" Grid.Row="12" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
+                    <Label Content="(X / Y / Z position move ratio)" Style="{StaticResource LabelStyle}" Grid.Row="12" Grid.Column="5" Grid.ColumnSpan="3" HorizontalAlignment="Left"/>
+
+                    <Label Content="Timeout ms" Style="{StaticResource LabelStyle}" Grid.Row="13" Grid.Column="1" Margin="0,0,0,8"/>
+                    <TextBox x:Name="editAlignToSearch" Style="{StaticResource TextBoxStyleS1}" Grid.Column="2" Grid.Row="13" Margin="0,0,0,8" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                    <TextBox x:Name="editAlignToAlign" Style="{StaticResource TextBoxStyleS1}" Grid.Column="3" Grid.Row="13" Margin="0,0,0,8" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                    <Label Content="(search / align)" Style="{StaticResource LabelStyle}" Grid.Row="13" Grid.Column="4" Grid.ColumnSpan="2" Margin="0,0,0,8" HorizontalAlignment="Left"/>
+                    <Border Style="{StaticResource BorderStyle}" Grid.ColumnSpan="8" Grid.RowSpan="15"/>
                 </Grid>
             </StackPanel>
         </Grid>

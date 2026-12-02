@@ -92,6 +92,7 @@ namespace eye_align
 	constexpr int READY_TIMEOUT_MS = 10000;		// Z to readyPosZ (step 1)
 	constexpr int SWING_TIMEOUT_MS = 10000;		// swing to 0 (step 2) and to the tilt (step 3); its own wait (~10 s) bounds the block
 	constexpr int EYE_X_TIMEOUT_MS = 10000;		// X to the eye side (step 2)
+	constexpr int EYE_Y_TIMEOUT_MS = 10000;		// Y to eyePosY (step 2, after the X move)
 
 	// Step 4: Z at searchLimitPosZ with no side-camera lock stops and waits this long
 	// for one before the run cancels (SIDE_EYE_NOT_FOUND).

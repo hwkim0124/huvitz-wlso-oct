@@ -33,6 +33,17 @@ namespace WsoNativeLib
             return IsOpticDiscScan(desc.patternCode);
         }
 
+        public static bool IsFundusScan(OctPatternCode code)
+        {
+            return ((int)code >= 3000 && (int)code < 4000);
+        }
+
+        public static bool IsFundusScan(in OctProtocolDescript desc)
+        {
+            return IsFundusScan(desc.patternCode);
+        }
+
+
         public static bool IsCorneaScan(OctPatternCode code)
         {
             return ((int)code >= 4000 && (int)code < 5000);

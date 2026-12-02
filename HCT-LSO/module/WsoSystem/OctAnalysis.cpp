@@ -174,7 +174,7 @@ bool wso_system::OctAnalysis::performSegmentation(oct_report::ProtocolSource* da
 				return flag;
 			}
 		}
-		if (desc.isMarcularScan()) {
+		if (desc.isMarcularScan() || desc.isFundusScan()) {
 			MacularSession session;
 			if (session.loadScanData(data)) {
 				auto flag = session.processScanData();
@@ -430,7 +430,7 @@ oct_report::ProtocolReport* wso_system::OctAnalysis::emplaceProtocolReport(oct_r
 		ProtocolReport* report = nullptr;
 		int reportId = impl().reportSet.generateReportId();
 
-		if (desc.isMacularScan()) {
+		if (desc.isMacularScan() || desc.isFundusScan()) {
 			if (desc.isAngioScan()) {
 				report = obtainMacularAngioReport(reportId);
 			}

@@ -346,6 +346,10 @@ namespace wso_domain
 			return measure.isOpticDiscScan();
 		}
 
+		bool isFundusScan(void) const {
+			return measure.isFundusScan();
+		}
+
 		bool isCorneaScan(void) const {
 			return measure.isCorneaScan();
 		}
@@ -367,11 +371,11 @@ namespace wso_domain
 		}
 
 		bool isCrossScan(void) const {
-			return measure.isCrossPattern();
+			return measure.isCrossPattern() || measure.isCrossLinePattern();
 		}
 
 		bool isRasterScan(void) const {
-			return measure.isRasterPattern();
+			return measure.isRasterPattern() || measure.isMultiLinePattern();
 		}
 
 		bool isRadialScan(void) const {

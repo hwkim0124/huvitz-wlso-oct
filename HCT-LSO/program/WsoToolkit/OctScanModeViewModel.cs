@@ -369,7 +369,7 @@ namespace WsoToolkit
 
         private void FetchReportSummaryDescript()
         {
-            if (WsoOctUtil.IsMacularScan(_octProtocol.patternCode))
+            if (WsoOctUtil.IsMacularScan(_octProtocol.patternCode) || WsoOctUtil.IsFundusScan(_octProtocol.patternCode))
             {
                 var desc = new WsoOctScan.OctMacularSummaryDescriptor();
                 if (OctAnalysis.GetMacularSummary(_reportId, ref desc))
@@ -399,6 +399,11 @@ namespace WsoToolkit
         private bool IsOpticDiscScanResult()
         {
             return WsoOctUtil.IsOpticDiscScan(_octProtocol.patternCode);
+        }
+
+        private bool IsFundusScanResult()
+        {
+            return WsoOctUtil.IsFundusScan(_octProtocol.patternCode);
         }
 
         private bool IsCorneaScanResult()
@@ -699,7 +704,7 @@ namespace WsoToolkit
 
         private void ReflectStratumOptionsByProtocol()
         {
-            if (IsMacularScanResult() || IsOpticDiscScanResult())
+            if (IsMacularScanResult() || IsOpticDiscScanResult() || IsFundusScanResult())
             {
                 cmbUpperLayer.ItemsSource = new string[] { "ILM", "NFL", "IPL", "OPL", "IOS", "RPE", "BRM" };
                 cmbLowerLayer.ItemsSource = new string[] { "ILM", "NFL", "IPL", "OPL", "IOS", "RPE", "BRM" };
@@ -710,7 +715,7 @@ namespace WsoToolkit
                 cmbLowerLayer.ItemsSource = new string[] { "EPI", "BOW", "END" };
             }
 
-            if (IsMacularScanResult())
+            if (IsMacularScanResult() || IsFundusScanResult())
             {
                 cmbUpperLayer.SelectedIndex = 0;
                 cmbLowerLayer.SelectedIndex = 5;
@@ -752,7 +757,7 @@ namespace WsoToolkit
                 return;
             }
 
-            if (IsMacularScanResult())
+            if (IsMacularScanResult() || IsFundusScanResult())
             {
                 string s = string.Format("Fovea center: ({0:F2}, {1:F2})\r\n", _macularSummary.foveaCenterX, _macularSummary.foveaCenterY);
                 s += string.Format("Center line: {0}, lateral pos.: {1}\r\n", _macularSummary.foveaCenterLine, _macularSummary.foveaCenterXpos);
@@ -784,7 +789,7 @@ namespace WsoToolkit
             {
                 if (WsoOctUtil.IsStratumParamValid(_stratumParam))
                 {
-                    if (IsMacularScanResult())
+                    if (IsMacularScanResult() || IsFundusScanResult())
                     {
                         reportSectionChart.IsETDRSChart = true;
                         var desc = new WsoOctScan.OctETDRSChartDescript();
