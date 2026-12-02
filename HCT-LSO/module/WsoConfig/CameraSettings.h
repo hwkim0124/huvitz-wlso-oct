@@ -34,6 +34,8 @@ namespace wso_config
 		float getCorneaAgain(CameraType type) const;
 		float getCorneaDgain(CameraType type) const;
 		float getCorneaExposureTime(CameraType type) const;
+		int getCorneaShiftX(CameraType type) const;
+		int getCorneaShiftY(CameraType type) const;
 
 		void setRetinaAgain(float value);
 		void setRetinaDgain(float value);
@@ -41,6 +43,8 @@ namespace wso_config
 		void setCorneaAgain(CameraType type, float value);
 		void setCorneaDgain(CameraType type, float value);
 		void setCorneaExposureTime(CameraType type, float value);
+		void setCorneaShiftX(CameraType type, int value);
+		void setCorneaShiftY(CameraType type, int value);
 
 	protected:
 		struct CameraSettingsImpl;

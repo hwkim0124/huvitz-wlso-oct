@@ -23,5 +23,8 @@ namespace wso_system
 		bool WSOSYSTEM_DLL_API __stdcall loadSystemConfiguration(void);
 		bool WSOSYSTEM_DLL_API __stdcall saveSystemConfiguration(void);
 		bool WSOSYSTEM_DLL_API __stdcall applySystemConfiguration(void);
+
+		// Struct size self-check for the C# mirror.
+		int WSOSYSTEM_DLL_API __stdcall getCorneaCameraConfigStructSize(void);
 	}
 }

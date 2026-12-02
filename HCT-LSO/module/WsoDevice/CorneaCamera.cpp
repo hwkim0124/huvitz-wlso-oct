@@ -4,12 +4,19 @@
 #include "UsbComm.h"
 #include "UsbPort.h"
 
+#include <atomic>
+
 using namespace wso_device;
 using namespace std;
 
 
 struct CorneaCamera::CorneaCameraImpl
 {
+	// Indexed by InfraredCamera::getCameraIndex(). Written by a config apply or the test
+	// window, read by the preview on the UI thread.
+	atomic<int> shiftX[4];
+	atomic<int> shiftY[4];
+
 	CorneaCameraImpl()
 	{
 		initializeCorneaCameraImpl();
@@ -17,6 +24,10 @@ struct CorneaCamera::CorneaCameraImpl
 
 	void initializeCorneaCameraImpl(void)
 	{
+		for (int i = 0; i < 4; i++) {
+			shiftX[i] = 0;
+			shiftY[i] = 0;
+		}
 	}
 };
 
@@ -66,7 +77,27 @@ void wso_device::CorneaCamera::applyConfigParameters(CorneaCameraConfigParam par
 
 	setExposureTime(IrCameraId::CORNEA_LEFT, param.exposTime_left, true);	
 	setExposureTime(IrCameraId::CORNEA_RIGHT, param.exposTime_right, true);
-	setExposureTime(IrCameraId::CORNEA_LOWER, param.exposTime_lower, true);	
+	setExposureTime(IrCameraId::CORNEA_LOWER, param.exposTime_lower, true);
+
+	setFrameShift(IrCameraId::CORNEA_LEFT, param.shiftX_left, param.shiftY_left);
+	setFrameShift(IrCameraId::CORNEA_RIGHT, param.shiftX_right, param.shiftY_right);
+	setFrameShift(IrCameraId::CORNEA_LOWER, param.shiftX_lower, param.shiftY_lower);
+	return;
+}
+
+void wso_device::CorneaCamera::setFrameShift(IrCameraId camId, int shiftX, int shiftY)
+{
+	auto index = getCameraIndex(camId);
+	impl().shiftX[index] = shiftX;
+	impl().shiftY[index] = shiftY;
+	return;
+}
+
+void wso_device::CorneaCamera::getFrameShift(IrCameraId camId, int& shiftX, int& shiftY) const
+{
+	auto index = getCameraIndex(camId);
+	shiftX = impl().shiftX[index];
+	shiftY = impl().shiftY[index];
 	return;
 }
 

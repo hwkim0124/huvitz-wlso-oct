@@ -26,6 +26,7 @@ namespace WsoToolkit.controls
     {
         Mat _imageMat = new();
         Mat _frameMat = new();
+        Mat _shiftMat = new();
 
         int _imageWidth = 640;
         int _imageHeight = 480;
@@ -56,6 +57,15 @@ namespace WsoToolkit.controls
         // is polled from the native side on every redraw (EyeAlign.GetPupilPosition), so
         // nothing is pushed into this control from a native thread.
         public bool IsOverlayPupilMark { get; set; } = false;
+
+        // The frame image is drawn shifted by this camera's frame shift (CorneaCamera.GetFrameShift:
+        // image pixels, +X right, +Y down; set from the system configuration or the IR camera
+        // test window). Display only: the raw frame (SaveFrameImage, the aligner's own copy) is
+        // not moved. The guide overlays stay on the display centre; the pupil mark and the
+        // Ctrl+click override follow the shifted frame.
+
+        // Gray level of the band a shift uncovers (same as the non-stretch padding).
+        const byte ShiftFillLevel = 64;
 
         // Radius reported with a Ctrl+click pupil override (test hook, image pixels).
         const float PupilOverrideRadius = 30.0f;
@@ -204,7 +214,8 @@ namespace WsoToolkit.controls
                 return;
             }
 
-            Cv2.CvtColor(_imageMat, _frameMat, ColorConversionCodes.GRAY2BGR);
+            Mat image = GetShiftedImage();
+            Cv2.CvtColor(image, _frameMat, ColorConversionCodes.GRAY2BGR);
 
             _viewportWidth = imageViewport.ActualWidth > 0 ? (int)imageViewport.ActualWidth : _viewportWidth;
             _viewportHeight = imageViewport.ActualHeight > 0 ? (int)imageViewport.ActualHeight : _viewportHeight;
@@ -227,7 +238,7 @@ namespace WsoToolkit.controls
                     }
                     else
                     {
-                        _frameMat = _imageMat.CopyMakeBorder(sy, sy, sx, sx, BorderTypes.Constant, new Scalar(64, 64, 64));
+                        _frameMat = image.CopyMakeBorder(sy, sy, sx, sx, BorderTypes.Constant, new Scalar(64, 64, 64));
                     }
                 }
             }
@@ -245,6 +256,45 @@ namespace WsoToolkit.controls
 
             // Update the XAML Image element
             imageViewport.Source = source;
+        }
+
+        // The shift in effect: this camera's frame shift, polled from the native side on every
+        // redraw (UI thread) and limited to the frame size, beyond which nothing of the frame
+        // is left to show.
+        private (int X, int Y) GetEffectiveShift()
+        {
+            if (!GetFrameShift(CameraType, out int shiftX, out int shiftY))
+            {
+                return (0, 0);
+            }
+            return (Math.Clamp(shiftX, -_imageWidth, _imageWidth), Math.Clamp(shiftY, -_imageHeight, _imageHeight));
+        }
+
+        // Returns _imageMat itself when no shift is set. Otherwise returns _shiftMat: the frame
+        // moved by the shift on a canvas of the same size, so the part pushed past an edge is
+        // dropped and the uncovered band is filled with ShiftFillLevel.
+        private Mat GetShiftedImage()
+        {
+            var (dx, dy) = GetEffectiveShift();
+            if (dx == 0 && dy == 0)
+            {
+                return _imageMat;
+            }
+
+            int width = _imageMat.Width;
+            int height = _imageMat.Height;
+            _shiftMat.Create(height, width, _imageMat.Type());
+            _shiftMat.SetTo(new Scalar(ShiftFillLevel));
+
+            int copyWidth = width - Math.Abs(dx);
+            int copyHeight = height - Math.Abs(dy);
+            if (copyWidth > 0 && copyHeight > 0)
+            {
+                using var src = new Mat(_imageMat, new OpenCvSharp.Rect(Math.Max(0, -dx), Math.Max(0, -dy), copyWidth, copyHeight));
+                using var dst = new Mat(_shiftMat, new OpenCvSharp.Rect(Math.Max(0, dx), Math.Max(0, dy), copyWidth, copyHeight));
+                src.CopyTo(dst);
+            }
+            return _shiftMat;
         }
 
         private void DrawOverlayFocusGuide(ref Mat image)
@@ -289,10 +339,11 @@ namespace WsoToolkit.controls
 
             // Pupil coordinates are image pixels; the overlay canvas is the frame itself
             // when stretched to fit, otherwise the same pixel grid cropped/padded, so the
-            // coordinates map 1:1 in both cases.
+            // coordinates map 1:1 in both cases, plus the display shift of the frame.
             var color = new Scalar(0, 255, 0);
-            int x = (int)Math.Round(cx);
-            int y = (int)Math.Round(cy);
+            var (shiftX, shiftY) = GetEffectiveShift();
+            int x = (int)Math.Round(cx) + shiftX;
+            int y = (int)Math.Round(cy) + shiftY;
             int r = Math.Max(3, (int)Math.Round(radius));
             int arm = r + 8;
 
@@ -412,11 +463,17 @@ namespace WsoToolkit.controls
                     var click = e.GetPosition(imageViewport);
                     if (imageViewport.ActualWidth > 0 && imageViewport.ActualHeight > 0)
                     {
-                        float ix = (float)(click.X / imageViewport.ActualWidth * _imageWidth);
-                        float iy = (float)(click.Y / imageViewport.ActualHeight * _imageHeight);
+                        // Back from the shifted display to the raw frame the aligner works on.
+                        var (shiftX, shiftY) = GetEffectiveShift();
+                        float ix = (float)(click.X / imageViewport.ActualWidth * _imageWidth) - shiftX;
+                        float iy = (float)(click.Y / imageViewport.ActualHeight * _imageHeight) - shiftY;
                         if (e.ChangedButton == MouseButton.Left)
                         {
-                            EyeAlign.SetPupilDetectOverride(CameraType, true, ix, iy, PupilOverrideRadius);
+                            // A click on the band the shift uncovered is outside the frame: no pupil there.
+                            if (ix >= 0 && ix < _imageWidth && iy >= 0 && iy < _imageHeight)
+                            {
+                                EyeAlign.SetPupilDetectOverride(CameraType, true, ix, iy, PupilOverrideRadius);
+                            }
                         }
                         else if (e.ChangedButton == MouseButton.Right)
                         {

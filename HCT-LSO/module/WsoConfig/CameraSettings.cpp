@@ -26,6 +26,13 @@ struct CameraSettings::CameraSettingsImpl
 		cornea.exposTime_right = IR_CORNEA_EXPOSURE_INIT;
 		cornea.exposTime_lower = IR_CORNEA_EXPOSURE_INIT;
 
+		cornea.shiftX_left = 0;
+		cornea.shiftY_left = 0;
+		cornea.shiftX_right = 0;
+		cornea.shiftY_right = 0;
+		cornea.shiftX_lower = 0;
+		cornea.shiftY_lower = 0;
+
 		retina.again = IR_RETINA_AGAIN_INIT;
 		retina.dgain = IR_RETINA_DGAIN_INIT;
 		retina.exposTime = IR_RETINA_EXPOSURE_INIT;
@@ -178,6 +185,36 @@ float wso_config::CameraSettings::getCorneaExposureTime(CameraType type) const
 	return value;
 }
 
+int wso_config::CameraSettings::getCorneaShiftX(CameraType type) const
+{
+	auto value = 0;
+	if (type == CameraType::IR_CORNEA_LEFT) {
+		value = impl().cornea.shiftX_left;
+	}
+	else if (type == CameraType::IR_CORNEA_RIGHT) {
+		value = impl().cornea.shiftX_right;
+	}
+	else if (type == CameraType::IR_CORNEA_LOWER) {
+		value = impl().cornea.shiftX_lower;
+	}
+	return value;
+}
+
+int wso_config::CameraSettings::getCorneaShiftY(CameraType type) const
+{
+	auto value = 0;
+	if (type == CameraType::IR_CORNEA_LEFT) {
+		value = impl().cornea.shiftY_left;
+	}
+	else if (type == CameraType::IR_CORNEA_RIGHT) {
+		value = impl().cornea.shiftY_right;
+	}
+	else if (type == CameraType::IR_CORNEA_LOWER) {
+		value = impl().cornea.shiftY_lower;
+	}
+	return value;
+}
+
 void wso_config::CameraSettings::setRetinaAgain(float value)
 {
 	impl().retina.again = value;
@@ -231,6 +268,34 @@ void wso_config::CameraSettings::setCorneaExposureTime(CameraType type, float va
 	}
 	else if (type == CameraType::IR_CORNEA_LOWER) {
 		impl().cornea.exposTime_lower = value;
+	}
+	return;
+}
+
+void wso_config::CameraSettings::setCorneaShiftX(CameraType type, int value)
+{
+	if (type == CameraType::IR_CORNEA_LEFT) {
+		impl().cornea.shiftX_left = value;
+	}
+	else if (type == CameraType::IR_CORNEA_RIGHT) {
+		impl().cornea.shiftX_right = value;
+	}
+	else if (type == CameraType::IR_CORNEA_LOWER) {
+		impl().cornea.shiftX_lower = value;
+	}
+	return;
+}
+
+void wso_config::CameraSettings::setCorneaShiftY(CameraType type, int value)
+{
+	if (type == CameraType::IR_CORNEA_LEFT) {
+		impl().cornea.shiftY_left = value;
+	}
+	else if (type == CameraType::IR_CORNEA_RIGHT) {
+		impl().cornea.shiftY_right = value;
+	}
+	else if (type == CameraType::IR_CORNEA_LOWER) {
+		impl().cornea.shiftY_lower = value;
 	}
 	return;
 }

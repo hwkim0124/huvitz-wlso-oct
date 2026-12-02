@@ -72,6 +72,14 @@ namespace WsoNativeLib
         [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool getCorneaCameraOutputMode(int type, out int mode, out int pattern, out int option);
 
+        [DllImport(LibraryName)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        private static extern bool setCorneaCameraFrameShift(int type, int shiftX, int shiftY);
+
+        [DllImport(LibraryName)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        private static extern bool getCorneaCameraFrameShift(int type, out int shiftX, out int shiftY);
+
 
         // Public methods
         /////////////////////////////////////////////////////////////////////////////////////////////
@@ -152,6 +160,21 @@ namespace WsoNativeLib
             pattern = (IrCameraTestPattern)p;
             option = (int)o;
             return result;
+        }
+
+        /// <summary>
+        /// Shift of a cornea camera's frame image inside the preview display, in frame pixels
+        /// (+x right, +y down). Display only: the frame callbacks still deliver unshifted
+        /// frames. Set from the system configuration on apply.
+        /// </summary>
+        public static bool SetFrameShift(CameraType type, int shiftX, int shiftY)
+        {
+            return setCorneaCameraFrameShift((int)type, shiftX, shiftY);
+        }
+
+        public static bool GetFrameShift(CameraType type, out int shiftX, out int shiftY)
+        {
+            return getCorneaCameraFrameShift((int)type, out shiftX, out shiftY);
         }
 
     }

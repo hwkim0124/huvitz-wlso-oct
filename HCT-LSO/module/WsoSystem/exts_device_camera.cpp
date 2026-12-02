@@ -129,6 +129,27 @@ bool WSOSYSTEM_DLL_API __stdcall wso_system::getCorneaCameraOutputMode(IrCameraI
 	return false;
 }
 
+bool WSOSYSTEM_DLL_API __stdcall wso_system::setCorneaCameraFrameShift(IrCameraId camId, int shiftX, int shiftY)
+{
+	if (auto* p = Hardware::getInstance()->getMainBoard()->getCorneaCamera(); p) {
+		p->setFrameShift(camId, shiftX, shiftY);
+		return true;
+	}
+	return false;
+}
+
+bool WSOSYSTEM_DLL_API __stdcall wso_system::getCorneaCameraFrameShift(IrCameraId camId, int* shiftX, int* shiftY)
+{
+	if (shiftX == nullptr || shiftY == nullptr) {
+		return false;
+	}
+	if (auto* p = Hardware::getInstance()->getMainBoard()->getCorneaCamera(); p) {
+		p->getFrameShift(camId, *shiftX, *shiftY);
+		return true;
+	}
+	return false;
+}
+
 bool WSOSYSTEM_DLL_API __stdcall wso_system::startRetinaCameraPreview(RetinaCameraFrameCaptured clbFrame)
 {
 	if (auto* inst = Hardware::getInstance(); inst) {

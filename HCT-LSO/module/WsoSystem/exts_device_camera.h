@@ -29,6 +29,11 @@ namespace wso_system
 		bool WSOSYSTEM_DLL_API __stdcall getCorneaCameraMirrorMode(IrCameraId camId, IrCameraMirrorMode* hflip, IrCameraMirrorMode* vflip);
 		bool WSOSYSTEM_DLL_API __stdcall getCorneaCameraOutputMode(IrCameraId camId, IrCameraOutputMode* mode, IrCameraTestPattern* pattern, int* option);
 
+		// Shift of a cornea camera's frame image inside the preview display, in frame pixels
+		// (+x right, +y down). Display only: the frame callbacks still deliver unshifted frames.
+		bool WSOSYSTEM_DLL_API __stdcall setCorneaCameraFrameShift(IrCameraId camId, int shiftX, int shiftY);
+		bool WSOSYSTEM_DLL_API __stdcall getCorneaCameraFrameShift(IrCameraId camId, int* shiftX, int* shiftY);
+
 		// Retina Camera
 		///////////////////////////////////////////////////////////////////////////////////////////
 		bool WSOSYSTEM_DLL_API __stdcall startRetinaCameraPreview(RetinaCameraFrameCaptured clbFrame);

@@ -378,6 +378,7 @@ bool wso_config::SysConfigFile::loadSectionOfCamera(CameraSettings* cset, tinyxm
 	XMLElement* items;
 	string name;
 	float fValue;
+	int nValue;
 
 	items = group->FirstChildElement("CorneaIr");
 	if (items != nullptr)
@@ -392,6 +393,13 @@ bool wso_config::SysConfigFile::loadSectionOfCamera(CameraSettings* cset, tinyxm
 			}
 			if (checkXMLResult(elem->QueryFloatAttribute("exposureTime", &fValue))) {
 				cset->setCorneaExposureTime(CameraType::IR_CORNEA_LEFT, fValue);
+			}
+			// shiftX / shiftY are optional: a file written before they existed keeps 0.
+			if (checkXMLResult(elem->QueryIntAttribute("shiftX", &nValue))) {
+				cset->setCorneaShiftX(CameraType::IR_CORNEA_LEFT, nValue);
+			}
+			if (checkXMLResult(elem->QueryIntAttribute("shiftY", &nValue))) {
+				cset->setCorneaShiftY(CameraType::IR_CORNEA_LEFT, nValue);
 			}
 		}
 		else {
@@ -409,6 +417,12 @@ bool wso_config::SysConfigFile::loadSectionOfCamera(CameraSettings* cset, tinyxm
 			if (checkXMLResult(elem->QueryFloatAttribute("exposureTime", &fValue))) {
 				cset->setCorneaExposureTime(CameraType::IR_CORNEA_RIGHT, fValue);
 			}
+			if (checkXMLResult(elem->QueryIntAttribute("shiftX", &nValue))) {
+				cset->setCorneaShiftX(CameraType::IR_CORNEA_RIGHT, nValue);
+			}
+			if (checkXMLResult(elem->QueryIntAttribute("shiftY", &nValue))) {
+				cset->setCorneaShiftY(CameraType::IR_CORNEA_RIGHT, nValue);
+			}
 		}
 		else {
 			return false;
@@ -424,6 +438,12 @@ bool wso_config::SysConfigFile::loadSectionOfCamera(CameraSettings* cset, tinyxm
 			}
 			if (checkXMLResult(elem->QueryFloatAttribute("exposureTime", &fValue))) {
 				cset->setCorneaExposureTime(CameraType::IR_CORNEA_LOWER, fValue);
+			}
+			if (checkXMLResult(elem->QueryIntAttribute("shiftX", &nValue))) {
+				cset->setCorneaShiftX(CameraType::IR_CORNEA_LOWER, nValue);
+			}
+			if (checkXMLResult(elem->QueryIntAttribute("shiftY", &nValue))) {
+				cset->setCorneaShiftY(CameraType::IR_CORNEA_LOWER, nValue);
 			}
 		}
 		else {
@@ -766,18 +786,24 @@ bool wso_config::SysConfigFile::saveSectionOfCamera(const CameraSettings* cset, 
 	item->SetAttribute("again", cset->getCorneaAgain(CameraType::IR_CORNEA_LEFT));
 	item->SetAttribute("dgain", cset->getCorneaDgain(CameraType::IR_CORNEA_LEFT));
 	item->SetAttribute("exposureTime", cset->getCorneaExposureTime(CameraType::IR_CORNEA_LEFT));
+	item->SetAttribute("shiftX", cset->getCorneaShiftX(CameraType::IR_CORNEA_LEFT));
+	item->SetAttribute("shiftY", cset->getCorneaShiftY(CameraType::IR_CORNEA_LEFT));
 
 	item = pdoc->NewElement("Right");
 	list->LinkEndChild(item);
 	item->SetAttribute("again", cset->getCorneaAgain(CameraType::IR_CORNEA_RIGHT));
 	item->SetAttribute("dgain", cset->getCorneaDgain(CameraType::IR_CORNEA_RIGHT));
 	item->SetAttribute("exposureTime", cset->getCorneaExposureTime(CameraType::IR_CORNEA_RIGHT));
+	item->SetAttribute("shiftX", cset->getCorneaShiftX(CameraType::IR_CORNEA_RIGHT));
+	item->SetAttribute("shiftY", cset->getCorneaShiftY(CameraType::IR_CORNEA_RIGHT));
 
 	item = pdoc->NewElement("Lower");
 	list->LinkEndChild(item);
 	item->SetAttribute("again", cset->getCorneaAgain(CameraType::IR_CORNEA_LOWER));
 	item->SetAttribute("dgain", cset->getCorneaDgain(CameraType::IR_CORNEA_LOWER));
 	item->SetAttribute("exposureTime", cset->getCorneaExposureTime(CameraType::IR_CORNEA_LOWER));
+	item->SetAttribute("shiftX", cset->getCorneaShiftX(CameraType::IR_CORNEA_LOWER));
+	item->SetAttribute("shiftY", cset->getCorneaShiftY(CameraType::IR_CORNEA_LOWER));
 
 	list = pdoc->NewElement("RetinaIr");
 	group->LinkEndChild(list);

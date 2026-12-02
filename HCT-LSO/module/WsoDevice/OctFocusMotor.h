@@ -40,17 +40,15 @@ namespace wso_device
 		virtual int getPositionAtValue(float value) const override;
 		virtual float getValueAtPosition(int pos) const override;
 
-		int getPositionsPerDiopter(void) const;
 		float getCurrentDiopter(void) const;
-		void setPositionsPerDiopter(int pos);
 		void setCurrentPositionAsZeroDiopter(void);
 
 		bool updatePositionByDiopter(float diopt);
 		bool updatePositionByDiopterOffset(float offset);
 		bool updatePositionToZeroDiopter(void);
 
-		int convertDiopterToPosition(float diopt) const;
-		float convertPositionToDiopter(int pos) const;
+		virtual int convertDiopterToPosition(float diopt) const;
+		virtual float convertPositionToDiopter(int pos) const;
 		int getDiopterDirection(void) const;
 
 		bool isEndOfPlusDiopter(void) const;

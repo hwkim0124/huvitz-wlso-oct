@@ -100,6 +100,10 @@ namespace WsoToolkit
             checkRollingBar.IsChecked = rolled;
             var trans = ((option & (int)IrCameraTestOption.Transparent) == (int)IrCameraTestOption.Transparent);
             checkTransparent.IsChecked = trans;
+
+            CorneaCamera.GetFrameShift(cameraType, out int shiftX, out int shiftY);
+            editCorneaShiftX.Text = shiftX.ToString();
+            editCorneaShiftY.Text = shiftY.ToString();
             return;
         }
 
@@ -142,6 +146,35 @@ namespace WsoToolkit
                 return;
             }
             CorneaCamera.SetMirrorMode(type, (IrCameraMirrorMode)hflip, (IrCameraMirrorMode)vflip);
+        }
+
+        // Display only: moves the selected channel's frame image inside the cornea previews
+        // (frame pixels, + right / + down). Like the gains, this sets the camera's current
+        // value, not the system configuration: the configured shift comes back on the next
+        // config apply or program start. Store a value to keep in System Configuration.
+        private void UpdateCorneaFrameShift()
+        {
+            var type = GetCameraTypeSelected();
+            int shiftX = ToInt(editCorneaShiftX.Text);
+            int shiftY = ToInt(editCorneaShiftY.Text);
+            CorneaCamera.SetFrameShift(type, shiftX, shiftY);
+
+            // Show what was taken (an unreadable entry counts as 0), and redraw the last
+            // frame so the shift is visible while the camera is stopped too.
+            editCorneaShiftX.Text = shiftX.ToString();
+            editCorneaShiftY.Text = shiftY.ToString();
+            GetCorneaPreviewSelected().UpdateCameraFrameImage();
+        }
+
+        // Same channel-to-preview assignment as StartCorneaCameraPreview.
+        private CorneaCameraPreview GetCorneaPreviewSelected()
+        {
+            return GetCameraTypeSelected() switch
+            {
+                CameraType.IrCorneaLeft => corneaPreview1,
+                CameraType.IrCorneaRight => corneaPreview2,
+                _ => corneaPreview3,
+            };
         }
 
         private CameraType GetCameraTypeSelected()

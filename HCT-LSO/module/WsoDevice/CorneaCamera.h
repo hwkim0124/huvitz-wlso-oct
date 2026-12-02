@@ -19,6 +19,13 @@ namespace wso_device
 		virtual bool initializeCorneaCamera(void);
 
 		void applyConfigParameters(CorneaCameraConfigParam param);
+
+		// Shift of a cornea camera's frame image inside the preview display, in frame pixels
+		// (+x right, +y down). Display only: handleFrameData delivers the frames unshifted;
+		// the preview layer reads the shift here and moves the image.
+		void setFrameShift(IrCameraId camId, int shiftX, int shiftY);
+		void getFrameShift(IrCameraId camId, int& shiftX, int& shiftY) const;
+
 		bool setupParameters(void) override;
 
 		bool handleFrameData(int index, unsigned char* frameData) override;

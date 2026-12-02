@@ -180,6 +180,15 @@ namespace WsoToolkit
                 Owner = this
             };
             window.ShowDialog();
+
+            // An Apply in the dialog pushes the configured gains, exposure and frame shifts
+            // to the camera: show the selected channel's current values again, and redraw
+            // so a new shift is visible while the camera is stopped too.
+            ReflectCorneaChannelControls();
+            foreach (var preview in new[] { corneaPreview1, corneaPreview2, corneaPreview3 })
+            {
+                preview.UpdateCameraFrameImage();
+            }
         }
 
         private void BtnSaveFrame_Click(object sender, RoutedEventArgs e)
@@ -298,6 +307,14 @@ namespace WsoToolkit
                 var type = GetCameraTypeSelected();
                 var value = ToFloat(editCorneaExposure.Text);
                 CorneaCamera.SetExposureTime(type, value);
+            }
+        }
+
+        private void EditCorneaShift_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                UpdateCorneaFrameShift();
             }
         }
 

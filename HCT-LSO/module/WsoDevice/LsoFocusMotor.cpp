@@ -65,7 +65,6 @@ bool wso_device::LsoFocusMotor::initializeLsoFocusMotor(bool ready)
 {
 	if (StepMotor::initializeStepMotor()) {
 		if (ready) {
-			setPositionsPerDiopter(MOTOR_LSO_FOCUS_STEPS_PER_DIOPTER);
 			loadCalibParamFromProfile();
 			updatePosition(impl().currentPos);
 		}
@@ -101,6 +100,25 @@ void wso_device::LsoFocusMotor::setZeroDiopterPosition(int pos)
 
 	impl().posOfOrigin = pos;
 	return;
+}
+
+
+// The LSO focus stays linear in diopter; the OCT polynomial in the base class does not apply.
+int wso_device::LsoFocusMotor::convertDiopterToPosition(float diopt) const
+{
+	int zeroPos = getZeroDiopterPosition();
+	int pos = (int)(diopt * MOTOR_LSO_FOCUS_STEPS_PER_DIOPTER * getDiopterDirection()) + zeroPos;
+	return pos;
+}
+
+
+float wso_device::LsoFocusMotor::convertPositionToDiopter(int pos) const
+{
+	int zeroPos = getZeroDiopterPosition();
+
+	float diopt = (float)(pos - zeroPos) / (float)MOTOR_LSO_FOCUS_STEPS_PER_DIOPTER;
+	diopt *= getDiopterDirection();
+	return diopt;
 }
 
 bool wso_device::LsoFocusMotor::loadCalibParamFromProfile(void)

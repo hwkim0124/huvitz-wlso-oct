@@ -9,6 +9,8 @@ namespace WsoNativeLib
 {
     public static class WsoConfig
     {
+        // Mirror of CorneaCameraConfigParam (WsoDomain/SysConfigDefines.h): keep the field
+        // order identical; Configuration.VerifyStructSizes() asserts the size.
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
         public struct CorneaCameraConfigParam
         {
@@ -21,6 +23,14 @@ namespace WsoNativeLib
             public float exposTime_left;
             public float exposTime_right;
             public float exposTime_lower;
+            // Shift of each camera's frame image inside the preview display, in frame pixels
+            // (+x right, +y down). Display only.
+            public int shiftX_left;
+            public int shiftY_left;
+            public int shiftX_right;
+            public int shiftY_right;
+            public int shiftX_lower;
+            public int shiftY_lower;
 
 
             public CorneaCameraConfigParam()
@@ -34,6 +44,12 @@ namespace WsoNativeLib
                 exposTime_left = 1.0f;
                 exposTime_right = 1.0f;
                 exposTime_lower = 1.0f;
+                shiftX_left = 0;
+                shiftY_left = 0;
+                shiftX_right = 0;
+                shiftY_right = 0;
+                shiftX_lower = 0;
+                shiftY_lower = 0;
             }
         }
 

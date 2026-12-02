@@ -129,3 +129,8 @@ bool WSOSYSTEM_DLL_API __stdcall wso_system::applySystemConfiguration(void)
 	return false;
 }
 
+int WSOSYSTEM_DLL_API __stdcall wso_system::getCorneaCameraConfigStructSize(void)
+{
+	return static_cast<int>(sizeof(CorneaCameraConfigParam));
+}
+

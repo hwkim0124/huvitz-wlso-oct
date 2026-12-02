@@ -62,6 +62,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="12"/>
                 </Grid.RowDefinitions>
                 <Label x:Name="label101" Content="Cornea IR Camera" Style="{StaticResource HeaderStyle2}" Margin="12,0,0,0" Grid.Row="1" Grid.ColumnSpan="3"/>
@@ -90,6 +91,12 @@
                 <Label x:Name="label112" Content="Exposure" Style="{StaticResource LabelStyle}" Grid.Row="5" Grid.Column="1"/>
                 <TextBox x:Name="editCorneaExposure" Style="{StaticResource TextBoxStyleT1}" Grid.Row="5" Grid.Column="2" KeyDown="EditCorneaExposure_KeyDown"/>
                 <Label x:Name="label113" Content="[1~300]" Style="{StaticResource LabelStyle}" Grid.Row="5" Grid.Column="3"/>
+                <Label x:Name="label114" Content="X shift" Style="{StaticResource LabelStyle}" Grid.Row="6" Grid.Column="1"/>
+                <TextBox x:Name="editCorneaShiftX" Style="{StaticResource TextBoxStyleT1}" Grid.Row="6" Grid.Column="2" ToolTip="Shifts the selected channel's frame image within its preview: + right, - left, in frame pixels (display only). Enter to apply" KeyDown="EditCorneaShift_KeyDown"/>
+                <Label x:Name="label115" Content="[px]" Style="{StaticResource LabelStyle}" Grid.Row="6" Grid.Column="3"/>
+                <Label x:Name="label116" Content="Y shift" Style="{StaticResource LabelStyle}" Grid.Row="6" Grid.Column="4"/>
+                <TextBox x:Name="editCorneaShiftY" Style="{StaticResource TextBoxStyleT1}" Grid.Row="6" Grid.Column="5" ToolTip="Shifts the selected channel's frame image within its preview: + down, - up, in frame pixels (display only). Enter to apply" KeyDown="EditCorneaShift_KeyDown"/>
+                <Label x:Name="label117" Content="[px]" Style="{StaticResource LabelStyle}" Grid.Row="6" Grid.Column="5" HorizontalAlignment="Left" Margin="54,0,0,0"/>
                 <Border Style="{StaticResource BorderStyle}" Grid.ColumnSpan="9" Grid.RowSpan="9"/>
             </Grid>
 

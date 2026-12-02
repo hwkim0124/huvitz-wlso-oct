@@ -67,9 +67,35 @@ namespace WsoNativeLib
         [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool applySystemConfiguration();
 
+        [DllImport(LibraryName)]
+        private static extern int getCorneaCameraConfigStructSize();
+
+
+        private static bool _structSizesVerified = false;
 
         // Public methods
         /////////////////////////////////////////////////////////////////////////////////////////////
+
+        /// <summary>
+        /// Asserts that the C# mirror of CorneaCameraConfigParam has the native size. Called
+        /// before the struct crosses the boundary; throws on a mismatch so a layout drift is
+        /// caught instead of corrupting memory.
+        /// </summary>
+        public static void VerifyStructSizes()
+        {
+            if (_structSizesVerified)
+            {
+                return;
+            }
+            int nativeSize = getCorneaCameraConfigStructSize();
+            int managedSize = Marshal.SizeOf<CorneaCameraConfigParam>();
+            if (nativeSize != managedSize)
+            {
+                throw new InvalidOperationException($"CorneaCameraConfigParam size mismatch: native {nativeSize}, managed {managedSize}");
+            }
+            _structSizesVerified = true;
+        }
+
         public static bool ObtainInternalFixationPreset(out InternalFixationPreset param)
         {
             param = new InternalFixationPreset();
@@ -78,6 +104,7 @@ namespace WsoNativeLib
 
         public static bool ObtainCorneaCameraConfig(out CorneaCameraConfigParam param)
         {
+            VerifyStructSizes();
             param = new CorneaCameraConfigParam();
             return obtainCorneaCameraConfigParam(ref param);
         }
@@ -94,6 +121,7 @@ namespace WsoNativeLib
         }
         public static void SubmitCorneaCameraConfig(CorneaCameraConfigParam param)
         {
+            VerifyStructSizes();
             submitCorneaCameraConfigParam(param);
         }
 

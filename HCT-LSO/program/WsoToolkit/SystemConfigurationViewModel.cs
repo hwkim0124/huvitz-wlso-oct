@@ -125,6 +125,12 @@ namespace WsoToolkit
                 editCorneaExpos1.Text = param.exposTime_left.ToString("F0");
                 editCorneaExpos2.Text = param.exposTime_right.ToString("F0");
                 editCorneaExpos3.Text = param.exposTime_lower.ToString("F0");
+                editCorneaShiftX1.Text = param.shiftX_left.ToString();
+                editCorneaShiftY1.Text = param.shiftY_left.ToString();
+                editCorneaShiftX2.Text = param.shiftX_right.ToString();
+                editCorneaShiftY2.Text = param.shiftY_right.ToString();
+                editCorneaShiftX3.Text = param.shiftX_lower.ToString();
+                editCorneaShiftY3.Text = param.shiftY_lower.ToString();
             }
         }
 
@@ -181,6 +187,12 @@ namespace WsoToolkit
             param.exposTime_left = ToFloat(editCorneaExpos1.Text);
             param.exposTime_right = ToFloat(editCorneaExpos2.Text);
             param.exposTime_lower = ToFloat(editCorneaExpos3.Text);
+            param.shiftX_left = ToInt(editCorneaShiftX1.Text);
+            param.shiftY_left = ToInt(editCorneaShiftY1.Text);
+            param.shiftX_right = ToInt(editCorneaShiftX2.Text);
+            param.shiftY_right = ToInt(editCorneaShiftY2.Text);
+            param.shiftX_lower = ToInt(editCorneaShiftX3.Text);
+            param.shiftY_lower = ToInt(editCorneaShiftY3.Text);
 
             Configuration.SubmitCorneaCameraConfig(param);
         }

@@ -5,20 +5,47 @@
 
 #include "wso_board.h"
 
+#include <cmath>
+
 using namespace wso_device;
 using namespace wso_board;
 using namespace std;
 
 
+namespace
+{
+	// Focus lens travel from the 0 D position as a cubic in eye diopter, and its inverse.
+	// Least-squares fits of the optical design table (OCT_Focus_diopter_calculation.xlsx,
+	// -15 D to +15 D): within 0.6 step and 0.002 D of the table. Steps are 8x microsteps
+	// of the 1.8 deg motor on the 1 mm pitch screw (1600 steps/mm). Neither curve has a
+	// constant term, so 0 D always maps to the calibrated zero-diopter position.
+	constexpr double DIOPT_TO_STEP_C1 = 427.0163;
+	constexpr double DIOPT_TO_STEP_C2 = 0.477769;
+	constexpr double DIOPT_TO_STEP_C3 = 5.46505e-4;
+
+	constexpr double STEP_TO_DIOPT_C1 = 2.3418305e-3;
+	constexpr double STEP_TO_DIOPT_C2 = -6.13585e-9;
+	constexpr double STEP_TO_DIOPT_C3 = 1.57218e-14;
+
+	double stepsFromDiopter(double diopt)
+	{
+		return ((DIOPT_TO_STEP_C3 * diopt + DIOPT_TO_STEP_C2) * diopt + DIOPT_TO_STEP_C1) * diopt;
+	}
+
+	double diopterFromSteps(double steps)
+	{
+		return ((STEP_TO_DIOPT_C3 * steps + STEP_TO_DIOPT_C2) * steps + STEP_TO_DIOPT_C1) * steps;
+	}
+}
+
 
 struct OctFocusMotor::OctFocusMotorImpl
 {
 	int32_t posOfOrigin;
-	int32_t posPerDiopt;
 
 	CEdit* pEditDiopt;
 
-	OctFocusMotorImpl() : posOfOrigin(0), posPerDiopt(0), pEditDiopt(NULL)
+	OctFocusMotorImpl() : posOfOrigin(0), pEditDiopt(NULL)
 	{
 
 	}
@@ -67,7 +94,6 @@ bool wso_device::OctFocusMotor::initializeOctFocusMotor(bool ready)
 {
 	if (StepMotor::initializeStepMotor()) {
 		if (ready) {
-			setPositionsPerDiopter(MOTOR_OCT_FOCUS_STEPS_PER_DIOPTER);
 			loadCalibParamFromProfile();
 			updatePositionToZeroDiopter();
 		}
@@ -145,26 +171,7 @@ void wso_device::OctFocusMotor::setCurrentPositionAsZeroDiopter(void)
 
 float wso_device::OctFocusMotor::getCurrentDiopter(void) const
 {
-	int currPos = getPosition();
-	int zeroPos = getZeroDiopterPosition();
-	int posPerDiopt = getPositionsPerDiopter();
-
-	float diopt = (float)(currPos - zeroPos) / (float)posPerDiopt;
-	diopt *= getDiopterDirection();
-	return diopt;
-}
-
-
-int wso_device::OctFocusMotor::getPositionsPerDiopter(void) const
-{
-	return impl().posPerDiopt;
-}
-
-
-void wso_device::OctFocusMotor::setPositionsPerDiopter(int pos)
-{
-	impl().posPerDiopt = pos;
-	return;
+	return convertPositionToDiopter(getPosition());
 }
 
 
@@ -191,8 +198,8 @@ bool wso_device::OctFocusMotor::updatePositionToZeroDiopter(void)
 int wso_device::OctFocusMotor::convertDiopterToPosition(float diopt) const
 {
 	int zeroPos = getZeroDiopterPosition();
-	int posPerDiopt = getPositionsPerDiopter();
-	int pos = (int)(diopt * posPerDiopt * getDiopterDirection()) + zeroPos;
+	double steps = stepsFromDiopter(diopt) * getDiopterDirection();
+	int pos = static_cast<int>(std::lround(steps)) + zeroPos;
 	return pos;
 }
 
@@ -200,11 +207,8 @@ int wso_device::OctFocusMotor::convertDiopterToPosition(float diopt) const
 float wso_device::OctFocusMotor::convertPositionToDiopter(int pos) const
 {
 	int zeroPos = getZeroDiopterPosition();
-	int posPerDiopt = getPositionsPerDiopter();
-
-	float diopt = (float)(pos - zeroPos) / (float)posPerDiopt;
-	diopt *= getDiopterDirection();
-	return diopt;
+	double steps = static_cast<double>(pos - zeroPos) * getDiopterDirection();
+	return static_cast<float>(diopterFromSteps(steps));
 }
 
 

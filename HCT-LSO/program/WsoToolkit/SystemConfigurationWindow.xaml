@@ -96,6 +96,9 @@
                         <ColumnDefinition Width="70"/>
                         <ColumnDefinition Width="70"/>
                         <ColumnDefinition Width="70"/>
+                        <ColumnDefinition Width="70"/>
+                        <ColumnDefinition Width="70"/>
+                        <ColumnDefinition Width="70"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <Grid.RowDefinitions>
@@ -131,9 +134,23 @@
                     <Label x:Name="label316" Content="Exposure" Style="{StaticResource LabelStyle}" Grid.Row="4" Grid.Column="5"/>
                     <TextBox x:Name="editCorneaExpos3" Style="{StaticResource TextBoxStyleS1}" Grid.Column="6" Grid.Row="4" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
 
-                    <Label x:Name="label308" Content="(Left)" Style="{StaticResource LabelStyle}" Grid.Row="2" Grid.Column="7" HorizontalAlignment="Left"/>
-                    <Label x:Name="label309" Content="(Right)" Style="{StaticResource LabelStyle}" Grid.Row="3" Grid.Column="7" HorizontalAlignment="Left"/>
-                    <Label x:Name="label310" Content="(Lower)" Style="{StaticResource LabelStyle}" Grid.Row="4" Grid.Column="7" HorizontalAlignment="Left"/>
+                    <!-- Shift of each camera's frame image inside the cornea previews, in frame
+                         pixels: X + right / - left, Y + down / - up. Display only. -->
+                    <Label x:Name="label321" Content="Shift X/Y" Style="{StaticResource LabelStyle}" Grid.Row="2" Grid.Column="7"/>
+                    <TextBox x:Name="editCorneaShiftX1" Style="{StaticResource TextBoxStyleS1}" Grid.Column="8" Grid.Row="2" ToolTip="Shifts the left camera's frame image within the cornea previews: + right, - left, in frame pixels" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                    <TextBox x:Name="editCorneaShiftY1" Style="{StaticResource TextBoxStyleS1}" Grid.Column="9" Grid.Row="2" ToolTip="Shifts the left camera's frame image within the cornea previews: + down, - up, in frame pixels" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+
+                    <Label x:Name="label322" Content="Shift X/Y" Style="{StaticResource LabelStyle}" Grid.Row="3" Grid.Column="7"/>
+                    <TextBox x:Name="editCorneaShiftX2" Style="{StaticResource TextBoxStyleS1}" Grid.Column="8" Grid.Row="3" ToolTip="Shifts the right camera's frame image within the cornea previews: + right, - left, in frame pixels" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                    <TextBox x:Name="editCorneaShiftY2" Style="{StaticResource TextBoxStyleS1}" Grid.Column="9" Grid.Row="3" ToolTip="Shifts the right camera's frame image within the cornea previews: + down, - up, in frame pixels" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+
+                    <Label x:Name="label323" Content="Shift X/Y" Style="{StaticResource LabelStyle}" Grid.Row="4" Grid.Column="7"/>
+                    <TextBox x:Name="editCorneaShiftX3" Style="{StaticResource TextBoxStyleS1}" Grid.Column="8" Grid.Row="4" ToolTip="Shifts the lower camera's frame image within the cornea previews: + right, - left, in frame pixels" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                    <TextBox x:Name="editCorneaShiftY3" Style="{StaticResource TextBoxStyleS1}" Grid.Column="9" Grid.Row="4" ToolTip="Shifts the lower camera's frame image within the cornea previews: + down, - up, in frame pixels" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+
+                    <Label x:Name="label308" Content="(Left)" Style="{StaticResource LabelStyle}" Grid.Row="2" Grid.Column="10" HorizontalAlignment="Left"/>
+                    <Label x:Name="label309" Content="(Right)" Style="{StaticResource LabelStyle}" Grid.Row="3" Grid.Column="10" HorizontalAlignment="Left"/>
+                    <Label x:Name="label310" Content="(Lower)" Style="{StaticResource LabelStyle}" Grid.Row="4" Grid.Column="10" HorizontalAlignment="Left"/>
                     <Label x:Name="label311" Content="Retina IR Camera" Style="{StaticResource HeaderStyle}" Grid.Row="5" Grid.ColumnSpan="3" Margin="16,0,0,0" HorizontalAlignment="Left"/>
                     <Label x:Name="label312" Content="A-gain" Style="{StaticResource LabelStyle}" Grid.Row="6" Grid.Column="1"/>
                     <TextBox x:Name="editRetinaAgain" Style="{StaticResource TextBoxStyleS1}" Grid.Column="2" Grid.Row="6" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
@@ -145,7 +162,8 @@
                     <Label x:Name="label318" Content="[1~31]" Style="{StaticResource LabelStyle}" Grid.Row="7" Grid.Column="2"/>
                     <Label x:Name="label319" Content="[1~15]" Style="{StaticResource LabelStyle}" Grid.Row="7" Grid.Column="4"/>
                     <Label x:Name="label320" Content="[1~60]" Style="{StaticResource LabelStyle}" Grid.Row="7" Grid.Column="6"/>
-                    <Border Style="{StaticResource BorderStyle}" Grid.ColumnSpan="8" Grid.RowSpan="9"/>
+                    <Label x:Name="label324" Content="[px]" Style="{StaticResource LabelStyle}" Grid.Row="7" Grid.Column="8" Grid.ColumnSpan="2"/>
+                    <Border Style="{StaticResource BorderStyle}" Grid.ColumnSpan="11" Grid.RowSpan="9"/>
                 </Grid>
                 <!-- Eye alignment (EyeAlign module) parameters: stage positions in motor steps,
                      pixel tolerances, frame counts and timeouts. -->

@@ -31,6 +31,9 @@ namespace wso_device
 		virtual int getZeroDiopterPosition(void) const override;
 		virtual void setZeroDiopterPosition(int pos) override;
 
+		virtual int convertDiopterToPosition(float diopt) const override;
+		virtual float convertPositionToDiopter(int pos) const override;
+
 		virtual bool loadCalibParamFromProfile(void) override;
 		virtual bool saveCalibParamToProfile(void) override;
 
