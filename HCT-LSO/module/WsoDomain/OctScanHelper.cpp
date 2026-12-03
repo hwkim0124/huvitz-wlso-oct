@@ -848,8 +848,8 @@ int wso_domain::OctScanHelper::getPatternRangeList(vector<float>& xlist, vector<
 			break;
 		case OctPatternCode::MACULAR_CUBE:
 		case OctPatternCode::DISC_CUBE:
-			xlist = { 4.5f, 6.0f, 9.0f, 12.0f };
-			ylist = { 4.5f, 6.0f, 9.0f, 12.0f };
+			xlist = { 3.0f, 4.5f, 6.0f, 9.0f, 12.0f };
+			ylist = { 3.0f, 4.5f, 6.0f, 9.0f, 12.0f };
 			break;
 		case OctPatternCode::FUNDUS_CUBE:
 		case OctPatternCode::ANTERIOR_CUBE:
@@ -955,9 +955,9 @@ void wso_domain::OctScanHelper::getPatternRangeMinMax(float& x_min, float& x_max
 		break;
 	case OctPatternCode::MACULAR_CUBE:
 	case OctPatternCode::DISC_CUBE:
-		x_min = 4.5f;
+		x_min = 3.0f;
 		x_max = 12.0f;
-		y_min = 4.5f;
+		y_min = 3.0f;
 		y_max = 12.0f;
 		break;
 	case OctPatternCode::FUNDUS_CUBE:
@@ -1042,7 +1042,7 @@ void wso_domain::OctScanHelper::getPatternAngleMinMax(float& angle_min, float& a
 	case OctPatternCode::DISC_ANGIO:
 	case OctPatternCode::FUNDUS_ANGIO:
 	case OctPatternCode::ANTERIOR_ANGIO:
-		angle_min = -90.0f;
+		angle_min = 0.0f;
 		angle_max = +90.0f;
 		break;
 	case OctPatternCode::MACULAR_RADIAL:

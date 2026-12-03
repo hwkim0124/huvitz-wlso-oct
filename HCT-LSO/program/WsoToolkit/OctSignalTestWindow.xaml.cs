@@ -219,7 +219,7 @@ namespace WsoToolkit
 
         private void BtnShowFocusM_Click(object sender, RoutedEventArgs e)
         {
-            if (_focusMotorWindow == null || _focusMotorWindow.IsLoaded)
+            if (_focusMotorWindow == null || !_focusMotorWindow.IsLoaded)
             {
                 _focusMotorWindow = new();
                 _focusMotorWindow.Show();
