@@ -9,7 +9,7 @@ namespace WsoToolkit
 
     public partial class SystemCalibrationWindow
     {
-        WsoBoard.SystemCalibration _sysCalib = new();
+        WsoBoard.SystemCalibration _sysCalib = WsoBoard.SystemCalibration.Create();
 
         private bool FetchSystemCalibration()
         {

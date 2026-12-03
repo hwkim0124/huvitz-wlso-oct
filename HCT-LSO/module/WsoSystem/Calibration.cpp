@@ -57,11 +57,11 @@ bool wso_system::Calibration::loadSystemCalibration(bool fetch, int region)
 		return false;
 	}
 
+	// Optional block: left at defaults when the firmware has none or it is not programmed.
+	loadLsoSlitCalibration(fetch, region);
+
 	/*
 	if (!loadStepMotorsCalibration(fetch, region)) {
-		return false;
-	}
-	if (!loadLsoSlitCalibration(fetch, region)) {
 		return false;
 	}
 	if (!loadFactorySetup2Calibration(fetch, region)) {
@@ -89,11 +89,19 @@ bool wso_system::Calibration::saveSystemCalibration(bool write, int region)
 		return false;
 	}
 
+	// Optional block: skipped on firmware without a matching block 6.
+	auto* board = Hardware::getInstance()->getMainBoard();
+	if (HbsLsoSlitUtil::isBlockSupported(board ? board->getHbsDataProfile() : nullptr)) {
+		if (!saveLsoSlitCalibration(write, region)) {
+			return false;
+		}
+	}
+	else {
+		WsoLogWarn("LSO slit calibration block not supported by firmware, save skipped.");
+	}
+
 	/*
 	if (!saveStepMotorsCalibration(write, region)) {
-		return false;
-	}
-	if (!saveLsoSlitCalibration(write, region)) {
 		return false;
 	}
 	if (!saveFactorySetup2Calibration(write, region)) {
@@ -250,10 +258,20 @@ bool wso_system::Calibration::loadLsoSlitCalibration(bool fetch, int region)
 {
 	if (auto* board = Hardware::getInstance()->getMainBoard(); board) {
 		if (auto* profile = board->getHbsDataProfile(); profile) {
-			if (!profile->loadCalibBlockLsoSlit(fetch, region)) {
-				return false;
+			auto* block = const_cast<HbsCalibLsoSlit*>(profile->getHbsCalibLsoSlit());
+			if (!HbsLsoSlitUtil::isBlockSupported(profile)) {
+				WsoLogWarn("LSO slit calibration block not supported by firmware, defaults in use.");
 			}
-			return true;
+			else if (!profile->loadCalibBlockLsoSlit(fetch, region)) {
+				WsoLogWarn("Failed to load LSO slit calibration block, defaults in use.");
+			}
+			else if (!HbsLsoSlitUtil::isBlockValid(*block)) {
+				WsoLogWarn("LSO slit calibration block empty or invalid, defaults in use.");
+			}
+			else {
+				return true;
+			}
+			HbsLsoSlitUtil::resetBlock(*block);
 		}
 	}
 	return false;
@@ -354,6 +372,9 @@ bool wso_system::Calibration::saveLsoSlitCalibration(bool write, int region)
 {
 	if (auto* board = Hardware::getInstance()->getMainBoard(); board) {
 		if (auto* profile = board->getHbsDataProfile(); profile) {
+			if (!HbsLsoSlitUtil::isBlockSupported(profile)) {
+				return false;
+			}
 			if (!profile->saveCalibBlockLsoSlit(write, region)) {
 				return false;
 			}
@@ -385,64 +406,23 @@ bool wso_system::Calibration::obtainSystemCalibration(SystemCalibration* sys_cal
 	if (auto* board = Hardware::getInstance()->getMainBoard(); board) {
 		if (auto* profile = board->getHbsDataProfile(); profile) {
 			if (auto* param = profile->getHbsCalibMotorSets(); param) {
-				sys_calib->motorParam.octFocusZeroDioptPos = param->MotorCalPos.oct_focus_motor_0D_pos;
-				sys_calib->motorParam.lsoFocusZeroDioptPos = param->MotorCalPos.lso_focus_motor_0D_pos;
-
-				sys_calib->motorParam.referRetinaOriginPos = param->MotorCalPos.REF_RetinaPos;
-				sys_calib->motorParam.referCorneaOriginPos = param->MotorCalPos.REF_CorneaPos;
-				sys_calib->motorParam.polarOriginPos = param->MotorCalPos.PolarizationPos;
-				sys_calib->motorParam.returnMirror.inPos = param->MotorCalPos.ReturnMirrorPos.InPos;
-				sys_calib->motorParam.returnMirror.outPos = param->MotorCalPos.ReturnMirrorPos.OutPos;
-				sys_calib->motorParam.octAnteriorLens.inPos = param->MotorCalPos.OCT_AntLensPos.InPos;
-				sys_calib->motorParam.octAnteriorLens.outPos = param->MotorCalPos.OCT_AntLensPos.OutPos;
-
-				sys_calib->motorParam.lsoFilter.colorModePos = param->MotorCalPos.LsoFilter_CalPos.ColorModePos;
-				sys_calib->motorParam.lsoFilter.blueFafPos = param->MotorCalPos.LsoFilter_CalPos.BlueFAF_Pos;
-				sys_calib->motorParam.lsoFilter.greenFafPos = param->MotorCalPos.LsoFilter_CalPos.GreenFAF_Pos;
-				sys_calib->motorParam.lsoFilter.icgaPos = param->MotorCalPos.LsoFilter_CalPos.ICGA_Pos;
+				HbsDataUtil::toDomain(*param, sys_calib->motorParam);
 			}
 
 			if (auto* param = profile->getHbsCalibOctParams(); param) {
-				sys_calib->dispersionRetina.a2 = param->RetinaDispersion.a2;
-				sys_calib->dispersionRetina.a3 = param->RetinaDispersion.a3;
-				sys_calib->dispersionRetina.a4 = param->RetinaDispersion.a4;
-
-				sys_calib->dispersionCornea.a2 = param->CorneaDispersion.a2;
-				sys_calib->dispersionCornea.a3 = param->CorneaDispersion.a3;
-				sys_calib->dispersionCornea.a4 = param->CorneaDispersion.a4;
-
-				sys_calib->spectrometer.a0 = param->SpectroCal.a0;
-				sys_calib->spectrometer.a1 = param->SpectroCal.a1;
-				sys_calib->spectrometer.a2 = param->SpectroCal.a2;
-				sys_calib->spectrometer.a3 = param->SpectroCal.a3;
+				HbsDataUtil::toDomain(*param, sys_calib->dispersionRetina, sys_calib->dispersionCornea, sys_calib->spectrometer);
 			}
 
 			if (auto* param = profile->getHbsCalibOctGalvano(); param) {
-				sys_calib->octGalvano.offsetX = param->OctGalvano_Xcal.Galvano_offset;
-				sys_calib->octGalvano.offsetY = param->OctGalvano_Ycal.Galvano_offset;
-				sys_calib->octGalvano.rangeX = param->OctGalvano_Xcal.Galvano_Range;
-				sys_calib->octGalvano.rangeY = param->OctGalvano_Ycal.Galvano_Range;
+				HbsDataUtil::toDomain(*param, sys_calib->octGalvano);
 			}
 
 			if (auto* param = profile->getHbsCalibLedSource(); param) {
-				sys_calib->sldParam.pdCurrMax = param->SLD_Param.IM_MAX;
-				sys_calib->sldParam.pdCurrMin = param->SLD_Param.IM_MIN;
-				sys_calib->sldParam.sldCurrMax = param->SLD_Param.IS_MAX;
-				sys_calib->sldParam.sldCurrMin = param->SLD_Param.IS_MIN;
-				sys_calib->sldParam.refEpdMax = param->SLD_Param.DN_REF_EPD_MAX;
-				sys_calib->sldParam.refEpdMin = param->SLD_Param.DN_REF_EPD_MIN;
+				HbsDataUtil::toDomain(*param, sys_calib->sldParam, sys_calib->ledParam);
+			}
 
-				sys_calib->sldParam.rmonHighCode = param->SLD_Param.RmonHighCode;
-				sys_calib->sldParam.rmonLowCode1 = param->SLD_Param.RmonLowCode1;
-				sys_calib->sldParam.rmonLowCode2 = param->SLD_Param.RmonLowCode2;
-				sys_calib->sldParam.rmonRsiCode = param->SLD_Param.RsiCode;
-
-				sys_calib->ledParam.anteriorIrIntensity1 = param->LED_Info.AntIR1_intensity;
-				sys_calib->ledParam.anteriorIrIntensity2 = param->LED_Info.AntIR2_intensity;
-				sys_calib->ledParam.retinaIrIntensity = param->LED_Info.RetIR_intensity;
-				sys_calib->ledParam.whiteIntensity = param->LED_Info.WLED_intensity;
-				sys_calib->ledParam.blueIntensity = param->LED_Info.Bled_intensity;
-				sys_calib->ledParam.greenIntensity =param->LED_Info.Gled_intensity;
+			if (auto* param = profile->getHbsCalibLsoSlit(); param) {
+				HbsLsoSlitUtil::toDomain(*param, sys_calib->lsoSlit);
 			}
 			return true;
 		}
@@ -455,64 +435,23 @@ bool wso_system::Calibration::submitSystemCalibration(const SystemCalibration* s
 	if (auto* board = Hardware::getInstance()->getMainBoard(); board) {
 		if (auto* profile = board->getHbsDataProfile(); profile) {
 			if (auto* param = const_cast<HbsCalibMotorSets*>(profile->getHbsCalibMotorSets()); param) {
-				param->MotorCalPos.oct_focus_motor_0D_pos = sys_calib->motorParam.octFocusZeroDioptPos;
-				param->MotorCalPos.lso_focus_motor_0D_pos = sys_calib->motorParam.lsoFocusZeroDioptPos;
-
-				param->MotorCalPos.REF_RetinaPos = sys_calib->motorParam.referRetinaOriginPos;
-				param->MotorCalPos.REF_CorneaPos = sys_calib->motorParam.referCorneaOriginPos;
-				param->MotorCalPos.PolarizationPos = sys_calib->motorParam.polarOriginPos;
-				param->MotorCalPos.ReturnMirrorPos.InPos = sys_calib->motorParam.returnMirror.inPos;
-				param->MotorCalPos.ReturnMirrorPos.OutPos = sys_calib->motorParam.returnMirror.outPos;
-				param->MotorCalPos.OCT_AntLensPos.InPos = sys_calib->motorParam.octAnteriorLens.inPos;
-				param->MotorCalPos.OCT_AntLensPos.OutPos = sys_calib->motorParam.octAnteriorLens.outPos;
-
-				param->MotorCalPos.LsoFilter_CalPos.ColorModePos = sys_calib->motorParam.lsoFilter.colorModePos;
-				param->MotorCalPos.LsoFilter_CalPos.BlueFAF_Pos = sys_calib->motorParam.lsoFilter.blueFafPos;
-				param->MotorCalPos.LsoFilter_CalPos.GreenFAF_Pos = sys_calib->motorParam.lsoFilter.greenFafPos;
-				param->MotorCalPos.LsoFilter_CalPos.ICGA_Pos = sys_calib->motorParam.lsoFilter.icgaPos;
+				HbsDataUtil::fromDomain(sys_calib->motorParam, *param);
 			}
 
 			if (auto* param = const_cast<HbsCalibOctParams*>(profile->getHbsCalibOctParams()); param) {
-				param->RetinaDispersion.a2 = sys_calib->dispersionRetina.a2;
-				param->RetinaDispersion.a3 = sys_calib->dispersionRetina.a3;
-				param->RetinaDispersion.a4 = sys_calib->dispersionRetina.a4;
-
-				param->CorneaDispersion.a2 = sys_calib->dispersionCornea.a2;
-				param->CorneaDispersion.a3 = sys_calib->dispersionCornea.a3;
-				param->CorneaDispersion.a4 = sys_calib->dispersionCornea.a4;
-
-				param->SpectroCal.a0 = sys_calib->spectrometer.a0;
-				param->SpectroCal.a1 = sys_calib->spectrometer.a1;
-				param->SpectroCal.a2 = sys_calib->spectrometer.a2;
-				param->SpectroCal.a3 = sys_calib->spectrometer.a3;
+				HbsDataUtil::fromDomain(sys_calib->dispersionRetina, sys_calib->dispersionCornea, sys_calib->spectrometer, *param);
 			}
 
 			if (auto* param = const_cast<HbsCalibOctGalvano*>(profile->getHbsCalibOctGalvano()); param) {
-				param->OctGalvano_Xcal.Galvano_offset = sys_calib->octGalvano.offsetX;
-				param->OctGalvano_Ycal.Galvano_offset = sys_calib->octGalvano.offsetY;
-				param->OctGalvano_Xcal.Galvano_Range = sys_calib->octGalvano.rangeX;
-				param->OctGalvano_Ycal.Galvano_Range = sys_calib->octGalvano.rangeY;
+				HbsDataUtil::fromDomain(sys_calib->octGalvano, *param);
 			}
 
 			if (auto* param = const_cast<HbsCalibLedSource*>(profile->getHbsCalibLedSource()); param) {
-				param->SLD_Param.IM_MAX = sys_calib->sldParam.pdCurrMax;
-				param->SLD_Param.IM_MIN = sys_calib->sldParam.pdCurrMin;
-				param->SLD_Param.IS_MAX = sys_calib->sldParam.sldCurrMax;
-				param->SLD_Param.IS_MIN = sys_calib->sldParam.sldCurrMin;
-				param->SLD_Param.DN_REF_EPD_MAX = sys_calib->sldParam.refEpdMax;
-				param->SLD_Param.DN_REF_EPD_MIN = sys_calib->sldParam.refEpdMin;
+				HbsDataUtil::fromDomain(sys_calib->sldParam, sys_calib->ledParam, *param);
+			}
 
-				param->SLD_Param.RmonHighCode = sys_calib->sldParam.rmonHighCode;
-				param->SLD_Param.RmonLowCode1 = sys_calib->sldParam.rmonLowCode1;
-				param->SLD_Param.RmonLowCode2 = sys_calib->sldParam.rmonLowCode2;
-				param->SLD_Param.RsiCode = sys_calib->sldParam.rmonRsiCode;
-
-				param->LED_Info.AntIR1_intensity = sys_calib->ledParam.anteriorIrIntensity1;
-				param->LED_Info.AntIR2_intensity = sys_calib->ledParam.anteriorIrIntensity2;
-				param->LED_Info.RetIR_intensity = sys_calib->ledParam.retinaIrIntensity;
-				param->LED_Info.WLED_intensity = sys_calib->ledParam.whiteIntensity;
-				param->LED_Info.Bled_intensity = sys_calib->ledParam.blueIntensity;
-				param->LED_Info.Gled_intensity = sys_calib->ledParam.greenIntensity;
+			if (auto* param = const_cast<HbsCalibLsoSlit*>(profile->getHbsCalibLsoSlit()); param) {
+				HbsLsoSlitUtil::fromDomain(sys_calib->lsoSlit, *param);
 			}
 		}
 	}

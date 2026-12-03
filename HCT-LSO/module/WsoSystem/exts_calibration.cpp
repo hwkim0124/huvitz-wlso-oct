@@ -23,3 +23,8 @@ bool WSOSYSTEM_DLL_API __stdcall wso_system::applySystemCalibration(const System
 	}
 	return false;
 }
+
+int WSOSYSTEM_DLL_API __stdcall wso_system::getSystemCalibrationStructSize(void)
+{
+	return static_cast<int>(sizeof(SystemCalibration));
+}
