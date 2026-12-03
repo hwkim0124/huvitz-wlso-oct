@@ -32,7 +32,7 @@ namespace wso_board
 		bool loadCalibBlockOctGalvano(bool fetch, int region = CALIB_ACTIVE_REGION);
 		bool loadCalibBlockDeviceCfg(bool fetch, int region = CALIB_ACTIVE_REGION);
 		bool loadCalibBlockStepMotors(bool fetch, int region = CALIB_ACTIVE_REGION);
-		bool loadCalibBlockFactorySet1(bool fetch, int region = CALIB_ACTIVE_REGION);
+		bool loadCalibBlockLsoSlit(bool fetch, int region = CALIB_ACTIVE_REGION);
 		bool loadCalibBlockFactorySet2(bool fetch, int region = CALIB_ACTIVE_REGION);
 
 		bool loadConfiguration(void);
@@ -57,7 +57,7 @@ namespace wso_board
 		bool saveCalibBlockOctGalvano(bool write, int region = CALIB_ACTIVE_REGION);
 		bool saveCalibBlockDeviceCfg(bool write, int region = CALIB_ACTIVE_REGION);
 		bool saveCalibBlockStepMotors(bool write, int region = CALIB_ACTIVE_REGION);
-		bool saveCalibBlockFactorySet1(bool write, int region = CALIB_ACTIVE_REGION);
+		bool saveCalibBlockLsoSlit(bool write, int region = CALIB_ACTIVE_REGION);
 		bool saveCalibBlockFactorySet2(bool write, int region = CALIB_ACTIVE_REGION);
 
 		bool saveCalibration(void);
@@ -80,7 +80,7 @@ namespace wso_board
 		const HbsCalibOctGalvano* getHbsCalibOctGalvano(void) const;
 		const HbsCalibDeviceCfg* getHbsCalibDeviceCfg(void) const;
 		const HbsCalibStepMotors* getHbsCalibStepMotors(void) const;
-		const HbsCalibFactorySet1* getHbsCalibFactorySet1(void) const;
+		const HbsCalibLsoSlit* getHbsCalibLsoSlit(void) const;
 		const HbsCalibFactorySet2* getHbsCalibFactorySet2(void) const;
 
 		const HbsCalibration* getHbsCalibration(void) const;

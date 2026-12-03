@@ -166,6 +166,7 @@
     <ClInclude Include="HbsDataComm.h" />
     <ClInclude Include="HbsDataUtil.h" />
     <ClInclude Include="HbsDefines.h" />
+    <ClInclude Include="lso_slit_calblock.h" />
     <ClInclude Include="WsoBoard.h" />
     <ClInclude Include="wso_hbs.h" />
     <ClInclude Include="pch.h" />

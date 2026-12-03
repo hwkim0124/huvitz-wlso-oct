@@ -61,7 +61,7 @@ bool wso_system::Calibration::loadSystemCalibration(bool fetch, int region)
 	if (!loadStepMotorsCalibration(fetch, region)) {
 		return false;
 	}
-	if (!loadFactorySetup1Calibration(fetch, region)) {
+	if (!loadLsoSlitCalibration(fetch, region)) {
 		return false;
 	}
 	if (!loadFactorySetup2Calibration(fetch, region)) {
@@ -93,7 +93,7 @@ bool wso_system::Calibration::saveSystemCalibration(bool write, int region)
 	if (!saveStepMotorsCalibration(write, region)) {
 		return false;
 	}
-	if (!saveFactorySetup1Calibration(write, region)) {
+	if (!saveLsoSlitCalibration(write, region)) {
 		return false;
 	}
 	if (!saveFactorySetup2Calibration(write, region)) {
@@ -246,11 +246,11 @@ bool wso_system::Calibration::loadStepMotorsCalibration(bool fetch, int region)
 	return false;
 }
 
-bool wso_system::Calibration::loadFactorySetup1Calibration(bool fetch, int region)
+bool wso_system::Calibration::loadLsoSlitCalibration(bool fetch, int region)
 {
 	if (auto* board = Hardware::getInstance()->getMainBoard(); board) {
 		if (auto* profile = board->getHbsDataProfile(); profile) {
-			if (!profile->loadCalibBlockFactorySet1(fetch, region)) {
+			if (!profile->loadCalibBlockLsoSlit(fetch, region)) {
 				return false;
 			}
 			return true;
@@ -350,11 +350,11 @@ bool wso_system::Calibration::saveStepMotorsCalibration(bool write, int region)
 	return false;
 }
 
-bool wso_system::Calibration::saveFactorySetup1Calibration(bool write, int region)
+bool wso_system::Calibration::saveLsoSlitCalibration(bool write, int region)
 {
 	if (auto* board = Hardware::getInstance()->getMainBoard(); board) {
 		if (auto* profile = board->getHbsDataProfile(); profile) {
-			if (!profile->saveCalibBlockFactorySet1(write, region)) {
+			if (!profile->saveCalibBlockLsoSlit(write, region)) {
 				return false;
 			}
 			return true;

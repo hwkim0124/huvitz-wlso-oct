@@ -36,7 +36,7 @@ struct HbsDataProfile::HbsDataProfileImpl
 	HbsCalibOctGalvano hbsCalibOctGalvano{};
 	HbsCalibDeviceCfg hbsCalibDeviceCfg{};
 	HbsCalibStepMotors hbsCalibStepMotors{};
-	HbsCalibFactorySet1 hbsCalibFactorySet1{};
+	HbsCalibLsoSlit hbsCalibLsoSlit{};
 	HbsCalibFactorySet2 hbsCalibFactorySet2{};
 
 	HbsStepMotorStatus 	HBS_OctFocusMotor{};
@@ -230,7 +230,7 @@ bool wso_board::HbsDataProfile::loadCalibrationBlocks(bool fetch, int region)
 		return false;
 	}
 	/*
-	if (!loadCalibBlockFactorySet1(fetch, region)) {
+	if (!loadCalibBlockLsoSlit(fetch, region)) {
 		return false;
 	}
 	if (!loadCalibBlockFactorySet2(fetch, region)) {
@@ -354,17 +354,17 @@ bool wso_board::HbsDataProfile::loadCalibBlockStepMotors(bool fetch, int region)
 	return false;
 }
 
-bool wso_board::HbsDataProfile::loadCalibBlockFactorySet1(bool fetch, int region)
+bool wso_board::HbsDataProfile::loadCalibBlockLsoSlit(bool fetch, int region)
 {
 	auto* channel = getDataChannel();
 	if (auto desc = getHbsCalibsDescriptor(); channel) {
-		if (auto data = getHbsCalibFactorySet1(); data) {
+		if (auto data = getHbsCalibLsoSlit(); data) {
 			if (fetch) {
-				if (!channel->pullCalibBlockFromMemory(region, CALIB_IDX_FACTORY_SET1)) {
+				if (!channel->pullCalibBlockFromMemory(region, CALIB_IDX_LSO_SLIT)) {
 					return false;
 				}
 			}
-			if (!channel->readCalibFactorySet1(data, desc)) {
+			if (!channel->readCalibLsoSlit(data, desc)) {
 				return false;
 			}
 			return true;
@@ -626,16 +626,16 @@ bool wso_board::HbsDataProfile::saveCalibBlockStepMotors(bool write, int region)
 	return false;
 }
 
-bool wso_board::HbsDataProfile::saveCalibBlockFactorySet1(bool write, int region)
+bool wso_board::HbsDataProfile::saveCalibBlockLsoSlit(bool write, int region)
 {
 	auto* channel = getDataChannel();
 	if (auto desc = getHbsCalibsDescriptor(); channel) {
-		if (auto data = getHbsCalibFactorySet1(); data) {
-			if (!channel->writeCalibFactorySet1(data, desc)) {
+		if (auto data = getHbsCalibLsoSlit(); data) {
+			if (!channel->writeCalibLsoSlit(data, desc)) {
 				return false;
 			}
 			if (write) {
-				if (!channel->pushCalibBlockToMemory(region, CALIB_IDX_FACTORY_SET1)) {
+				if (!channel->pushCalibBlockToMemory(region, CALIB_IDX_LSO_SLIT)) {
 					return false;
 				}
 			}
@@ -840,9 +840,9 @@ const HbsCalibStepMotors* wso_board::HbsDataProfile::getHbsCalibStepMotors(void)
 	return &impl().hbsCalibStepMotors;
 }
 
-const HbsCalibFactorySet1* wso_board::HbsDataProfile::getHbsCalibFactorySet1(void) const
+const HbsCalibLsoSlit* wso_board::HbsDataProfile::getHbsCalibLsoSlit(void) const
 {
-	return &impl().hbsCalibFactorySet1;
+	return &impl().hbsCalibLsoSlit;
 }
 
 const HbsCalibFactorySet2* wso_board::HbsDataProfile::getHbsCalibFactorySet2(void) const

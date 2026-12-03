@@ -46,7 +46,7 @@ namespace wso_board
 	using HbsCalibOctGalvano = CalBlk3_st;
 	using HbsCalibDeviceCfg = CalBlk4_st;
 	using HbsCalibStepMotors = CalBlk5_st;
-	using HbsCalibFactorySet1 = CalBlk6_st;
+	using HbsCalibLsoSlit = CalBlk6_st;
 	using HbsCalibFactorySet2 = CalBlk7_st;
 
 	using HbsStepMotorStatus = StepMotorInfo_st;

@@ -65,7 +65,7 @@ namespace wso_device
 		bool readCalibOctGalvano(const HbsCalibOctGalvano* data, const HbsCalibsDescriptor* desc) override;
 		bool readCalibDeviceCfg(const HbsCalibDeviceCfg* data, const HbsCalibsDescriptor* desc) override;
 		bool readCalibStepMotors(const HbsCalibStepMotors* data, const HbsCalibsDescriptor* desc) override;
-		bool readCalibFactorySet1(const HbsCalibFactorySet1* data, const HbsCalibsDescriptor* desc) override;
+		bool readCalibLsoSlit(const HbsCalibLsoSlit* data, const HbsCalibsDescriptor* desc) override;
 		bool readCalibFactorySet2(const HbsCalibFactorySet2* data, const HbsCalibsDescriptor* desc) override;
 
 		bool pullCalibBlockFromMemory(int region, int blockIdx) override;
@@ -94,7 +94,7 @@ namespace wso_device
 		bool writeCalibOctGalvano(const HbsCalibOctGalvano* data, const HbsCalibsDescriptor* desc) override;
 		bool writeCalibDeviceCfg(const HbsCalibDeviceCfg* data, const HbsCalibsDescriptor* desc) override;
 		bool writeCalibStepMotors(const HbsCalibStepMotors* data, const HbsCalibsDescriptor* desc) override;
-		bool writeCalibFactorySet1(const HbsCalibFactorySet1* data, const HbsCalibsDescriptor* desc) override;
+		bool writeCalibLsoSlit(const HbsCalibLsoSlit* data, const HbsCalibsDescriptor* desc) override;
 		bool writeCalibFactorySet2(const HbsCalibFactorySet2* data, const HbsCalibsDescriptor* desc) override;
 
 		bool writeCalibration(const HbsCalibration* data, const HbsTableDescriptor* desc) override;

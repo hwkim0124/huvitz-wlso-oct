@@ -582,18 +582,18 @@ bool wso_device::UsbComm::readCalibStepMotors(const HbsCalibStepMotors* data, co
 	return true;
 }
 
-bool wso_device::UsbComm::readCalibFactorySet1(const HbsCalibFactorySet1* data, const HbsCalibsDescriptor* desc)
+bool wso_device::UsbComm::readCalibLsoSlit(const HbsCalibLsoSlit* data, const HbsCalibsDescriptor* desc)
 {
 	assert(data != nullptr);
 	assert(desc != nullptr);
 	lock_guard<mutex> lock(impl().mutexControl);
-	const auto addr = desc->blocks[CALIB_IDX_FACTORY_SET1].HBS_BlkBaseAddr;
-	const auto size = desc->blocks[CALIB_IDX_FACTORY_SET1].RomBlkSize;
-	const auto size2 = sizeof(HbsCalibFactorySet1);
+	const auto addr = desc->blocks[CALIB_IDX_LSO_SLIT].HBS_BlkBaseAddr;
+	const auto size = desc->blocks[CALIB_IDX_LSO_SLIT].RomBlkSize;
+	const auto size2 = sizeof(HbsCalibLsoSlit);
 
-	LogD() << "HBS factory set1 calibration block read, addr: " << addr << ", size: " << size << ", size2: " << size2;
+	LogD() << "HBS LSO slit calibration block read, addr: " << addr << ", size: " << size << ", size2: " << size2;
 	if (size <= 0 || addr <= 0 || !readAddress(addr, (unsigned char*)data, size2)) {
-		LogD() << "Failed to read HBS factory set1 calibration block, addr: " << addr << ", size: " << size2;
+		LogD() << "Failed to read HBS LSO slit calibration block, addr: " << addr << ", size: " << size2;
 		return false;
 	}
 	return true;
@@ -1086,24 +1086,24 @@ bool wso_device::UsbComm::writeCalibStepMotors(const HbsCalibStepMotors* data, c
 	return true;
 }
 
-bool wso_device::UsbComm::writeCalibFactorySet1(const HbsCalibFactorySet1* data, const HbsCalibsDescriptor* desc)
+bool wso_device::UsbComm::writeCalibLsoSlit(const HbsCalibLsoSlit* data, const HbsCalibsDescriptor* desc)
 {
 	assert(data != nullptr);
 	assert(desc != nullptr);
 	lock_guard<mutex> lock(impl().mutexControl);
-	const auto addr = desc->blocks[CALIB_IDX_FACTORY_SET1].HBS_BlkBaseAddr;
-	const auto size = desc->blocks[CALIB_IDX_FACTORY_SET1].RomBlkSize;
+	const auto addr = desc->blocks[CALIB_IDX_LSO_SLIT].HBS_BlkBaseAddr;
+	const auto size = desc->blocks[CALIB_IDX_LSO_SLIT].RomBlkSize;
 
-	const auto size2 = sizeof(HbsCalibFactorySet1);
+	const auto size2 = sizeof(HbsCalibLsoSlit);
 	if (size2 != size) {
-		LogD() << "Factory set1 calibration block data size not matched, data_size: " << size2 << ", buff_size: " << size;
+		LogD() << "LSO slit calibration block data size not matched, data_size: " << size2 << ", buff_size: " << size;
 	}
 
 	const auto* dmsg = reinterpret_cast<const unsigned char*>(data) + sizeof(data->crc);
-	const_cast<HbsCalibFactorySet1*>(data)->crc = crcFast(dmsg, (int)(size2 - sizeof(data->crc)));
+	const_cast<HbsCalibLsoSlit*>(data)->crc = crcFast(dmsg, (int)(size2 - sizeof(data->crc)));
 
 	if (size <= 0 || addr <= 0 || !writeAddress(addr, (unsigned char*)data, size2)) {
-		LogD() << "Failed to write calibration block of factory set1, addr: " << addr << ", size: " << size2 << ", crc: " << data->crc;
+		LogD() << "Failed to write calibration block of LSO slit, addr: " << addr << ", size: " << size2 << ", crc: " << data->crc;
 		return false;
 	}
 	return true;

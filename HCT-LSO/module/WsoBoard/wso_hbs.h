@@ -9,7 +9,7 @@
 #define SRC_SLO_HBS_H_
 
 #include "wso_ctypes.h"
-
+#include "lso_slit_calblock.h"
 
 
 namespace wso_board
@@ -25,7 +25,7 @@ namespace wso_board
 #define MAX_OCT_DAC_SAMPLE_SIZE 16384
 #define MAX_TRAJ_NUM 32
 #define MAX_LSO_TRAJ_NUM 8
-#define MAX_STEP_MOTOR_NUM 13 // 16
+#define MAX_STEP_MOTOR_NUM 14 // 13 // 16
 
 #define TBL_BLKBUF_ID 0
 #define TBL_CALBLKBUF_ID 1
@@ -65,7 +65,7 @@ namespace wso_board
 #define CALIB_IDX_OCT_GALVANO	        3   
 #define CALIB_IDX_DEVICE_CFG	        4
 #define CALIB_IDX_STEP_MOTORS	        5
-#define CALIB_IDX_FACTORY_SET1	        8
+#define CALIB_IDX_LSO_SLIT              6
 #define CALIB_IDX_FACTORY_SET2   	    9
 #define CALIB_ENTRIES_MAX_NUM			16
 
@@ -75,7 +75,7 @@ namespace wso_board
 #define BUFF_ADDR_OFFS_OCT_GALVANO      0x30000
 #define BUFF_ADDR_OFFS_DEVICE_CFG       0x40000
 #define BUFF_ADDR_OFFS_STEP_MOTORS      0x50000
-#define BUFF_ADDR_OFFS_FACTORY_SET1     0x80000
+#define BUFF_ADDR_OFFS_LSO_SLIT         0x60000
 #define BUFF_ADDR_OFFS_FACTORY_SET2     0x90000
 
 #define CALIB_ACTIVE_REGION             0 
@@ -314,16 +314,6 @@ namespace wso_board
     
     //////////////////////////////////////////////////////////////////////////////////////
     typedef struct {
-        U32 crc;
-        U32 data_size; // data size of bytes of the  effective data from crc(head
-        // data) field to the active end of UserCalblk_st, M/B will
-        // load data_size size at initialization time from flash.Max
-        // 64kbytes.
-        U32 reserved[(0x10000 / 4) - 8]; // 64kbytes-8bytes ,reserved flash space(user
-        // defined data format)
-    } FactorySetupCalBlk_st;           // MAX 64kbytes Block size.
-
-    typedef struct {
         float Galvano_offset;
         float Galvano_Range;
     } GalvanoCal_st;
@@ -459,15 +449,7 @@ namespace wso_board
         U16 sm_dac_ch_high_torque[MAX_STEP_MOTOR_NUM];
     } CalBlk5_st;
 
-    typedef struct {
-        U32 crc;
-        U32 data_size; // data size of bytes of the  effective data from crc(head
-        // data) field to the active end of UserCalblk_st, M/B will
-        // load data_size size at initialization time from flash.Max
-        // 64kbytes.
-        U32 reserved[(0x10000 / 4) - 8]; // 64kbytes-8bytes ,reserved flash space(user
-        // defined data format)
-    } CalBlk6_st; // MAX 64kbytes Block size.
+    // CalBlk6_st: lso_slit_calblock.h
 
     typedef struct {
         U32 crc;

@@ -19,7 +19,7 @@ namespace wso_board
 		virtual bool readCalibOctGalvano(const HbsCalibOctGalvano* data, const HbsCalibsDescriptor* desc) = 0;
 		virtual bool readCalibDeviceCfg(const HbsCalibDeviceCfg* data, const HbsCalibsDescriptor* desc) = 0;
 		virtual bool readCalibStepMotors(const HbsCalibStepMotors* data, const HbsCalibsDescriptor* desc) = 0;
-		virtual bool readCalibFactorySet1(const HbsCalibFactorySet1* data, const HbsCalibsDescriptor* desc) = 0;
+		virtual bool readCalibLsoSlit(const HbsCalibLsoSlit* data, const HbsCalibsDescriptor* desc) = 0;
 		virtual bool readCalibFactorySet2(const HbsCalibFactorySet2* data, const HbsCalibsDescriptor* desc) = 0;
 
 		virtual bool pullCalibBlockFromMemory(int region, int blockIdx) = 0;
@@ -48,7 +48,7 @@ namespace wso_board
 		virtual bool writeCalibOctGalvano(const HbsCalibOctGalvano* data, const HbsCalibsDescriptor* desc) = 0;
 		virtual bool writeCalibDeviceCfg(const HbsCalibDeviceCfg* data, const HbsCalibsDescriptor* desc) = 0;
 		virtual bool writeCalibStepMotors(const HbsCalibStepMotors* data, const HbsCalibsDescriptor* desc) = 0;
-		virtual bool writeCalibFactorySet1(const HbsCalibFactorySet1* data, const HbsCalibsDescriptor* desc) = 0;
+		virtual bool writeCalibLsoSlit(const HbsCalibLsoSlit* data, const HbsCalibsDescriptor* desc) = 0;
 		virtual bool writeCalibFactorySet2(const HbsCalibFactorySet2* data, const HbsCalibsDescriptor* desc) = 0;
 
 		virtual bool writeCalibration(const HbsCalibration* data, const HbsTableDescriptor* desc) = 0;

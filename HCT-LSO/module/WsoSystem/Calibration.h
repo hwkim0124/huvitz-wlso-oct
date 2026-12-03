@@ -31,7 +31,7 @@ namespace wso_system
 		bool loadOctGalvanoCalibration(bool fetch = true, int region = CALIB_ACTIVE_REGION);
 		bool loadDeviceConfigCalibration(bool fetch = true, int region = CALIB_ACTIVE_REGION);
 		bool loadStepMotorsCalibration(bool fetch = true, int region = CALIB_ACTIVE_REGION);
-		bool loadFactorySetup1Calibration(bool fetch = true, int region = CALIB_ACTIVE_REGION);
+		bool loadLsoSlitCalibration(bool fetch = true, int region = CALIB_ACTIVE_REGION);
 		bool loadFactorySetup2Calibration(bool fetch = true, int region = CALIB_ACTIVE_REGION);
 
 		bool saveMotorSetupCalibration(bool write = true, int region = CALIB_ACTIVE_REGION);
@@ -40,7 +40,7 @@ namespace wso_system
 		bool saveOctGalvanoCalibration(bool write = true, int region = CALIB_ACTIVE_REGION);
 		bool saveDeviceConfigCalibration(bool write = true, int region = CALIB_ACTIVE_REGION);
 		bool saveStepMotorsCalibration(bool write = true, int region = CALIB_ACTIVE_REGION);
-		bool saveFactorySetup1Calibration(bool write = true, int region = CALIB_ACTIVE_REGION);
+		bool saveLsoSlitCalibration(bool write = true, int region = CALIB_ACTIVE_REGION);
 		bool saveFactorySetup2Calibration(bool write = true, int region = CALIB_ACTIVE_REGION);
 
 		bool obtainSystemCalibration(SystemCalibration* sys_calib, bool fetch);

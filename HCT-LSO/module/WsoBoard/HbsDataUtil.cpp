@@ -27,8 +27,8 @@ unsigned int wso_board::HbsDataUtil::getCalibBlockDataSize(int blockIdx)
 	else if (blockIdx == CALIB_IDX_STEP_MOTORS) {
 		size = sizeof(HbsCalibStepMotors);
 	}
-	else if (blockIdx == CALIB_IDX_FACTORY_SET1) {
-		size = sizeof(HbsCalibFactorySet1);
+	else if (blockIdx == CALIB_IDX_LSO_SLIT) {
+		size = sizeof(HbsCalibLsoSlit);
 	}
 	else if (blockIdx == CALIB_IDX_FACTORY_SET2) {
 		size = sizeof(HbsCalibFactorySet2);

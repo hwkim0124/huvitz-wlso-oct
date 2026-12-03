@@ -7,7 +7,7 @@
         xmlns:local="clr-namespace:WsoToolkit"
         mc:Ignorable="d"
         Title="Device Motor Test" Height="Auto" Width="Auto" ResizeMode="NoResize" SizeToContent="WidthAndHeight" Loaded="Window_Loaded" Initialized="Window_Initialized" Closed="Window_Closed" Closing="Window_Closing">
-    <Grid Margin="8,8,8,8">
+    <Grid Margin="4,4,4,4">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>

@@ -17,9 +17,11 @@ namespace WsoNativeLib
         // P/Invoke declarations
         //////////////////////////////////////////////////////////////////////////
         [DllImport(LibraryName)]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool fetchSystemCalibration(out SystemCalibration calib, [MarshalAs(UnmanagedType.I1)] bool reload);
 
         [DllImport(LibraryName)]
+        [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool applySystemCalibration(ref SystemCalibration calib, [MarshalAs(UnmanagedType.I1)] bool write);
 
 
