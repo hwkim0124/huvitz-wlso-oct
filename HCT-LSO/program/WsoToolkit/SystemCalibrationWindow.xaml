@@ -11,10 +11,12 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="4"/>
-            <RowDefinition Height="36"/>
+            <RowDefinition Height="48"/>
         </Grid.RowDefinitions>
         <Grid>
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="4"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="4"/>
                 <ColumnDefinition Width="Auto"/>
@@ -281,8 +283,304 @@
                     <Border Style="{StaticResource BorderStyle}" BorderThickness="1" Grid.ColumnSpan="6" Grid.RowSpan="6"/>
                 </Grid>
             </StackPanel>
+            <StackPanel Grid.Column="4">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="84"/>
+                        <ColumnDefinition Width="312"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="0"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                    </Grid.RowDefinitions>
+                    <Label Content="LSO Slit Calibration" Style="{StaticResource HeaderStyle}" Grid.Row="1" Grid.ColumnSpan="3" Margin="16,0,0,0" HorizontalAlignment="Left"/>
+                    <Label Content="Profile" Style="{StaticResource LabelStyle}" Grid.Row="2" Grid.Column="1"/>
+                    <ComboBox x:Name="comboSlitProfile" Style="{StaticResource ComboBoxStyle}" Width="308" HorizontalContentAlignment="Left" Grid.Row="2" Grid.Column="2" SelectionChanged="ComboSlitProfile_SelectionChanged"/>
+                    <Label Content="Timing Mode" Style="{StaticResource LabelStyle}" Grid.Row="3" Grid.Column="1"/>
+                    <ComboBox x:Name="comboSlitTimingMode" Style="{StaticResource ComboBoxStyleL1}" Grid.Row="3" Grid.Column="2" SelectionChanged="ComboSlitTimingMode_SelectionChanged"/>
+                    <Border Style="{StaticResource BorderStyle}" BorderThickness="1" Grid.ColumnSpan="4" Grid.RowSpan="5"/>
+                </Grid>
+                <TabControl Margin="0,4,0,0" Height="322">
+                    <TabItem Header="Profile">
+                        <Grid Margin="0,4,0,4" VerticalAlignment="Top">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="4"/>
+                                <ColumnDefinition Width="104"/>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="104"/>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="4"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <CheckBox x:Name="checkSlitProfileValid" Content="Profile Valid" Style="{StaticResource CheckBoxStyle}" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Margin="12,0,0,0"/>
+                            <Label Content="Slot Tag" Style="{StaticResource LabelStyle}" Grid.Row="0" Grid.Column="3"/>
+                            <TextBox x:Name="editSlitSlotTag" Style="{StaticResource TextBoxStyleS1}" MaxLength="7" Grid.Row="0" Grid.Column="4"/>
+                            <Label Content="Cal Date" Style="{StaticResource LabelStyle}" Grid.Row="1" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitCalDate" Style="{StaticResource TextBoxStyleS1}" Width="128" MaxLength="15" Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2"/>
+                            <Label Content="Camera Type" Style="{StaticResource LabelStyle}" Grid.Row="2" Grid.Column="1"/>
+                            <ComboBox x:Name="comboSlitCameraType" Style="{StaticResource ComboBoxStyleL1}" Grid.Row="2" Grid.Column="2"/>
+                            <Label Content="Light Source" Style="{StaticResource LabelStyle}" Grid.Row="2" Grid.Column="3"/>
+                            <ComboBox x:Name="comboSlitLightSource" Style="{StaticResource ComboBoxStyleL1}" Grid.Row="2" Grid.Column="4"/>
+                            <Label Content="Sensor Rows" Style="{StaticResource LabelStyle}" Grid.Row="3" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitSensorRows" Style="{StaticResource TextBoxStyleS1}" Grid.Row="3" Grid.Column="2" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <Label Content="Center Row" Style="{StaticResource LabelStyle}" Grid.Row="3" Grid.Column="3"/>
+                            <TextBox x:Name="editSlitCenterRow" Style="{StaticResource TextBoxStyleS1}" Grid.Row="3" Grid.Column="4" PreviewTextInput="DoubleTextBox_PreviewTextInput"/>
+                            <Label Content="Mech Angle Max" Style="{StaticResource LabelStyle}" Grid.Row="4" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitMechAngle" Style="{StaticResource TextBoxStyleS1}" Grid.Row="4" Grid.Column="2" PreviewTextInput="DoubleTextBox_PreviewTextInput"/>
+                            <Label Content="Diopter Compensation" Style="{StaticResource HeaderStyle}" Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="3" Margin="8,0,0,0" HorizontalAlignment="Left"/>
+                            <CheckBox x:Name="checkSlitDiopterEnable" Content="Enable" Style="{StaticResource CheckBoxStyle}" Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2" Margin="12,0,0,0"/>
+                            <Label Content="Steps / D" Style="{StaticResource LabelStyle}" Grid.Row="6" Grid.Column="3"/>
+                            <TextBox x:Name="editSlitStepsPerDiopter" Style="{StaticResource TextBoxStyleS1}" Grid.Row="6" Grid.Column="4" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
+                            <Label Content="Scale K1" Style="{StaticResource LabelStyle}" Grid.Row="7" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitScaleK1" Style="{StaticResource TextBoxStyleS1}" Grid.Row="7" Grid.Column="2" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
+                            <Label Content="Scale K2" Style="{StaticResource LabelStyle}" Grid.Row="7" Grid.Column="3"/>
+                            <TextBox x:Name="editSlitScaleK2" Style="{StaticResource TextBoxStyleS1}" Grid.Row="7" Grid.Column="4" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
+                            <Label Content="Center Shift K1" Style="{StaticResource LabelStyle}" Grid.Row="8" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitCenterShiftK1" Style="{StaticResource TextBoxStyleS1}" Grid.Row="8" Grid.Column="2" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
+                        </Grid>
+                    </TabItem>
+                    <TabItem Header="Fit">
+                        <Grid Margin="0,4,0,4" VerticalAlignment="Top">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="4"/>
+                                <ColumnDefinition Width="104"/>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="104"/>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="4"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Label Content="Selected Model" Style="{StaticResource LabelStyle}" Grid.Row="0" Grid.Column="1"/>
+                            <ComboBox x:Name="comboSlitSelectedModel" Style="{StaticResource ComboBoxStyleL1}" Grid.Row="0" Grid.Column="2"/>
+                            <Label Content="Fit Model" Style="{StaticResource LabelStyle}" Grid.Row="0" Grid.Column="3"/>
+                            <ComboBox x:Name="comboSlitFitModel" Style="{StaticResource ComboBoxStyleL1}" Grid.Row="0" Grid.Column="4"/>
+                            <Label Content="Coeff Count" Style="{StaticResource LabelStyle}" Grid.Row="1" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitCoeffCount" Style="{StaticResource TextBoxStyleS1}" Grid.Row="1" Grid.Column="2" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <CheckBox x:Name="checkSlitFitValid" Content="Fit Valid" Style="{StaticResource CheckBoxStyle}" Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="2" Margin="12,0,0,0"/>
+                            <Label Content="c0" Style="{StaticResource LabelStyle}" Grid.Row="2" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitCoeff0" Style="{StaticResource TextBoxStyle}" Width="196" Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="3" PreviewTextInput="DoubleTextBox_PreviewTextInput"/>
+                            <Label Content="c1" Style="{StaticResource LabelStyle}" Grid.Row="3" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitCoeff1" Style="{StaticResource TextBoxStyle}" Width="196" Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="3" PreviewTextInput="DoubleTextBox_PreviewTextInput"/>
+                            <Label Content="c2" Style="{StaticResource LabelStyle}" Grid.Row="4" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitCoeff2" Style="{StaticResource TextBoxStyle}" Width="196" Grid.Row="4" Grid.Column="2" Grid.ColumnSpan="3" PreviewTextInput="DoubleTextBox_PreviewTextInput"/>
+                            <Label Content="c3" Style="{StaticResource LabelStyle}" Grid.Row="5" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitCoeff3" Style="{StaticResource TextBoxStyle}" Width="196" Grid.Row="5" Grid.Column="2" Grid.ColumnSpan="3" PreviewTextInput="DoubleTextBox_PreviewTextInput"/>
+                            <Label Content="c4" Style="{StaticResource LabelStyle}" Grid.Row="6" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitCoeff4" Style="{StaticResource TextBoxStyle}" Width="196" Grid.Row="6" Grid.Column="2" Grid.ColumnSpan="3" PreviewTextInput="DoubleTextBox_PreviewTextInput"/>
+                            <Label Content="c5" Style="{StaticResource LabelStyle}" Grid.Row="7" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitCoeff5" Style="{StaticResource TextBoxStyle}" Width="196" Grid.Row="7" Grid.Column="2" Grid.ColumnSpan="3" PreviewTextInput="DoubleTextBox_PreviewTextInput"/>
+                            <Label Content="R2" Style="{StaticResource LabelStyle}" Grid.Row="8" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitFitR2" Style="{StaticResource TextBoxStyle}" Width="196" Grid.Row="8" Grid.Column="2" Grid.ColumnSpan="3" PreviewTextInput="DoubleTextBox_PreviewTextInput"/>
+                            <Label Content="RMSE (DAC)" Style="{StaticResource LabelStyle}" Grid.Row="9" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitFitRmse" Style="{StaticResource TextBoxStyle}" Width="196" Grid.Row="9" Grid.Column="2" Grid.ColumnSpan="3" PreviewTextInput="DoubleTextBox_PreviewTextInput"/>
+                            <Label Content="Max Residual" Style="{StaticResource LabelStyle}" Grid.Row="10" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitFitMaxResidual" Style="{StaticResource TextBoxStyle}" Width="196" Grid.Row="10" Grid.Column="2" Grid.ColumnSpan="3" PreviewTextInput="DoubleTextBox_PreviewTextInput"/>
+                        </Grid>
+                    </TabItem>
+                    <TabItem Header="Points">
+                        <Grid Margin="0,4,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="4"/>
+                                <ColumnDefinition Width="104"/>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="104"/>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="4"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Label Content="Point Count" Style="{StaticResource LabelStyle}" Grid.Row="0" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitPointCount" Style="{StaticResource TextBoxStyleS1}" Grid.Row="0" Grid.Column="2" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <DataGrid x:Name="gridSlitPoints" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Margin="0,2,0,0" AutoGenerateColumns="False"
+                                      CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False" CanUserSortColumns="False"
+                                      SelectionMode="Single" SelectionUnit="Cell" HeadersVisibility="Column"
+                                      Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="#" Width="40" IsReadOnly="True" Binding="{Binding Index, Mode=OneWay}"/>
+                                    <DataGridTextColumn Header="Sensor Row" Width="*" Binding="{Binding SensorRow}"/>
+                                    <DataGridTextColumn Header="Galvo DAC" Width="*" Binding="{Binding GalvoDac}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </TabItem>
+                    <TabItem Header="Timing">
+                        <Grid Margin="0,4,0,4" VerticalAlignment="Top">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="4"/>
+                                <ColumnDefinition Width="104"/>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="104"/>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="4"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <CheckBox x:Name="checkSlitTimingValid" Content="Timing Valid" Style="{StaticResource CheckBoxStyle}" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Margin="12,0,0,0"/>
+                            <Label Content="Slit Height" Style="{StaticResource LabelStyle}" Grid.Row="0" Grid.Column="3"/>
+                            <TextBox x:Name="editSlitHeightRows" Style="{StaticResource TextBoxStyleS1}" Grid.Row="0" Grid.Column="4" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <Label Content="Exposure (us)" Style="{StaticResource LabelStyle}" Grid.Row="1" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitExposure" Style="{StaticResource TextBoxStyleS1}" Grid.Row="1" Grid.Column="2" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
+                            <Label Content="Slit Offset" Style="{StaticResource LabelStyle}" Grid.Row="1" Grid.Column="3"/>
+                            <TextBox x:Name="editSlitOffsetRows" Style="{StaticResource TextBoxStyleS1}" Grid.Row="1" Grid.Column="4" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <Label Content="Galvo Delay (us)" Style="{StaticResource LabelStyle}" Grid.Row="2" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitGalvoDelay" Style="{StaticResource TextBoxStyleS1}" Grid.Row="2" Grid.Column="2" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
+                            <Label Content="Galvo Decel (us)" Style="{StaticResource LabelStyle}" Grid.Row="2" Grid.Column="3"/>
+                            <TextBox x:Name="editSlitGalvoDecel" Style="{StaticResource TextBoxStyleS1}" Grid.Row="2" Grid.Column="4" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
+                            <Label Content="Trig Delay (us)" Style="{StaticResource LabelStyle}" Grid.Row="3" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitTrigDelay" Style="{StaticResource TextBoxStyleS1}" Grid.Row="3" Grid.Column="2" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
+                            <Label Content="Time Step (us)" Style="{StaticResource LabelStyle}" Grid.Row="3" Grid.Column="3"/>
+                            <TextBox x:Name="editSlitTimeStep" Style="{StaticResource TextBoxStyleS1}" Grid.Row="3" Grid.Column="4" PreviewTextInput="FloatTextBox_PreviewTextInput"/>
+                            <Label Content="ROI Offset Y" Style="{StaticResource LabelStyle}" Grid.Row="4" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitRoiOffsetY" Style="{StaticResource TextBoxStyleS1}" Grid.Row="4" Grid.Column="2" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <Label Content="ROI Height" Style="{StaticResource LabelStyle}" Grid.Row="4" Grid.Column="3"/>
+                            <TextBox x:Name="editSlitRoiHeight" Style="{StaticResource TextBoxStyleS1}" Grid.Row="4" Grid.Column="4" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <Label Content="Binning Y" Style="{StaticResource LabelStyle}" Grid.Row="5" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitBinningY" Style="{StaticResource TextBoxStyleS1}" Grid.Row="5" Grid.Column="2" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <Label Content="Drive Mode" Style="{StaticResource LabelStyle}" Grid.Row="5" Grid.Column="3"/>
+                            <TextBox x:Name="editSlitDriveMode" Style="{StaticResource TextBoxStyleS1}" Grid.Row="5" Grid.Column="4" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <StackPanel Orientation="Horizontal" Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="4" Margin="12,0,0,0">
+                                <CheckBox x:Name="checkSlitReverseY" Content="Reverse Y" Style="{StaticResource CheckBoxStyle}" Margin="0,0,16,0"/>
+                                <CheckBox x:Name="checkSlitRow0Start" Content="Shutter Row0 Start" Style="{StaticResource CheckBoxStyle}" Margin="0,0,16,0"/>
+                                <CheckBox x:Name="checkSlitDigitalBinning" Content="Digital Binning" Style="{StaticResource CheckBoxStyle}"/>
+                            </StackPanel>
+                            <Label Content="Sequence" Style="{StaticResource LabelStyle}" Grid.Row="7" Grid.Column="1"/>
+                            <ComboBox x:Name="comboSlitSequence" Style="{StaticResource ComboBoxStyleL1}" Grid.Row="7" Grid.Column="2"/>
+                            <Label Content="Trajectory" Style="{StaticResource LabelStyle}" Grid.Row="7" Grid.Column="3"/>
+                            <ComboBox x:Name="comboSlitTrajectory" Style="{StaticResource ComboBoxStyleL1}" Grid.Row="7" Grid.Column="4"/>
+                            <Label Content="Pre-move Delay" Style="{StaticResource LabelStyle}" Grid.Row="8" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitPreMoveDelay" Style="{StaticResource TextBoxStyleS1}" Grid.Row="8" Grid.Column="2" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                        </Grid>
+                    </TabItem>
+                    <TabItem Header="Pattern">
+                        <Grid Margin="0,4,0,4" VerticalAlignment="Top">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="4"/>
+                                <ColumnDefinition Width="104"/>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="104"/>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="4"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Label Content="Galvo Start" Style="{StaticResource LabelStyle}" Grid.Row="0" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitGalvoStart" Style="{StaticResource TextBoxStyleS1}" Grid.Row="0" Grid.Column="2" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <Label Content="Galvo End" Style="{StaticResource LabelStyle}" Grid.Row="0" Grid.Column="3"/>
+                            <TextBox x:Name="editSlitGalvoEnd" Style="{StaticResource TextBoxStyleS1}" Grid.Row="0" Grid.Column="4" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <Label Content="Sample Size" Style="{StaticResource LabelStyle}" Grid.Row="1" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitSampleSize" Style="{StaticResource TextBoxStyleS1}" Grid.Row="1" Grid.Column="2" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <Label Content="Subframe Size" Style="{StaticResource LabelStyle}" Grid.Row="1" Grid.Column="3"/>
+                            <TextBox x:Name="editSlitSubframeSize" Style="{StaticResource TextBoxStyleS1}" Grid.Row="1" Grid.Column="4" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <Label Content="Lead In" Style="{StaticResource LabelStyle}" Grid.Row="2" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitLeadIn" Style="{StaticResource TextBoxStyleS1}" Grid.Row="2" Grid.Column="2" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <Label Content="Lead Out" Style="{StaticResource LabelStyle}" Grid.Row="2" Grid.Column="3"/>
+                            <TextBox x:Name="editSlitLeadOut" Style="{StaticResource TextBoxStyleS1}" Grid.Row="2" Grid.Column="4" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <Label Content="LED On Index" Style="{StaticResource LabelStyle}" Grid.Row="3" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitLedOnIndex" Style="{StaticResource TextBoxStyleS1}" Grid.Row="3" Grid.Column="2" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <Label Content="LED Off Index" Style="{StaticResource LabelStyle}" Grid.Row="3" Grid.Column="3"/>
+                            <TextBox x:Name="editSlitLedOffIndex" Style="{StaticResource TextBoxStyleS1}" Grid.Row="3" Grid.Column="4" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <Label Content="Rewind Offset" Style="{StaticResource LabelStyle}" Grid.Row="4" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitRewindOffset" Style="{StaticResource TextBoxStyleS1}" Grid.Row="4" Grid.Column="2" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <Label Content="Pre-move Offset" Style="{StaticResource LabelStyle}" Grid.Row="4" Grid.Column="3"/>
+                            <TextBox x:Name="editSlitPreMoveOffset" Style="{StaticResource TextBoxStyleS1}" Grid.Row="4" Grid.Column="4" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <Label Content="Acq Frames" Style="{StaticResource LabelStyle}" Grid.Row="5" Grid.Column="1"/>
+                            <TextBox x:Name="editSlitAcqFrames" Style="{StaticResource TextBoxStyleS1}" Grid.Row="5" Grid.Column="2" PreviewTextInput="IntegerTextBox_PreviewTextInput"/>
+                            <Label Content="Trigger Source" Style="{StaticResource LabelStyle}" Grid.Row="6" Grid.Column="1"/>
+                            <ComboBox x:Name="comboSlitTrigSource" Style="{StaticResource ComboBoxStyleL1}" Grid.Row="6" Grid.Column="2"/>
+                            <Label Content="Acq Mode" Style="{StaticResource LabelStyle}" Grid.Row="6" Grid.Column="3"/>
+                            <ComboBox x:Name="comboSlitAcqMode" Style="{StaticResource ComboBoxStyleL1}" Grid.Row="6" Grid.Column="4"/>
+                        </Grid>
+                    </TabItem>
+                    <TabItem Header="Slot Map">
+                        <Grid Margin="0,4,0,4" VerticalAlignment="Top">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="4"/>
+                                <ColumnDefinition Width="104"/>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="104"/>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="4"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <CheckBox x:Name="checkSlitMapInitialized" Content="Map Initialized" Style="{StaticResource CheckBoxStyle}" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Margin="12,0,0,0"/>
+                            <Label Content="Active Profile" Style="{StaticResource LabelStyle}" Grid.Row="0" Grid.Column="3"/>
+                            <ComboBox x:Name="comboSlitActiveProfile" Style="{StaticResource ComboBoxStyleS1}" Grid.Row="0" Grid.Column="4"/>
+                            <Label Content="Preview" Style="{StaticResource LabelStyle}" Grid.Row="1" Grid.Column="1"/>
+                            <ComboBox x:Name="comboSlitMapPreview" Style="{StaticResource ComboBoxStyleS1}" Grid.Row="1" Grid.Column="2"/>
+                            <Label Content="Color (W)" Style="{StaticResource LabelStyle}" Grid.Row="2" Grid.Column="1"/>
+                            <ComboBox x:Name="comboSlitMapCapture0" Style="{StaticResource ComboBoxStyleS1}" Grid.Row="2" Grid.Column="2"/>
+                            <Label Content="IR" Style="{StaticResource LabelStyle}" Grid.Row="2" Grid.Column="3"/>
+                            <ComboBox x:Name="comboSlitMapCapture1" Style="{StaticResource ComboBoxStyleS1}" Grid.Row="2" Grid.Column="4"/>
+                            <Label Content="ICGA" Style="{StaticResource LabelStyle}" Grid.Row="3" Grid.Column="1"/>
+                            <ComboBox x:Name="comboSlitMapCapture2" Style="{StaticResource ComboBoxStyleS1}" Grid.Row="3" Grid.Column="2"/>
+                            <Label Content="Color (RGB)" Style="{StaticResource LabelStyle}" Grid.Row="3" Grid.Column="3"/>
+                            <ComboBox x:Name="comboSlitMapCapture3" Style="{StaticResource ComboBoxStyleS1}" Grid.Row="3" Grid.Column="4"/>
+                            <Label Content="BFA" Style="{StaticResource LabelStyle}" Grid.Row="4" Grid.Column="1"/>
+                            <ComboBox x:Name="comboSlitMapCapture4" Style="{StaticResource ComboBoxStyleS1}" Grid.Row="4" Grid.Column="2"/>
+                            <Label Content="BFAF" Style="{StaticResource LabelStyle}" Grid.Row="4" Grid.Column="3"/>
+                            <ComboBox x:Name="comboSlitMapCapture5" Style="{StaticResource ComboBoxStyleS1}" Grid.Row="4" Grid.Column="4"/>
+                            <Label Content="GFAF" Style="{StaticResource LabelStyle}" Grid.Row="5" Grid.Column="1"/>
+                            <ComboBox x:Name="comboSlitMapCapture6" Style="{StaticResource ComboBoxStyleS1}" Grid.Row="5" Grid.Column="2"/>
+                            <Label Content="Spare" Style="{StaticResource LabelStyle}" Grid.Row="5" Grid.Column="3"/>
+                            <ComboBox x:Name="comboSlitMapCapture7" Style="{StaticResource ComboBoxStyleS1}" Grid.Row="5" Grid.Column="4"/>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+            </StackPanel>
         </Grid>
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,64,0">
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,32,0">
             <Button x:Name="btnFetch" Content="Fetch EEPROM" Style="{StaticResource ButtonStyleM1}" Margin="0,0,12,0" Click="BtnFetch_Click" />
             <Button x:Name="btnWrite" Content="Write EEPROM" Style="{StaticResource ButtonStyleM1}" Margin="0,0,12,0" Click="BtnWrite_Click" />
             <Button x:Name="btnUpdate" Content="Obtain" Style="{StaticResource ButtonStyleM1}" Margin="0,0,12,0" Click="BtnUpdate_Click" />

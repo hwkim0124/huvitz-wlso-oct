@@ -75,5 +75,14 @@ namespace WsoToolkit.utils
             }
             return 0;
         }
+
+        public static byte ToByte(string str)
+        {
+            if (byte.TryParse(str, out byte result))
+            {
+                return result;
+            }
+            return 0;
+        }
     }
 }

@@ -21,6 +21,7 @@ namespace WsoToolkit
         public SystemCalibrationWindow()
         {
             InitializeComponent();
+            InitSlitControls();
         }
 
         private void IntegerTextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
@@ -107,6 +108,16 @@ namespace WsoToolkit
         private void BtnClose_Click(object sender, RoutedEventArgs e)
         {
             Close();
+        }
+
+        private void ComboSlitProfile_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            SelectSlitProfile(comboSlitProfile.SelectedIndex);
+        }
+
+        private void ComboSlitTimingMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            SelectSlitTimingMode(comboSlitTimingMode.SelectedIndex);
         }
 
 
