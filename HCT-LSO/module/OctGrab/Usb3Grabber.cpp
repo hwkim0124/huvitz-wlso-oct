@@ -89,7 +89,7 @@ bool oct_grab::Usb3Grabber::initializeUsb3Grabber(void)
 	auto* camera = getUsbLineCamera();
 	if (camera->openLineCamera(this)) {
 		getImpl().initiated = true;
-		setCameraSpeedToFaster();
+		setCameraSpeedToFast();
 		return true;
 	}
 	return false;
@@ -152,14 +152,14 @@ bool oct_grab::Usb3Grabber::setCamearaParameters(int imageSizeY, int numbOfBuffe
 	return retv;
 }
 
-bool oct_grab::Usb3Grabber::setCameraSpeedToSlower(void)
+bool oct_grab::Usb3Grabber::setCameraSpeedToSlow(void)
 {
 	if (!isInitiated()) {
 		return false;
 	}
 
 	auto* camera = getUsbLineCamera();
-	bool retv = camera->setExposureToSlowerSpeed();
+	bool retv = camera->setExposureToSlowSpeed();
 	return retv;
 }
 
@@ -171,6 +171,17 @@ bool oct_grab::Usb3Grabber::setCameraSpeedToNormal(void)
 
 	auto* camera = getUsbLineCamera();
 	bool retv = camera->setExposureToNormalSpeed();
+	return retv;
+}
+
+bool oct_grab::Usb3Grabber::setCameraSpeedToFast(void)
+{
+	if (!isInitiated()) {
+		return false;
+	}
+
+	auto* camera = getUsbLineCamera();
+	bool retv = camera->setExposureToFastSpeed();
 	return retv;
 }
 

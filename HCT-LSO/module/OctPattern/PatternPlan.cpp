@@ -394,15 +394,7 @@ void oct_pattern::PatternPlan::updatePatternScale(const OctScanPattern& pattern,
 
 	if (pattern.isCorneaScan())
 	{
-		if (pattern.isSpeedSlower()) {
-			speed = 0;
-		}
-		else if (pattern.isSpeedNormal()) {
-			speed = 1;
-		}
-		else {
-			speed = 2;
-		}
+		speed = octScanSpeedIndex(pattern.scanSpeed);
 		/*
 		if (pattern.getPatternName() == PatternName::Topography) {
 			scaleX = GlobalSettings::topographyPatternScale(index).first;
@@ -427,15 +419,7 @@ void oct_pattern::PatternPlan::updatePatternScale(const OctScanPattern& pattern,
 	}
 	else 
 	{
-		if (pattern.isSpeedSlower()) {
-			speed = 0;
-		}
-		else if (pattern.isSpeedNormal()) {
-			speed = 1;
-		}
-		else {
-			speed = 2;
-		}
+		speed = octScanSpeedIndex(pattern.scanSpeed);
 		if (auto* p = OctScanOptions::getInstance(); p) {
 			// tie(scaleX, scaleY) = p->getRetinaPatternRangeScale(speed, index);
 			scaleX = p->getRetinaPatternRangeScaleX(speed, xIndex);
@@ -456,15 +440,7 @@ void oct_pattern::PatternPlan::updatePatternOffset(const OctScanPattern & patter
 
 	if (pattern.isCorneaScan())
 	{
-		if (pattern.isSpeedSlower()) {
-			speed = 0;
-		}
-		else if (pattern.isSpeedNormal()) {
-			speed = 1;
-		}
-		else {
-			speed = 2;
-		}
+		speed = octScanSpeedIndex(pattern.scanSpeed);
 		/*
 		if (pattern.getPatternName() == PatternName::Topography) {
 			offsetX = GlobalSettings::topographyPatternOffset(index).first;
@@ -487,15 +463,7 @@ void oct_pattern::PatternPlan::updatePatternOffset(const OctScanPattern & patter
 	}
 	else
 	{
-		if (pattern.isSpeedSlower()) {
-			speed = 0;
-		}
-		else if (pattern.isSpeedNormal()) {
-			speed = 1;
-		}
-		else {
-			speed = 2;
-		}
+		speed = octScanSpeedIndex(pattern.scanSpeed);
 		if (auto* p = OctScanOptions::getInstance(); p) {
 			tie(offsetX, offsetY) = p->getRetinaPatternRangeOffset(speed);
 		}

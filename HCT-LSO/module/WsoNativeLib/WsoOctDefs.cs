@@ -106,7 +106,7 @@ namespace WsoNativeLib
             SLOW = 1,
             NORMAL = 2,
             FAST = 3,
-            CUSTOM = 4
+            FASTER = 4
         }
     }
 }

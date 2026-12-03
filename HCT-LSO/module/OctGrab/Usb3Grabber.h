@@ -30,8 +30,9 @@ namespace oct_grab
 
 		bool setSourceImageSizeY(int size);
 		bool setCamearaParameters(int imageSizeY, int numbOfBuffers=0);
-		bool setCameraSpeedToSlower(void);
+		bool setCameraSpeedToSlow(void);
 		bool setCameraSpeedToNormal(void);
+		bool setCameraSpeedToFast(void);
 		bool setCameraSpeedToFaster(void);
 		bool setLineCameraExposureTime(float expTime);
 		float getLineCameraExposureTime(void);

@@ -107,26 +107,16 @@ namespace WsoNativeLib
 
         public static string GetScanSpeedString(OctScanSpeed speed)
         {
-            /*
-            return speed switch
-            {
-                OctScanSpeed.SLOWER => "Slower",
-                OctScanSpeed.NORMAL => "Normal",
-                OctScanSpeed.FASTER => "Faster",
-                OctScanSpeed.CUSTOM => "Custom",
-                _ => "Unknown",
-            };
-            */
             switch (speed)
             {
                 case OctScanSpeed.SLOW:
-                    return "Slower";
+                    return "Slow";
                 case OctScanSpeed.NORMAL:
                     return "Normal";
                 case OctScanSpeed.FAST:
+                    return "Fast";
+                case OctScanSpeed.FASTER:
                     return "Faster";
-                case OctScanSpeed.CUSTOM:
-                    return "Custom";
                 default:
                     return "Unknown";
             }

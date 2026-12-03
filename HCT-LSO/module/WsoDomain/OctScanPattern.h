@@ -23,7 +23,7 @@ namespace wso_domain
 		float lineSpace = 0.0f;
 
 		OctScanDirection scanDirection = OctScanDirection::X_TO_Y;
-		OctScanSpeed scanSpeed = OctScanSpeed::FASTER;
+		OctScanSpeed scanSpeed = OctScanSpeed::FAST;
 		OctScanOffset scanOffset;
 
 	public:
@@ -133,20 +133,20 @@ namespace wso_domain
 			return OctScanHelper::isFullRangePattern(patternCode);
 		}
 
-		bool isSpeedFaster(void) const {
-			return scanSpeed == OctScanSpeed::FASTER;
+		bool isSpeedFast(void) const {
+			return scanSpeed == OctScanSpeed::FAST;
 		}
 
 		bool isSpeedNormal(void) const {
 			return scanSpeed == OctScanSpeed::NORMAL;
 		}
 
-		bool isSpeedSlower(void) const {
-			return scanSpeed == OctScanSpeed::SLOWER;
+		bool isSpeedSlow(void) const {
+			return scanSpeed == OctScanSpeed::SLOW;
 		}
 
-		bool isSpeedCustom(void) const {
-			return scanSpeed == OctScanSpeed::CUSTOM;
+		bool isSpeedFaster(void) const {
+			return scanSpeed == OctScanSpeed::FASTER;
 		}
 
 		bool isHorizontalScan(void) const {

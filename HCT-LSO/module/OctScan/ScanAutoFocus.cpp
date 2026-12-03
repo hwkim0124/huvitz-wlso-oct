@@ -875,11 +875,14 @@ bool oct_scan::ScanAutoFocus::checkRetryOverToForward(void)
 	if (ChainSetup::getScanPattern().isSpeedNormal()) {
 		countMax = AUTO_FOCUS_WAIT_TARGET_NORMAL;
 	}
+	else if (ChainSetup::getScanPattern().isSpeedFast()) {
+		countMax = AUTO_FOCUS_WAIT_TARGET_FAST;
+	}
 	else if (ChainSetup::getScanPattern().isSpeedFaster()) {
 		countMax = AUTO_FOCUS_WAIT_TARGET_FASTER;
 	}
 	else {
-		countMax = AUTO_FOCUS_WAIT_TARGET_SLOWER;
+		countMax = AUTO_FOCUS_WAIT_TARGET_SLOW;
 	}
 
 	if (impl().retryCount > countMax) {
@@ -896,11 +899,14 @@ bool oct_scan::ScanAutoFocus::checkRetryOverToRetrace(void)
 	if (ChainSetup::getScanPattern().isSpeedNormal()) {
 		countMax = AUTO_FOCUS_WAIT_TARGET_NORMAL;
 	}
+	else if (ChainSetup::getScanPattern().isSpeedFast()) {
+		countMax = AUTO_FOCUS_WAIT_TARGET_FAST;
+	}
 	else if (ChainSetup::getScanPattern().isSpeedFaster()) {
 		countMax = AUTO_FOCUS_WAIT_TARGET_FASTER;
 	}
 	else {
-		countMax = AUTO_FOCUS_WAIT_TARGET_SLOWER;
+		countMax = AUTO_FOCUS_WAIT_TARGET_SLOW;
 	}
 
 	if (impl().retryCount > countMax) {
@@ -917,11 +923,14 @@ bool oct_scan::ScanAutoFocus::checkRetryOverToFirstGuess(void)
 	if (ChainSetup::getScanPattern().isSpeedNormal()) {
 		countMax = AUTO_FOCUS_WAIT_TARGET_NORMAL;
 	}
+	else if (ChainSetup::getScanPattern().isSpeedFast()) {
+		countMax = AUTO_FOCUS_WAIT_TARGET_FAST;
+	}
 	else if (ChainSetup::getScanPattern().isSpeedFaster()) {
 		countMax = AUTO_FOCUS_WAIT_TARGET_FASTER;
 	}
 	else {
-		countMax = AUTO_FOCUS_WAIT_TARGET_SLOWER;
+		countMax = AUTO_FOCUS_WAIT_TARGET_SLOW;
 	}
 
 	if (impl().retryCount > countMax) {
@@ -955,13 +964,16 @@ bool oct_scan::ScanAutoFocus::isTargetComplete(void)
 	auto ratio = impl().signalRatio;
 	auto snrMax = 0.0f;
 	if (ChainSetup::getScanPattern().isSpeedNormal()) {
-		snrMax = IMAGE_QUALITY_SNR_MAX_FASTER;
+		snrMax = IMAGE_QUALITY_SNR_MAX_NORMAL;
+	}
+	else if (ChainSetup::getScanPattern().isSpeedFast()) {
+		snrMax = IMAGE_QUALITY_SNR_MAX_FAST;
 	}
 	else if (ChainSetup::getScanPattern().isSpeedFaster()) {
-		snrMax = IMAGE_QUALITY_SNR_MAX_FASTEST;
+		snrMax = IMAGE_QUALITY_SNR_MAX_FASTER;
 	}
 	else {
-		snrMax = IMAGE_QUALITY_SNR_MAX_NORMAL;
+		snrMax = IMAGE_QUALITY_SNR_MAX_SLOW;
 	}
 	if (ratio >= snrMax) {
 		return true;

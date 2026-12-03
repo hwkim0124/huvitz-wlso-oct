@@ -56,7 +56,7 @@ namespace WsoToolkit
             _octInitParam.scanDirection = WsoOctDefs.OctScanDirection.X_TO_Y;
             _octInitParam.scanRangeX = 3.0f;
             _octInitParam.scanRangeY = 0.0f;
-            _octInitParam.scanSpeed = radioCameraSpeed1.IsChecked == true ? WsoOctDefs.OctScanSpeed.SLOW : radioCameraSpeed2.IsChecked == true ? WsoOctDefs.OctScanSpeed.NORMAL : WsoOctDefs.OctScanSpeed.FAST;
+            _octInitParam.scanSpeed = radioCameraSpeed1.IsChecked == true ? WsoOctDefs.OctScanSpeed.SLOW : radioCameraSpeed2.IsChecked == true ? WsoOctDefs.OctScanSpeed.NORMAL : radioCameraSpeed4.IsChecked == true ? WsoOctDefs.OctScanSpeed.FASTER : WsoOctDefs.OctScanSpeed.FAST;
             _octInitParam.isNotFocusAlign = true;
 
             OctScanning.ConnectSpectrumDataCaptured(_onSpectrumDataCaptured);

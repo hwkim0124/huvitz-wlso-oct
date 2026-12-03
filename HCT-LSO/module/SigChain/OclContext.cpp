@@ -1710,17 +1710,21 @@ bool sig_chain::OclContext::performMagnitudeHistogram(OclTaskPlan * plan)
 
 			float snrMin, snrMax;
 
-			if (ChainSetup::getScanPattern().isSpeedFaster()) {
-				snrMin = IMAGE_QUALITY_SNR_MIN_FASTEST;
-				snrMax = IMAGE_QUALITY_SNR_MAX_FASTEST;
+			if (ChainSetup::getScanPattern().isSpeedFast()) {
+				snrMin = IMAGE_QUALITY_SNR_MIN_FAST;
+				snrMax = IMAGE_QUALITY_SNR_MAX_FAST;
 			}
-			else if (ChainSetup::getScanPattern().isSpeedNormal()) {
+			else if (ChainSetup::getScanPattern().isSpeedFaster()) {
 				snrMin = IMAGE_QUALITY_SNR_MIN_FASTER;
 				snrMax = IMAGE_QUALITY_SNR_MAX_FASTER;
 			}
-			else {
+			else if (ChainSetup::getScanPattern().isSpeedNormal()) {
 				snrMin = IMAGE_QUALITY_SNR_MIN_NORMAL;
 				snrMax = IMAGE_QUALITY_SNR_MAX_NORMAL;
+			}
+			else {
+				snrMin = IMAGE_QUALITY_SNR_MIN_SLOW;
+				snrMax = IMAGE_QUALITY_SNR_MAX_SLOW;
 			}
 
 			quality = snrRate;
@@ -1780,25 +1784,31 @@ bool sig_chain::OclContext::performAdaptiveGrayScale(OclTaskPlan * plan, std::ui
 		float rangeMin;
 
 		if (ChainSetup::isCorneaScan()) {
-			if (ChainSetup::getScanPattern().isSpeedFaster()) {
-				rangeMin = GRAY_SCALE_LOG_RANGE_CORNEA_FASTEST;
+			if (ChainSetup::getScanPattern().isSpeedFast()) {
+				rangeMin = GRAY_SCALE_LOG_RANGE_CORNEA_FAST;
 			}
-			else if (ChainSetup::getScanPattern().isSpeedNormal()) {
+			else if (ChainSetup::getScanPattern().isSpeedFaster()) {
 				rangeMin = GRAY_SCALE_LOG_RANGE_CORNEA_FASTER;
 			}
-			else {
+			else if (ChainSetup::getScanPattern().isSpeedNormal()) {
 				rangeMin = GRAY_SCALE_LOG_RANGE_CORNEA_NORMAL;
+			}
+			else {
+				rangeMin = GRAY_SCALE_LOG_RANGE_CORNEA_SLOW;
 			}
 		}
 		else {
-			if (ChainSetup::getScanPattern().isSpeedFaster()) {
-				rangeMin = GRAY_SCALE_LOG_RANGE_RETINA_FASTEST;
+			if (ChainSetup::getScanPattern().isSpeedFast()) {
+				rangeMin = GRAY_SCALE_LOG_RANGE_RETINA_FAST;
 			}
-			else if (ChainSetup::getScanPattern().isSpeedNormal()) {
+			else if (ChainSetup::getScanPattern().isSpeedFaster()) {
 				rangeMin = GRAY_SCALE_LOG_RANGE_RETINA_FASTER;
 			}
-			else {
+			else if (ChainSetup::getScanPattern().isSpeedNormal()) {
 				rangeMin = GRAY_SCALE_LOG_RANGE_RETINA_NORMAL;
+			}
+			else {
+				rangeMin = GRAY_SCALE_LOG_RANGE_RETINA_SLOW;
 			}
 		}
 

@@ -116,8 +116,8 @@
                             </Grid.RowDefinitions>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="0"/>
-                                <ColumnDefinition Width="80"/>
-                                <ColumnDefinition Width="190"/>
+                                <ColumnDefinition Width="74"/>
+                                <ColumnDefinition Width="208"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <Label x:Name="label1" Content="Line Camera" Style="{StaticResource HeaderStyle}" Grid.ColumnSpan="3"/>
@@ -125,8 +125,9 @@
                             <Label x:Name="label10" Content="Exposure" Style="{StaticResource LabelStyle}" Grid.Row="2" Grid.Column="1"/>
                             <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal">
                                 <RadioButton x:Name="radioCameraSpeed1" Content="Slow" GroupName ="speed" Style="{StaticResource RadioButtonStyle}" Click="RadioCameraSpeed1_Click"/>
-                                <RadioButton x:Name="radioCameraSpeed2" Content="Normal" GroupName ="speed" Style="{StaticResource RadioButtonStyle}" Margin="12,0,0,0" Click="RadioCameraSpeed2_Click"/>
-                                <RadioButton x:Name="radioCameraSpeed3" Content="Fast" GroupName ="speed" Style="{StaticResource RadioButtonStyle}" Margin="12,0,0,0" Click="RadioCameraSpeed3_Click"/>
+                                <RadioButton x:Name="radioCameraSpeed2" Content="Normal" GroupName ="speed" Style="{StaticResource RadioButtonStyle}" Margin="5,0,0,0" Click="RadioCameraSpeed2_Click"/>
+                                <RadioButton x:Name="radioCameraSpeed3" Content="Fast" GroupName ="speed" Style="{StaticResource RadioButtonStyle}" Margin="5,0,0,0" Click="RadioCameraSpeed3_Click"/>
+                                <RadioButton x:Name="radioCameraSpeed4" Content="Faster" GroupName ="speed" Style="{StaticResource RadioButtonStyle}" Margin="5,0,0,0"/>
                             </StackPanel>
                             <StackPanel Grid.Row="2" Grid.Column="2" Orientation="Horizontal">
                                 <TextBox x:Name="editExposure" Style="{StaticResource TextBoxStyleT1}" HorizontalAlignment="Left"/>

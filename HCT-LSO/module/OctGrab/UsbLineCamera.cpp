@@ -81,12 +81,17 @@ bool oct_grab::UsbLineCamera::updateFrameHeight(int height)
 	return false;
 }
 
-bool oct_grab::UsbLineCamera::setExposureToSlowerSpeed(void)
+bool oct_grab::UsbLineCamera::setExposureToSlowSpeed(void)
 {
 	return false;
 }
 
 bool oct_grab::UsbLineCamera::setExposureToNormalSpeed(void)
+{
+	return false;
+}
+
+bool oct_grab::UsbLineCamera::setExposureToFastSpeed(void)
 {
 	return false;
 }

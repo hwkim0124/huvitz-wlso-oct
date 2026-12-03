@@ -34,7 +34,7 @@ struct LineTrace::LineTraceImpl
 	LineTraceImpl() : traceId(0), type(LineTraceType::Line),
 		numScanPoints(0), numRepeats(1),
 		numForePaddings(TRIGGER_FORE_PADDING_POINTS), numPostPaddings(TRIGGER_POST_PADDING_POINTS),
-		countOfPosX(0), countOfPosY(0), speed(OctScanSpeed::FASTER), hidden(false), lineHD(false)
+		countOfPosX(0), countOfPosY(0), speed(OctScanSpeed::FAST), hidden(false), lineHD(false)
 	{
 	}
 

@@ -90,6 +90,13 @@ bool oct_scan::ScanFunc::updateLineTrace(oct_pattern::LineTrace* line, OctScanSp
 	}
 
 	line->setPaddings(forePadds, postPadds, scanPoints);
+
+	// The camera triggers start late by the galvo response time, so the trajectory has to
+	// run at least that many samples past the last scan point.
+	int respPadds = (timeStep > 0.0f ? (int)(GALVANO_RESP_TIME_IN_US / timeStep) : 0);
+	if (line->getPostPaddings() < respPadds) {
+		line->setPaddings(line->getForePaddings(), respPadds, 0);
+	}
 	line->setScanSpeed(speed);
 	return true;
 }

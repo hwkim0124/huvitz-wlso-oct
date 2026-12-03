@@ -17,14 +17,14 @@ struct OctScanOptions::OctScanOptionsImpl
 	int enfacePreviewSlabY1 = 0;
 	int enfacePreviewSlabY2 = 767;
 
-	float corneaPatternRangeScaleX[3][5];
-	float corneaPatternRangeScaleY[3][5];
-	float retinaPatternRangeScaleX[3][5];
-	float retinaPatternRangeScaleY[3][5];
-	float corneaPatternRangeOffsetX[3];
-	float corneaPatternRangeOffsetY[3];
-	float retinaPatternRangeOffsetX[3];
-	float retinaPatternRangeOffsetY[3];
+	float corneaPatternRangeScaleX[OCT_SCAN_SPEED_LEVELS][5];
+	float corneaPatternRangeScaleY[OCT_SCAN_SPEED_LEVELS][5];
+	float retinaPatternRangeScaleX[OCT_SCAN_SPEED_LEVELS][5];
+	float retinaPatternRangeScaleY[OCT_SCAN_SPEED_LEVELS][5];
+	float corneaPatternRangeOffsetX[OCT_SCAN_SPEED_LEVELS];
+	float corneaPatternRangeOffsetY[OCT_SCAN_SPEED_LEVELS];
+	float retinaPatternRangeOffsetX[OCT_SCAN_SPEED_LEVELS];
+	float retinaPatternRangeOffsetY[OCT_SCAN_SPEED_LEVELS];
 
 	// Written from the GUI thread and read by the scan start-up; guarded since it is a struct.
 	mutable std::mutex fullRangeMutex;
@@ -32,7 +32,7 @@ struct OctScanOptions::OctScanOptionsImpl
 
 	OctScanOptionsImpl()
 	{
-		for (int i = 0; i < 3; i++) {
+		for (int i = 0; i < OCT_SCAN_SPEED_LEVELS; i++) {
 			for (int j = 0; j < 5; j++) {
 				corneaPatternRangeScaleX[i][j] = 1.0f;
 				corneaPatternRangeScaleY[i][j] = 1.0f;

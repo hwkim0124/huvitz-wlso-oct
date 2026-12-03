@@ -29,8 +29,9 @@ namespace oct_grab
 		bool cancelAcquisition(void) override;
 
 		bool updateFrameHeight(int height) override;
-		bool setExposureToSlowerSpeed(void) override;
+		bool setExposureToSlowSpeed(void) override;
 		bool setExposureToNormalSpeed(void) override;
+		bool setExposureToFastSpeed(void) override;
 		bool setExposureToFasterSpeed(void) override;
 
 		bool setExposureTime(float expTime) override;

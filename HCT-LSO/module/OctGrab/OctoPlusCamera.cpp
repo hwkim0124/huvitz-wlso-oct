@@ -16,6 +16,37 @@ struct OctoPlusCamera::OctoPlusCameraImpl
 };
 
 
+namespace
+{
+	// The 7.8 us line period of the FASTER level goes with 11-bit output, so the depth is
+	// lowered before the period shortens and raised only after it has lengthened.
+	bool applyScanSpeed(float linePeriodUs, float exposureUs, EOutputMode outputMode)
+	{
+		const bool lowerDepth = (outputMode == EOutputMode::Mode_Pixel_11bit);
+
+		if (lowerDepth && !OctoPlus::setOutputMode(outputMode)) {
+			return false;
+		}
+		if (!OctoPlus::setLinePeriod(linePeriodUs)) {
+			return false;
+		}
+		if (!OctoPlus::setExposureTime(exposureUs)) {
+			return false;
+		}
+		if (!lowerDepth && !OctoPlus::setOutputMode(outputMode)) {
+			return false;
+		}
+
+		EOutputMode applied = EOutputMode::Mode_Pixel_Unknown;
+		if (!OctoPlus::getOutputMode(&applied) || applied != outputMode) {
+			LogD() << "Usb cmos camera output mode not applied: " << getStringOutputMode(outputMode);
+			return false;
+		}
+		return true;
+	}
+}
+
+
 OctoPlusCamera::OctoPlusCamera() :
 	d_ptr(make_unique<OctoPlusCameraImpl>())
 {
@@ -143,43 +174,24 @@ bool oct_grab::OctoPlusCamera::updateFrameHeight(int height)
 	return true;
 }
 
-bool oct_grab::OctoPlusCamera::setExposureToSlowerSpeed(void)
+bool oct_grab::OctoPlusCamera::setExposureToSlowSpeed(void)
 {
-	if (!OctoPlus::setLinePeriod(TRIGGER_TIME_STEP_AT_SLOWER_SPEED)) {
-		return false;
-	}
-
-	float exp_time = EXPOSURE_TIME_AT_SLOWER_SPEED_USB3;		// 72.54
-	if (!setExposureTime(exp_time)) {
-		return false;
-	}
-	return true;
+	return applyScanSpeed(OCT_TRIGGER_TIME_STEP_US_SLOW, OCT_LINE_CAMERA_EXPOSURE_US_SLOW, EOutputMode::Mode_Pixel_12bit);
 }
 
 bool oct_grab::OctoPlusCamera::setExposureToNormalSpeed(void)
 {
-	if (!OctoPlus::setLinePeriod(TRIGGER_TIME_STEP_AT_NORMAL_SPEED)) {
-		return false;
-	}
+	return applyScanSpeed(OCT_TRIGGER_TIME_STEP_US_NORMAL, OCT_LINE_CAMERA_EXPOSURE_US_NORMAL, EOutputMode::Mode_Pixel_12bit);
+}
 
-	float exp_time = EXPOSURE_TIME_AT_NORMAL_SPEED_USB3;		// 35.898
-	if (!setExposureTime(exp_time)) {
-		return false;
-	}
-	return true;
+bool oct_grab::OctoPlusCamera::setExposureToFastSpeed(void)
+{
+	return applyScanSpeed(OCT_TRIGGER_TIME_STEP_US_FAST, OCT_LINE_CAMERA_EXPOSURE_US_FAST, EOutputMode::Mode_Pixel_12bit);
 }
 
 bool oct_grab::OctoPlusCamera::setExposureToFasterSpeed(void)
 {
-	if (!OctoPlus::setLinePeriod(TRIGGER_TIME_STEP_AT_FASTER_SPEED)) {
-		return false;
-	}
-
-	float exp_time = EXPOSURE_TIME_AT_FASTER_SPEED_USB3; // 0.93f;
-	if (!setExposureTime(exp_time)) {
-		return false;
-	}
-	return true;
+	return applyScanSpeed(OCT_TRIGGER_TIME_STEP_US_FASTER, OCT_LINE_CAMERA_EXPOSURE_US_FASTER, EOutputMode::Mode_Pixel_11bit);
 }
 
 bool oct_grab::OctoPlusCamera::setExposureTime(float expTime)

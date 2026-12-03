@@ -137,12 +137,15 @@ namespace sig_chain
 
 	constexpr float IMAGE_QUALITY_SNR_MIN = 14.0f; // 22.0f; // 10.0f;
 	constexpr float IMAGE_QUALITY_SNR_MAX = 49.0f; // 35.0f; // 33.0f;
+	constexpr float IMAGE_QUALITY_SNR_MIN_SLOW = 14.0f; // 22.0f; // 10.0f;
+	constexpr float IMAGE_QUALITY_SNR_MAX_SLOW = 44.0f; // 52.0f; // 44.0f; // 52.0f; // 35.0f; // 33.0f;
 	constexpr float IMAGE_QUALITY_SNR_MIN_NORMAL = 14.0f; // 22.0f; // 10.0f;
-	constexpr float IMAGE_QUALITY_SNR_MAX_NORMAL = 44.0f; // 52.0f; // 44.0f; // 52.0f; // 35.0f; // 33.0f;
-	constexpr float IMAGE_QUALITY_SNR_MIN_FASTER = 14.0f; // 22.0f; // 10.0f;
-	constexpr float IMAGE_QUALITY_SNR_MAX_FASTER = 42.0f; // 49.0f; // 42.0f; // 49.0f; // 35.0f; // 33.0f;
-	constexpr float IMAGE_QUALITY_SNR_MIN_FASTEST = 14.0f; // 22.0f; // 10.0f;
-	constexpr float IMAGE_QUALITY_SNR_MAX_FASTEST = 38.0f; // 43.0f; //  38.0f; // 43.0f; // 35.0f; // 33.0f;
+	constexpr float IMAGE_QUALITY_SNR_MAX_NORMAL = 42.0f; // 49.0f; // 42.0f; // 49.0f; // 35.0f; // 33.0f;
+	constexpr float IMAGE_QUALITY_SNR_MIN_FAST = 14.0f; // 22.0f; // 10.0f;
+	constexpr float IMAGE_QUALITY_SNR_MAX_FAST = 38.0f; // 43.0f; //  38.0f; // 43.0f; // 35.0f; // 33.0f;
+	// FASTER starts from the FAST values; not tuned on the instrument yet.
+	constexpr float IMAGE_QUALITY_SNR_MIN_FASTER = IMAGE_QUALITY_SNR_MIN_FAST;
+	constexpr float IMAGE_QUALITY_SNR_MAX_FASTER = IMAGE_QUALITY_SNR_MAX_FAST;
 	constexpr float IMAGE_QUALITY_INDEX_MIN = 0.0f;
 	constexpr float IMAGE_QUALITY_INDEX_MAX = 10.0f;
 	constexpr float IMAGE_QUALITY_INDEX_SIZE = (IMAGE_QUALITY_INDEX_MAX - IMAGE_QUALITY_INDEX_MIN);
@@ -150,12 +153,14 @@ namespace sig_chain
 	constexpr float GRAY_SCALE_GROUND_SIZE_RATIO = 0.45f; // 0.45f; // 0.65f;
 	constexpr float GRAY_SCALE_SIGNAL_SIZE_RATIO = 0.001f; // 0.005f; // 0.001f; // 0.005f;
 
-	constexpr float GRAY_SCALE_LOG_RANGE_RETINA_NORMAL = 1.90f; // 1.35f;
-	constexpr float GRAY_SCALE_LOG_RANGE_CORNEA_NORMAL = 1.90f; // 0.95f;
-	constexpr float GRAY_SCALE_LOG_RANGE_RETINA_FASTER = 1.80f; // 1.25f;
-	constexpr float GRAY_SCALE_LOG_RANGE_CORNEA_FASTER = 1.80f; // 0.90f;
-	constexpr float GRAY_SCALE_LOG_RANGE_RETINA_FASTEST = 1.55f; // 1.00f;
-	constexpr float GRAY_SCALE_LOG_RANGE_CORNEA_FASTEST = 1.55f; // 0.75f;
+	constexpr float GRAY_SCALE_LOG_RANGE_RETINA_SLOW = 1.90f; // 1.35f;
+	constexpr float GRAY_SCALE_LOG_RANGE_CORNEA_SLOW = 1.90f; // 0.95f;
+	constexpr float GRAY_SCALE_LOG_RANGE_RETINA_NORMAL = 1.80f; // 1.25f;
+	constexpr float GRAY_SCALE_LOG_RANGE_CORNEA_NORMAL = 1.80f; // 0.90f;
+	constexpr float GRAY_SCALE_LOG_RANGE_RETINA_FAST = 1.55f; // 1.00f;
+	constexpr float GRAY_SCALE_LOG_RANGE_CORNEA_FAST = 1.55f; // 0.75f;
+	constexpr float GRAY_SCALE_LOG_RANGE_RETINA_FASTER = GRAY_SCALE_LOG_RANGE_RETINA_FAST;
+	constexpr float GRAY_SCALE_LOG_RANGE_CORNEA_FASTER = GRAY_SCALE_LOG_RANGE_CORNEA_FAST;
 
 	constexpr float GRAY_SCALE_LOG_RANGE_MIN = 1.65f; // 1.0f; // 1.25f;
 	constexpr float GRAY_SCALE_LOG_VALUE_MIN = 2.35f;

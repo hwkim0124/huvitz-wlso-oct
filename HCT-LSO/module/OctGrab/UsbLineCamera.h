@@ -31,8 +31,9 @@ namespace oct_grab
 		virtual bool isCameraGrabbing(void);
 
 		virtual bool updateFrameHeight(int height);
-		virtual bool setExposureToSlowerSpeed(void);
+		virtual bool setExposureToSlowSpeed(void);
 		virtual bool setExposureToNormalSpeed(void);
+		virtual bool setExposureToFastSpeed(void);
 		virtual bool setExposureToFasterSpeed(void);
 		virtual bool setExposureTime(float expTime);
 		virtual float getExposureTime(void);

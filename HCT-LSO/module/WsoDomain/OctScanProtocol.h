@@ -30,7 +30,7 @@ namespace wso_domain
 		float lineSpace = 0.0f;
 
 		OctScanDirection scanDirection = OctScanDirection::X_TO_Y;
-		OctScanSpeed scanSpeed = OctScanSpeed::FASTER;
+		OctScanSpeed scanSpeed = OctScanSpeed::FAST;
 
 		float scanOffsetX = 0.0f;
 		float scanOffsetY = 0.0f;
@@ -73,7 +73,7 @@ namespace wso_domain
 		float scanRangeY = 6.0f;
 
 		OctScanDirection scanDirection = OctScanDirection::X_TO_Y;
-		OctScanSpeed scanSpeed = OctScanSpeed::FASTER;
+		OctScanSpeed scanSpeed = OctScanSpeed::FAST;
 		
 		char protocolName[128] = { 0, };
 	};
@@ -320,22 +320,6 @@ namespace wso_domain
 
 		bool isPreviewCrossLines(void) const {
 			return measure.previewType == OctPatternType::CROSS;
-		}
-
-		bool isScanSpeedFastest(void) const {
-			return measure.isSpeedFaster();
-		}
-
-		bool isScanSpeedFaster(void) const {
-			return measure.isSpeedNormal();
-		}
-
-		bool isScanSpeedRegular(void) const {
-			return measure.isSpeedSlower();
-		}
-
-		bool isScanSpeedCustom(void) const {
-			return measure.isSpeedCustom();
 		}
 
 		bool isMacularScan(void) const {

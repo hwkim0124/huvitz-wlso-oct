@@ -79,23 +79,25 @@ namespace wso_domain
 
 	// Trigger Step by Scan speed. 
 	//////////////////////////////////////////////////////////////////////////////////////////////////////////
-	constexpr float TRIGGER_TIME_STEP_AT_SLOWER_SPEED = 66.6f; // 78.0
-	constexpr float TRIGGER_TIME_STEP_AT_NORMAL_SPEED = 38.4f; // 38.6  42.0;
-	constexpr float TRIGGER_TIME_STEP_AT_FASTER_SPEED = 12.5f; // 14.8f; // 16.0; // 15.0;
-	constexpr float TRIGGER_TIME_STEP_AT_CUSTOM_SPEED = 12.5f; // 14.8f; //  8.5; // 15.0;
+	constexpr float OCT_TRIGGER_TIME_STEP_US_SLOW = 66.6f; // 78.0
+	constexpr float OCT_TRIGGER_TIME_STEP_US_NORMAL = 38.4f; // 38.6  42.0;
+	constexpr float OCT_TRIGGER_TIME_STEP_US_FAST = 12.5f; // 14.8f; // 16.0; // 15.0;
+	constexpr float OCT_TRIGGER_TIME_STEP_US_FASTER = 7.8f;
 
-	constexpr float EXPOSURE_TIME_AT_SLOWER_SPEED_USB3 = 64.0f;
-	constexpr float EXPOSURE_TIME_AT_NORMAL_SPEED_USB3 = 37.0f; // 13.7f; // 37.0f;
-	constexpr float EXPOSURE_TIME_AT_FASTER_SPEED_USB3 = 11.5f; // 13.7f; // 7.5f; // 13.7f;
-	constexpr float EXPOSURE_TIME_AT_CUSTOM_SPEED_USB3 = 11.5f;// 13.7f;
+	constexpr float OCT_LINE_CAMERA_EXPOSURE_US_SLOW = 64.0f;
+	constexpr float OCT_LINE_CAMERA_EXPOSURE_US_NORMAL = 37.0f; // 13.7f; // 37.0f;
+	constexpr float OCT_LINE_CAMERA_EXPOSURE_US_FAST = 11.5f; // 13.7f; // 7.5f; // 13.7f;
+	constexpr float OCT_LINE_CAMERA_EXPOSURE_US_FASTER = 6.7f;
 
-	constexpr int TRIGGER_FORE_PADDING_POINTS_AT_FASTEST = 31;		// 500us // 16
-	constexpr int TRIGGER_FORE_PADDING_POINTS_AT_FASTER = 15;		// 500us // 42
-	constexpr int TRIGGER_FORE_PADDING_POINTS_AT_NORMAL = 9;		// 500us // 78
+	constexpr int OCT_TRIGGER_FORE_PADDING_POINTS_FASTER = 64;
+	constexpr int OCT_TRIGGER_FORE_PADDING_POINTS_FAST = 31;		// 500us // 16
+	constexpr int OCT_TRIGGER_FORE_PADDING_POINTS_NORMAL = 15;		// 500us // 42
+	constexpr int OCT_TRIGGER_FORE_PADDING_POINTS_SLOW = 9;		// 500us // 78
 
-	constexpr int TRIGGER_POST_PADDING_POINTS_AT_FASTEST = 2;		// 500us // 16
-	constexpr int TRIGGER_POST_PADDING_POINTS_AT_FASTER = 2;		// 500us // 42
-	constexpr int TRIGGER_POST_PADDING_POINTS_AT_NORMAL = 2;		// 500us // 78
+	constexpr int OCT_TRIGGER_POST_PADDING_POINTS_FASTER = 2;
+	constexpr int OCT_TRIGGER_POST_PADDING_POINTS_FAST = 2;		// 500us // 16
+	constexpr int OCT_TRIGGER_POST_PADDING_POINTS_NORMAL = 2;		// 500us // 42
+	constexpr int OCT_TRIGGER_POST_PADDING_POINTS_SLOW = 2;		// 500us // 78
 
 
 	// Pattern description Name
@@ -154,12 +156,24 @@ namespace wso_domain
 
 	enum class OctScanSpeed : int {
 		UNKNOWN = 0,
-		SLOWER = 1,
+		SLOW = 1,
 		NORMAL = 2,
-		FASTER = 3,
-		CUSTOM = 4,
+		FAST = 3,
+		FASTER = 4,
 		N_SCAN_SPEED_MODE = 4
 	};
+
+	constexpr int OCT_SCAN_SPEED_LEVELS = 4;
+
+	// Index of a speed level in the per-speed tables; any other value counts as FAST.
+	constexpr int octScanSpeedIndex(OctScanSpeed speed) {
+		switch (speed) {
+		case OctScanSpeed::SLOW: return 0;
+		case OctScanSpeed::NORMAL: return 1;
+		case OctScanSpeed::FASTER: return 3;
+		default: return 2;
+		}
+	}
 
 	enum class OctCompensationLensMode : int {
 		Zero = 0,

@@ -32,8 +32,8 @@ struct Galvanometer::GalvanometerImpl
 	float timeStep;
 	std::uint32_t timeDelay;
 
-	std::uint32_t forePadds[3];
-	std::uint32_t postPadds[3];
+	std::uint32_t forePadds[OCT_SCAN_SPEED_LEVELS];
+	std::uint32_t postPadds[OCT_SCAN_SPEED_LEVELS];
 
 	double retinaPositionFunctionCoeffsX[GALVANO_POSITION_RETINA_COEFFS_SIZE];
 	double corneaPositionFunctionCoeffsX[GALVANO_POSITION_CORNEA_COEFFS_SIZE];
@@ -52,13 +52,15 @@ struct Galvanometer::GalvanometerImpl
 	{
 		traceProfiles = vector<TraceProfile>(TRAJECT_NUMBER_OF_PROFILES);
 
-		forePadds[0] = TRIGGER_FORE_PADDING_POINTS_AT_NORMAL;
-		forePadds[1] = TRIGGER_FORE_PADDING_POINTS_AT_FASTER;
-		forePadds[2] = TRIGGER_FORE_PADDING_POINTS_AT_FASTEST;
+		forePadds[0] = OCT_TRIGGER_FORE_PADDING_POINTS_SLOW;
+		forePadds[1] = OCT_TRIGGER_FORE_PADDING_POINTS_NORMAL;
+		forePadds[2] = OCT_TRIGGER_FORE_PADDING_POINTS_FAST;
+		forePadds[3] = OCT_TRIGGER_FORE_PADDING_POINTS_FASTER;
 
-		postPadds[0] = TRIGGER_POST_PADDING_POINTS_AT_NORMAL;
-		postPadds[1] = TRIGGER_POST_PADDING_POINTS_AT_FASTER;
-		postPadds[2] = TRIGGER_POST_PADDING_POINTS_AT_FASTEST;
+		postPadds[0] = OCT_TRIGGER_POST_PADDING_POINTS_SLOW;
+		postPadds[1] = OCT_TRIGGER_POST_PADDING_POINTS_NORMAL;
+		postPadds[2] = OCT_TRIGGER_POST_PADDING_POINTS_FAST;
+		postPadds[3] = OCT_TRIGGER_POST_PADDING_POINTS_FASTER;
 	}
 };
 
@@ -280,7 +282,7 @@ void wso_device::Galvanometer::setTriggerTimeDelay(std::uint32_t timeDelay)
 
 void wso_device::Galvanometer::setTriggerForePaddings(OctScanSpeed speed, std::uint32_t padds)
 {
-	int index = (speed == OctScanSpeed::SLOWER ? 0 : (speed == OctScanSpeed::NORMAL ? 1 : 2));
+	int index = octScanSpeedIndex(speed);
 	impl().forePadds[index] = padds;
 	return;
 }
@@ -288,7 +290,7 @@ void wso_device::Galvanometer::setTriggerForePaddings(OctScanSpeed speed, std::u
 
 void wso_device::Galvanometer::setTriggerPostPaddings(OctScanSpeed speed, std::uint32_t padds)
 {
-	int index = (speed == OctScanSpeed::SLOWER ? 0 : (speed == OctScanSpeed::NORMAL ? 1 : 2));
+	int index = octScanSpeedIndex(speed);
 	impl().postPadds[index] = padds;
 	return;
 }
@@ -308,15 +310,15 @@ std::uint32_t wso_device::Galvanometer::getTriggerTimeDelay(void)
 
 std::uint32_t wso_device::Galvanometer::getTriggerForePaddings(OctScanSpeed speed)
 {
-	int index = (speed == OctScanSpeed::SLOWER ? 0 : (speed == OctScanSpeed::NORMAL ? 1 : 2));
+	int index = octScanSpeedIndex(speed);
 	return impl().forePadds[index];
 }
 
 
 std::uint32_t wso_device::Galvanometer::getTriggerPostPaddings(OctScanSpeed speed)
 {
-	int index = (speed == OctScanSpeed::SLOWER ? 0 : (speed == OctScanSpeed::NORMAL ? 1 : 2));
-	return impl().forePadds[index];
+	int index = octScanSpeedIndex(speed);
+	return impl().postPadds[index];
 }
 
 

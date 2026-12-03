@@ -1133,11 +1133,11 @@ int oct_scan::ScanGrab::processGrabBufferToEnface(int frameIdx, int buffIdx)
 
 bool oct_scan::ScanGrab::updateGrabberTimeStepToMeasure(void)
 {
-	if (impl().scanProtocol->getMeasure().isSpeedSlower()) {
-		if (!setGrabberTimeStepToSlower()) {
+	if (impl().scanProtocol->getMeasure().isSpeedSlow()) {
+		if (!setGrabberTimeStepToSlow()) {
 			return false;
 		}
-		LogD() << "Measure scan, slower speed";
+		LogD() << "Measure scan, slow speed";
 	}
 	else if (impl().scanProtocol->getMeasure().isSpeedNormal()) {
 		if (!setGrabberTimeStepToNormal()) {
@@ -1145,19 +1145,73 @@ bool oct_scan::ScanGrab::updateGrabberTimeStepToMeasure(void)
 		}
 		LogD() << "Measure scan, normal speed";
 	}
-	else if (impl().scanProtocol->getMeasure().isSpeedCustom()) {
-		if (!setGrabberTimeStepToCustom()) {
-			return false;
-		}
-		LogD() << "Measure scan, custom speed";
-	}
-	else {
+	else if (impl().scanProtocol->getMeasure().isSpeedFaster()) {
 		if (!setGrabberTimeStepToFaster()) {
 			return false;
 		}
 		LogD() << "Measure scan, faster speed";
 	}
+	else {
+		if (!setGrabberTimeStepToFast()) {
+			return false;
+		}
+		LogD() << "Measure scan, fast speed";
+	}
 
+	return true;
+}
+
+
+bool oct_scan::ScanGrab::setGrabberTimeStepToFast(bool isNotGrabbingImage)
+{
+	if (isScanSpeedFast()) {
+		return true;
+	}
+
+	if (!getUsb3Grabber()->setCameraSpeedToFast()) {
+		return false;
+	}
+
+	auto timestep = OCT_TRIGGER_TIME_STEP_US_FAST;
+	getGalvanometer()->setTriggerTimeStep(timestep);
+
+	d_ptr->scanSpeed = OctScanSpeed::FAST;
+	LogD() << "Scan speed changed to fast, galvano timestep: " << timestep;
+	return true;
+}
+
+bool oct_scan::ScanGrab::setGrabberTimeStepToNormal(bool isNotGrabbingImage)
+{
+	if (isScanSpeedNormal()) {
+		return true;
+	}
+
+	if (!getUsb3Grabber()->setCameraSpeedToNormal()) {
+		return false;
+	}
+	auto timestep = OCT_TRIGGER_TIME_STEP_US_NORMAL;
+	getGalvanometer()->setTriggerTimeStep(timestep);
+
+	d_ptr->scanSpeed = OctScanSpeed::NORMAL;
+	LogD() << "Scan speed changed to normal, galvano timestep: " << timestep;
+	return true;
+}
+
+
+bool oct_scan::ScanGrab::setGrabberTimeStepToSlow(bool isNotGrabbingImage)
+{
+	if (isScanSpeedSlow()) {
+		return true;
+	}
+
+	if (!getUsb3Grabber()->setCameraSpeedToSlow()) {
+		return false;
+	}
+	auto timestep = OCT_TRIGGER_TIME_STEP_US_SLOW;
+	getGalvanometer()->setTriggerTimeStep(timestep);
+
+	d_ptr->scanSpeed = OctScanSpeed::SLOW;
+	LogD() << "Scan speed changed to slow, galvano timestep: " << timestep;
 	return true;
 }
 
@@ -1171,8 +1225,7 @@ bool oct_scan::ScanGrab::setGrabberTimeStepToFaster(bool isNotGrabbingImage)
 	if (!getUsb3Grabber()->setCameraSpeedToFaster()) {
 		return false;
 	}
-
-	auto timestep = TRIGGER_TIME_STEP_AT_FASTER_SPEED;
+	auto timestep = OCT_TRIGGER_TIME_STEP_US_FASTER;
 	getGalvanometer()->setTriggerTimeStep(timestep);
 
 	d_ptr->scanSpeed = OctScanSpeed::FASTER;
@@ -1180,61 +1233,10 @@ bool oct_scan::ScanGrab::setGrabberTimeStepToFaster(bool isNotGrabbingImage)
 	return true;
 }
 
-bool oct_scan::ScanGrab::setGrabberTimeStepToNormal(bool isNotGrabbingImage)
+
+bool oct_scan::ScanGrab::isScanSpeedFast(void)
 {
-	if (isScanSpeedNormal()) {
-		return true;
-	}
-
-	if (!getUsb3Grabber()->setCameraSpeedToNormal()) {
-		return false;
-	}
-	auto timestep = TRIGGER_TIME_STEP_AT_NORMAL_SPEED;
-	getGalvanometer()->setTriggerTimeStep(timestep);
-
-	d_ptr->scanSpeed = OctScanSpeed::NORMAL;
-	LogD() << "Scan speed changed to normal, galvano timestep: " << timestep;
-	return true;
-}
-
-
-bool oct_scan::ScanGrab::setGrabberTimeStepToSlower(bool isNotGrabbingImage)
-{
-	if (isScanSpeedSlower()) {
-		return true;
-	}
-
-	if (!getUsb3Grabber()->setCameraSpeedToSlower()) {
-		return false;
-	}
-	auto timestep = TRIGGER_TIME_STEP_AT_SLOWER_SPEED;
-	getGalvanometer()->setTriggerTimeStep(timestep);
-
-	d_ptr->scanSpeed = OctScanSpeed::SLOWER;
-	LogD() << "Scan speed changed to slower, galvano timestep: " << timestep;
-	return true;
-}
-
-
-bool oct_scan::ScanGrab::setGrabberTimeStepToCustom(bool isNotGrabbingImage)
-{
-	if (isScanSpeedCustom()) {
-		return true;
-	}
-
-	if (!getUsb3Grabber()->setCameraSpeedToFaster()) {
-		return false;
-	}
-
-	getGalvanometer()->setTriggerTimeStep(TRIGGER_TIME_STEP_AT_CUSTOM_SPEED);
-	d_ptr->scanSpeed = OctScanSpeed::CUSTOM;
-	return true;
-}
-
-
-bool oct_scan::ScanGrab::isScanSpeedFaster(void)
-{
-	return (d_ptr->scanSpeed == OctScanSpeed::FASTER);
+	return (d_ptr->scanSpeed == OctScanSpeed::FAST);
 }
 
 
@@ -1244,15 +1246,15 @@ bool oct_scan::ScanGrab::isScanSpeedNormal(void)
 }
 
 
-bool oct_scan::ScanGrab::isScanSpeedSlower(void)
+bool oct_scan::ScanGrab::isScanSpeedSlow(void)
 {
-	return (d_ptr->scanSpeed == OctScanSpeed::SLOWER);
+	return (d_ptr->scanSpeed == OctScanSpeed::SLOW);
 }
 
 
-bool oct_scan::ScanGrab::isScanSpeedCustom(void)
+bool oct_scan::ScanGrab::isScanSpeedFaster(void)
 {
-	return (d_ptr->scanSpeed == OctScanSpeed::CUSTOM);
+	return (d_ptr->scanSpeed == OctScanSpeed::FASTER);
 }
 
 

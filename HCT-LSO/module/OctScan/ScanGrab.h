@@ -86,15 +86,15 @@ namespace oct_scan
 		bool triggerTraceProfile(oct_pattern::LineTrace& line, short numLines = 1, short offsetX = 0, short offsetY = 0);
 	
 		bool updateGrabberTimeStepToMeasure(void);
-		bool setGrabberTimeStepToFaster(bool noImageGrab = false);
+		bool setGrabberTimeStepToFast(bool noImageGrab = false);
 		bool setGrabberTimeStepToNormal(bool noImageGrab = false);
-		bool setGrabberTimeStepToSlower(bool noImageGrab = false);
-		bool setGrabberTimeStepToCustom(bool noImageGrab = false);
+		bool setGrabberTimeStepToSlow(bool noImageGrab = false);
+		bool setGrabberTimeStepToFaster(bool noImageGrab = false);
 
-		bool isScanSpeedFaster(void);
+		bool isScanSpeedFast(void);
 		bool isScanSpeedNormal(void);
-		bool isScanSpeedSlower(void);
-		bool isScanSpeedCustom(void);
+		bool isScanSpeedSlow(void);
+		bool isScanSpeedFaster(void);
 		bool setUsbCameraExposureTime(float expTime);
 		float getUsbCameraExposureTime(void);
 

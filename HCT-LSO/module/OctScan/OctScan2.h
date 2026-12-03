@@ -43,25 +43,6 @@ namespace oct_scan
 	constexpr int SCANNER_WAIT_MEASURE_PROCESSED_DELAY = 25; // 20;
 	constexpr int SCANNER_WAIT_MEASURE_PROCESSED_DELAY_NEXT = 100;
 
-	// Trigger Step by Scan speed. 
-	//////////////////////////////////////////////////////////////////////////////////////////////////////////
-	constexpr float TRIGGER_TIME_STEP_AT_SLOWER_SPEED = 66.6f; // 78.0f;
-	constexpr float TRIGGER_TIME_STEP_AT_NORMAL_SPEED = 38.4f; // 38.6f; //  42.0;
-	constexpr float TRIGGER_TIME_STEP_AT_FASTER_SPEED = 12.5f; // 14.8f; 
-	constexpr float TRIGGER_TIME_STEP_AT_CUSTOM_SPEED = 14.8f; //  16.0; // 15.0;
-
-	constexpr float EXPOSURE_TIME_AT_NORMAL_SPEED_USB3 = 64.0f;
-	constexpr float EXPOSURE_TIME_AT_FASTER_SPEED_USB3 = 37.0f;
-	constexpr float EXPOSURE_TIME_AT_FASTEST_SPEED_USB3 = 11.5f; // 13.7f;
-
-	constexpr int TRIGGER_FORE_PADDING_POINTS_AT_FASTER = 31;		// 500us // 16
-	constexpr int TRIGGER_FORE_PADDING_POINTS_AT_NORMAL = 15;		// 500us // 42
-	constexpr int TRIGGER_FORE_PADDING_POINTS_AT_SLOWER = 9;		// 500us // 78
-
-	constexpr int TRIGGER_POST_PADDING_POINTS_AT_FASTER = 2;		// 500us // 16
-	constexpr int TRIGGER_POST_PADDING_POINTS_AT_NORMAL = 2;		// 500us // 42
-	constexpr int TRIGGER_POST_PADDING_POINTS_AT_SLOWER = 2;		// 500us // 78
-
 
 	// Scan Optimizer 
 	///////////////////////////////////////////////////////////////////////////////////////
@@ -193,9 +174,10 @@ namespace oct_scan
 	constexpr int AUTO_FOCUS_RETRY_MAX_RETRACE = 9; // 5;
 	constexpr int AUTO_FOCUS_RETRY_MAX_FIRST_GUESS = 9; // 5; // 3;
 
-	constexpr int AUTO_FOCUS_WAIT_TARGET_SLOWER = 5;
+	constexpr int AUTO_FOCUS_WAIT_TARGET_SLOW = 5;
 	constexpr int AUTO_FOCUS_WAIT_TARGET_NORMAL = 7;
-	constexpr int AUTO_FOCUS_WAIT_TARGET_FASTER = 15;
+	constexpr int AUTO_FOCUS_WAIT_TARGET_FAST = 15;
+	constexpr int AUTO_FOCUS_WAIT_TARGET_FASTER = AUTO_FOCUS_WAIT_TARGET_FAST;	// not tuned yet
 
 	constexpr int AUTO_FOCUS_MOMENTS_FORWARD = 5; // 3;
 	constexpr int AUTO_FOCUS_MOMENTS_RETRACE = 5; // 3;
@@ -236,9 +218,10 @@ namespace oct_scan
 	constexpr int AUTO_POLAR_RETRY_MAX_RETRACE = 9;  // 5; // 5;
 	constexpr int AUTO_POLAR_RETRY_MAX_FIRST_GUESS = 9; // 5; // 5; // 3;
 
-	constexpr int AUTO_POLAR_WAIT_TARGET_SLOWER = 5;
+	constexpr int AUTO_POLAR_WAIT_TARGET_SLOW = 5;
 	constexpr int AUTO_POLAR_WAIT_TARGET_NORMAL = 7;
-	constexpr int AUTO_POLAR_WAIT_TARGET_FASTER = 15;
+	constexpr int AUTO_POLAR_WAIT_TARGET_FAST = 15;
+	constexpr int AUTO_POLAR_WAIT_TARGET_FASTER = AUTO_POLAR_WAIT_TARGET_FAST;	// not tuned yet
 
 	constexpr int AUTO_POLAR_MOMENTS_FORWARD = 5; // 3;
 	constexpr int AUTO_POLAR_MOMENTS_RETRACE = 5; // 3;

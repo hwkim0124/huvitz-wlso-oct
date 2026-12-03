@@ -657,11 +657,14 @@ bool wso_system::OctScanning::updateGrabberTimeStep(OctScanSpeed speed, bool not
 		bool res = false;
 		switch (speed) {
 		using enum OctScanSpeed;
-		case SLOWER:
-			res = p->setGrabberTimeStepToSlower(not_image_grab);
+		case SLOW:
+			res = p->setGrabberTimeStepToSlow(not_image_grab);
 			break;
 		case NORMAL:
 			res = p->setGrabberTimeStepToNormal(not_image_grab);
+			break;
+		case FAST:
+			res = p->setGrabberTimeStepToFast(not_image_grab);
 			break;
 		case FASTER:
 			res = p->setGrabberTimeStepToFaster(not_image_grab);

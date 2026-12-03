@@ -683,7 +683,7 @@ bool oct_scan::ScanAutoRefer::checkIfTargetExist(void)
 	if (ChainSetup::getScanPattern().isSpeedNormal()) {
 		countMax *= 2;
 	}
-	else if (ChainSetup::getScanPattern().isSpeedFaster()) {
+	else if (ChainSetup::getScanPattern().isSpeedFast() || ChainSetup::getScanPattern().isSpeedFaster()) {
 		countMax *= 1;
 	}
 	else {
@@ -716,7 +716,7 @@ bool oct_scan::ScanAutoRefer::checkTrackOverToCenter(void)
 	if (ChainSetup::getScanPattern().isSpeedNormal()) {
 		countMax *= 1;
 	}
-	else if (ChainSetup::getScanPattern().isSpeedFaster()) {
+	else if (ChainSetup::getScanPattern().isSpeedFast() || ChainSetup::getScanPattern().isSpeedFaster()) {
 		countMax *= 2;
 	}
 	else {
@@ -741,7 +741,7 @@ bool oct_scan::ScanAutoRefer::checkRetryOverToForward(void)
 	if (ChainSetup::getScanPattern().isSpeedNormal()) {
 		countMax *= 2;
 	}
-	else if (ChainSetup::getScanPattern().isSpeedFaster()) {
+	else if (ChainSetup::getScanPattern().isSpeedFast() || ChainSetup::getScanPattern().isSpeedFaster()) {
 		countMax *= 1;
 	}
 	else {
@@ -762,7 +762,7 @@ bool oct_scan::ScanAutoRefer::checkRetryOverToRetrace(void)
 	if (ChainSetup::getScanPattern().isSpeedNormal()) {
 		countMax *= 2;
 	}
-	else if (ChainSetup::getScanPattern().isSpeedFaster()) {
+	else if (ChainSetup::getScanPattern().isSpeedFast() || ChainSetup::getScanPattern().isSpeedFaster()) {
 		countMax *= 1;
 	}
 	else {
@@ -783,7 +783,7 @@ bool oct_scan::ScanAutoRefer::checkRetryOverToCenter(void)
 	if (ChainSetup::getScanPattern().isSpeedNormal()) {
 		countMax *= 2;
 	}
-	else if (ChainSetup::getScanPattern().isSpeedFaster()) {
+	else if (ChainSetup::getScanPattern().isSpeedFast() || ChainSetup::getScanPattern().isSpeedFaster()) {
 		countMax *= 1;
 	}
 	else {

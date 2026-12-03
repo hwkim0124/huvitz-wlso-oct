@@ -201,6 +201,7 @@
                     <RadioButton x:Name="radioCameraSpeed1" Content="Slow" GroupName ="speed" Style="{StaticResource RadioButtonStyle}" Height="Auto"/>
                     <RadioButton x:Name="radioCameraSpeed2" Content="Normal" GroupName ="speed" Style="{StaticResource RadioButtonStyle}" Margin="24,0,0,0" Height="Auto"/>
                     <RadioButton x:Name="radioCameraSpeed3" Content="Fast" GroupName ="speed" Style="{StaticResource RadioButtonStyle}" Margin="24,0,0,0" Height="Auto"/>
+                    <RadioButton x:Name="radioCameraSpeed4" Content="Faster" GroupName ="speed" Style="{StaticResource RadioButtonStyle}" Margin="24,0,0,0" Height="Auto"/>
                 </StackPanel>
                 <Border Style="{StaticResource BorderStyle}" Grid.ColumnSpan="8" Grid.RowSpan="7"/>
             </Grid>
