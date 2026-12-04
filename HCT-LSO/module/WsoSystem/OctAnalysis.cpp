@@ -219,6 +219,55 @@ bool wso_system::OctAnalysis::produceAngioImage(int reportId, OctLayerStratumPar
 	return false;
 }
 
+oct_angio::Angiogram* wso_system::OctAnalysis::getReportAngiogram(int reportId) const
+{
+	if (auto report = getProtocolReport(reportId); report && report->isAngioReport()) {
+		if (auto* source = (AngioDataSource*)report->getProtocolSource(); source) {
+			return source->getAngiogram();
+		}
+	}
+	return nullptr;
+}
+
+bool wso_system::OctAnalysis::getAngioDecorrImage(int reportId, int lineIdx, int& width, int& height, const float*& data)
+{
+	auto* angio = getReportAngiogram(reportId);
+	if (!angio || lineIdx < 0 || lineIdx >= angio->numberOfDecorrImages()) {
+		return false;
+	}
+	auto image = angio->createDecorrImage(lineIdx);
+	auto* bits = angio->getDecorrImageBits(lineIdx);
+	if (!bits || image.isEmpty()) {
+		return false;
+	}
+	width = image.getWidth();
+	height = image.getHeight();
+	data = bits;
+	return true;
+}
+
+bool wso_system::OctAnalysis::getAngioOptions(int reportId, bool& usePAR, float& noiseRate)
+{
+	auto* angio = getReportAngiogram(reportId);
+	if (!angio) {
+		return false;
+	}
+	usePAR = angio->useProjectionArtifactRemoval();
+	noiseRate = angio->noiseReductionRate();
+	return true;
+}
+
+bool wso_system::OctAnalysis::setAngioOptions(int reportId, bool usePAR, float noiseRate)
+{
+	auto* angio = getReportAngiogram(reportId);
+	if (!angio) {
+		return false;
+	}
+	angio->useProjectionArtifactRemoval() = usePAR;
+	angio->noiseReductionRate() = noiseRate;
+	return true;
+}
+
 bool wso_system::OctAnalysis::getThicknessMap(int reportId, OctLayerStratumParam param, OctThicknessMapDescript& desc)
 {
 	if (auto report = getProtocolReport(reportId); report) {

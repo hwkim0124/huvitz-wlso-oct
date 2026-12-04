@@ -142,6 +142,35 @@ namespace WsoNativeLib
         [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool getOctReportAngioChart(int reportId, OctStratumParam param, ref OctAngioChartDescript desc);
 
+        [DllImport(LibraryName)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        private static extern bool getOctReportAngioDecorrImage(int reportId, int lineIdx, out int width, out int height, out IntPtr data);
+
+        [DllImport(LibraryName)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        private static extern bool getOctReportAngioOptions(int reportId, out int usePAR, out float noiseRate);
+
+        [DllImport(LibraryName)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        private static extern bool setOctReportAngioOptions(int reportId, int usePAR, float noiseRate);
+
+        [DllImport(LibraryName)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        private static extern bool computeOctAngioGridChart(byte[] bits, int width, int height,
+            float rangeX, float rangeY, float centerX, float centerY, float threshold, [Out] float[] density);
+
+        [DllImport(LibraryName)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        private static extern bool computeOctAngioDonutChart(byte[] bits, int width, int height,
+            float rangeX, float rangeY, float centerX, float centerY, float innerDiam, float outerDiam, float threshold,
+            [Out] float[] sections, out float superior, out float inferior, out float total);
+
+        [DllImport(LibraryName)]
+        [return: MarshalAs(UnmanagedType.I1)]
+        private static extern bool computeOctAngioFAZ(byte[] bits, int width, int height,
+            float rangeX, float rangeY, float fazThreshold, out float areaMm2, out float perimeterMm,
+            [Out] float[] pointsMm, ref int numPoints);
+
 
         [DllImport(LibraryName)]
         [return: MarshalAs(UnmanagedType.I1)]
@@ -393,6 +422,69 @@ namespace WsoNativeLib
         public static bool GetAngioImage(int reportId, OctStratumParam param, ref OctAngioImageDescript desc)
         {
             return getOctReportAngioImage(reportId, param, ref desc);
+        }
+
+        /// <summary>Angio B-scan 한 장의 decorrelation(flow) 영상. float32 width×height, native 소유(리포트 해제 전까지 유효).</summary>
+        public static bool GetAngioDecorrImage(int reportId, int lineIdx, out int width, out int height, out IntPtr data)
+        {
+            return getOctReportAngioDecorrImage(reportId, lineIdx, out width, out height, out data);
+        }
+
+        /// <summary>Angio 투영 옵션: PAR(projection artifact removal)과 노이즈 제거율.</summary>
+        public static bool GetAngioOptions(int reportId, out bool usePAR, out float noiseRate)
+        {
+            var ok = getOctReportAngioOptions(reportId, out var par, out noiseRate);
+            usePAR = par != 0;
+            return ok;
+        }
+
+        public static bool SetAngioOptions(int reportId, bool usePAR, float noiseRate)
+        {
+            return setOctReportAngioOptions(reportId, usePAR ? 1 : 0, noiseRate);
+        }
+
+        /// <summary>
+        /// Angio Grid 차트(native AngioGridChart). bits = 8bit angio 영상(행 간격 = width). 결과 density[9]는 native 값
+        /// 그대로, 차트 중심 기준 1 mm 칸, 화면 행 우선.
+        /// </summary>
+        public static bool ComputeAngioGridChart(byte[] bits, int width, int height, float rangeX, float rangeY,
+            float centerX, float centerY, float threshold, out float[] density)
+        {
+            density = new float[9];
+            return computeOctAngioGridChart(bits, width, height, rangeX, rangeY, centerX, centerY, threshold, density);
+        }
+
+        /// <summary>
+        /// Angio Donut 차트(native AngioDonutChart). 두 지름 사이 링을 화면 [위, 오른쪽, 아래, 왼쪽] 4칸, 위/아래 반원,
+        /// 전체(위·아래 평균)로 — native 값 그대로. 중심값은 없다.
+        /// </summary>
+        public static bool ComputeAngioDonutChart(byte[] bits, int width, int height, float rangeX, float rangeY,
+            float centerX, float centerY, float innerDiam, float outerDiam, float threshold,
+            out float[] sections, out float superior, out float inferior, out float total)
+        {
+            sections = new float[4];
+            return computeOctAngioDonutChart(bits, width, height, rangeX, rangeY, centerX, centerY, innerDiam, outerDiam,
+                threshold, sections, out superior, out inferior, out total);
+        }
+
+        /// <summary>
+        /// FAZ(native AngioFAZ). fazThreshold = native 임계값(정규화 거리 비율, 0.05–0.15, 기본 0.1).
+        /// 윤곽은 mm(스캔 중심 0, x 오른쪽 +, y 아래 +) [x, y] 쌍. false = FAZ를 찾지 못함.
+        /// </summary>
+        public static bool ComputeAngioFaz(byte[] bits, int width, int height, float rangeX, float rangeY,
+            float fazThreshold, out float areaMm2, out float perimeterMm, out float[][] outlineMm)
+        {
+            const int capacity = 16384;
+            var buffer = new float[capacity * 2];
+            var count = capacity;
+            outlineMm = Array.Empty<float[]>();
+            if (!computeOctAngioFAZ(bits, width, height, rangeX, rangeY, fazThreshold, out areaMm2, out perimeterMm, buffer, ref count))
+                return false;
+            var n = Math.Min(count, capacity);
+            outlineMm = new float[n][];
+            for (var i = 0; i < n; i++)
+                outlineMm[i] = new[] { buffer[i * 2], buffer[i * 2 + 1] };
+            return true;
         }
 
         public static bool GetThicknessMap(int reportId, OctStratumParam param, ref OctThicknessMapDescript desc)

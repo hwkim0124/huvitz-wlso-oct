@@ -44,6 +44,27 @@ namespace wso_system
 		bool WSOSYSTEM_DLL_API _stdcall getOctReportGCCThickChart(int reportId, OctLayerStratumParam param, OctGCCThickChartDescript* desc);
 		bool WSOSYSTEM_DLL_API _stdcall getOctReportClockChart(int reportId, OctLayerStratumParam param, OctClockChartDescript* desc);
 		bool WSOSYSTEM_DLL_API _stdcall getOctReportAngioChart(int reportId, OctLayerStratumParam param, OctAngioChartDescript* desc);
+		// Angio B-scan decorrelation(flow) image of one line: float32 width x height, row-major,
+		// owned by the native report (valid until the report is released).
+		bool WSOSYSTEM_DLL_API _stdcall getOctReportAngioDecorrImage(int reportId, int lineIdx, int* width, int* height, const float** data);
+		// Angio projection options: projection artifact removal (0/1) and noise reduction rate.
+		bool WSOSYSTEM_DLL_API _stdcall getOctReportAngioOptions(int reportId, int* usePAR, float* noiseRate);
+		bool WSOSYSTEM_DLL_API _stdcall setOctReportAngioOptions(int reportId, int usePAR, float noiseRate);
+		// Angio Grid / Donut chart and FAZ (oct_angio::AngioGridChart / AngioDonutChart / AngioFAZ) on a caller-supplied
+		// 8-bit angio image (row stride = width, e.g. from getOctReportAngioImage). Results never depend on the
+		// angiogram's "last rendered" image. Values are what the native chart classes return.
+		// Grid: density[9], 1 mm cells around the center, screen row-major.
+		bool WSOSYSTEM_DLL_API _stdcall computeOctAngioGridChart(const unsigned char* bits, int width, int height,
+			float rangeX, float rangeY, float centerX, float centerY, float threshold, float* density);
+		// Donut: ring between the diameters split into sections[4] (screen top, right, bottom, left), superior/inferior
+		// halves and total. No center value.
+		bool WSOSYSTEM_DLL_API _stdcall computeOctAngioDonutChart(const unsigned char* bits, int width, int height,
+			float rangeX, float rangeY, float centerX, float centerY, float innerDiam, float outerDiam, float threshold,
+			float* sections, float* superior, float* inferior, float* total);
+		// FAZ: area (mm^2), perimeter (mm) and outline points in mm (scan center 0, x right, y down) as x,y pairs.
+		// numPoints: in = capacity of pointsMm (pairs), out = number of outline points. false = FAZ not found.
+		bool WSOSYSTEM_DLL_API _stdcall computeOctAngioFAZ(const unsigned char* bits, int width, int height,
+			float rangeX, float rangeY, float fazThreshold, float* areaMm2, float* perimeterMm, float* pointsMm, int* numPoints);
 		bool WSOSYSTEM_DLL_API _stdcall getOctReportMacularSummary(int reportId, OctMacularSummaryDescript* desc);
 		bool WSOSYSTEM_DLL_API _stdcall getOctReportOpticDiscSummary(int reportId, OctOpticDiscSummaryDescript* desc);
 		bool WSOSYSTEM_DLL_API _stdcall getOctReportProtocolDescript(int reportId, OctProtocolDescript* desc);

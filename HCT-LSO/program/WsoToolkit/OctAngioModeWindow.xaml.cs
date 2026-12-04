@@ -129,7 +129,7 @@ namespace WsoToolkit
             }
             else
             {
-                _lsoPreview.Stop();
+                //_lsoPreview.Stop();
                 StartOctScanPreview();
             }
             Mouse.OverrideCursor = null;

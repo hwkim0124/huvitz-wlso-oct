@@ -21,6 +21,7 @@
 #include "OctAngioSetup.h"
 
 #include "LsoScanDefines.h"
+#include "LsoCalibDefines.h"
 #include "LsoCameraStruct.h"
 
 #include "BoardDefines.h"

@@ -66,6 +66,7 @@ namespace wso_board
 #define CALIB_IDX_DEVICE_CFG	        4
 #define CALIB_IDX_STEP_MOTORS	        5
 #define CALIB_IDX_LSO_SLIT              6
+#define CALIB_IDX_FACTORY_SET1			8
 #define CALIB_IDX_FACTORY_SET2   	    9
 #define CALIB_ENTRIES_MAX_NUM			16
 
@@ -76,6 +77,7 @@ namespace wso_board
 #define BUFF_ADDR_OFFS_DEVICE_CFG       0x40000
 #define BUFF_ADDR_OFFS_STEP_MOTORS      0x50000
 #define BUFF_ADDR_OFFS_LSO_SLIT         0x60000
+#define BUFF_ADDR_OFFS_FACTORY_SET1		0x80000
 #define BUFF_ADDR_OFFS_FACTORY_SET2     0x90000
 
 #define CALIB_ACTIVE_REGION             0 

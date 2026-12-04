@@ -170,7 +170,7 @@ namespace WsoToolkit
             private string _sensorRow;
             private string _galvoDac;
 
-            public SlitPointRow(int index, WsoBoard.LsoSlitCalPoint point)
+            public SlitPointRow(int index, WsoLsoCalib.LsoSlitCalPoint point)
             {
                 Index = index;
                 _sensorRow = point.sensorRow.ToString();
@@ -192,7 +192,7 @@ namespace WsoToolkit
                 comboSlitMapCapture4, comboSlitMapCapture5, comboSlitMapCapture6, comboSlitMapCapture7,
             };
 
-            for (int i = 0; i < WsoBoard.LSO_SLIT_CAL_PROFILES_MAX; ++i)
+            for (int i = 0; i < WsoLsoCalib.LSO_SLIT_CAL_PROFILES_MAX; ++i)
             {
                 comboSlitProfile.Items.Add(new ComboBoxItem { Content = i.ToString() });
                 AddSlitId(comboSlitActiveProfile, (byte)i, i.ToString());
@@ -232,7 +232,7 @@ namespace WsoToolkit
             foreach (ComboBox combo in slotCombos)
             {
                 AddSlitId(combo, SlitSlotAuto, "Auto");
-                for (int i = 0; i < WsoBoard.LSO_SLIT_CAL_PROFILES_MAX; ++i)
+                for (int i = 0; i < WsoLsoCalib.LSO_SLIT_CAL_PROFILES_MAX; ++i)
                 {
                     AddSlitId(combo, (byte)i, i.ToString());
                 }
@@ -271,7 +271,7 @@ namespace WsoToolkit
         }
 
         // Slot summary in the notation of the firmware interface guide (4.3).
-        private static string SlitProfileLabel(int index, in WsoBoard.LsoSlitCalProfile profile)
+        private static string SlitProfileLabel(int index, in WsoLsoCalib.LsoSlitCalProfile profile)
         {
             bool timingP = profile.timing[0].valid != 0;
             bool timingC = profile.timing[1].valid != 0;
@@ -336,7 +336,7 @@ namespace WsoToolkit
             CaptureSlitProfileFromControls();
             RefreshSlitProfileLabel(_slitProfile);
 
-            ref WsoBoard.LsoSlitCalibration slit = ref _sysCalib.lsoSlit;
+            ref WsoLsoCalib.LsoSlitCalibration slit = ref _sysCalib.lsoSlit;
             slit.activeProfileIdx = SlitIdOf(comboSlitActiveProfile, slit.activeProfileIdx);
             slit.modeSlotMap.mapInitialized = (byte)(checkSlitMapInitialized.IsChecked == true ? 1 : 0);
             slit.modeSlotMap.previewSlot = SlitIdOf(comboSlitMapPreview, slit.modeSlotMap.previewSlot);
@@ -348,7 +348,7 @@ namespace WsoToolkit
 
         private void CaptureSlitProfileFromControls()
         {
-            ref WsoBoard.LsoSlitCalProfile profile = ref _sysCalib.lsoSlit.profiles[_slitProfile];
+            ref WsoLsoCalib.LsoSlitCalProfile profile = ref _sysCalib.lsoSlit.profiles[_slitProfile];
 
             profile.profileValid = checkSlitProfileValid.IsChecked == true ? 1u : 0u;
             profile.slotTag = editSlitSlotTag.Text;
@@ -391,7 +391,7 @@ namespace WsoToolkit
 
         private void CaptureSlitTimingFromControls()
         {
-            ref WsoBoard.LsoSlitTiming timing = ref _sysCalib.lsoSlit.profiles[_slitProfile].timing[_slitTiming];
+            ref WsoLsoCalib.LsoSlitTiming timing = ref _sysCalib.lsoSlit.profiles[_slitProfile].timing[_slitTiming];
 
             timing.valid = (byte)(checkSlitTimingValid.IsChecked == true ? 1 : 0);
             timing.modeId = (byte)_slitTiming;
@@ -442,14 +442,14 @@ namespace WsoToolkit
 
         private void UpdateSlitToControls()
         {
-            ref WsoBoard.LsoSlitCalibration slit = ref _sysCalib.lsoSlit;
+            ref WsoLsoCalib.LsoSlitCalibration slit = ref _sysCalib.lsoSlit;
 
             if (_slitProfile < 0)
             {
                 // First update: start on the active slot.
-                _slitProfile = Math.Min((int)slit.activeProfileIdx, WsoBoard.LSO_SLIT_CAL_PROFILES_MAX - 1);
+                _slitProfile = Math.Min((int)slit.activeProfileIdx, WsoLsoCalib.LSO_SLIT_CAL_PROFILES_MAX - 1);
             }
-            for (int i = 0; i < WsoBoard.LSO_SLIT_CAL_PROFILES_MAX; ++i)
+            for (int i = 0; i < WsoLsoCalib.LSO_SLIT_CAL_PROFILES_MAX; ++i)
             {
                 RefreshSlitProfileLabel(i);
             }
@@ -467,7 +467,7 @@ namespace WsoToolkit
 
         private void UpdateSlitProfileToControls()
         {
-            ref WsoBoard.LsoSlitCalProfile profile = ref _sysCalib.lsoSlit.profiles[_slitProfile];
+            ref WsoLsoCalib.LsoSlitCalProfile profile = ref _sysCalib.lsoSlit.profiles[_slitProfile];
 
             checkSlitProfileValid.IsChecked = profile.profileValid != 0;
             editSlitSlotTag.Text = profile.slotTag;
@@ -509,7 +509,7 @@ namespace WsoToolkit
 
         private void UpdateSlitTimingToControls()
         {
-            ref WsoBoard.LsoSlitTiming timing = ref _sysCalib.lsoSlit.profiles[_slitProfile].timing[_slitTiming];
+            ref WsoLsoCalib.LsoSlitTiming timing = ref _sysCalib.lsoSlit.profiles[_slitProfile].timing[_slitTiming];
 
             checkSlitTimingValid.IsChecked = timing.valid != 0;
             editSlitHeightRows.Text = timing.slitHeightRows.ToString();

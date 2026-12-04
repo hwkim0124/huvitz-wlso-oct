@@ -55,6 +55,10 @@ namespace wso_system
 		bool getGCCThickChart(int reportId, OctLayerStratumParam param, OctGCCThickChartDescript& desc);
 		bool getClockChart(int reportId, OctLayerStratumParam param, OctClockChartDescript& desc);
 		bool getAngioChart(int reportId, OctLayerStratumParam param, OctAngioChartDescript& desc);
+		bool getAngioDecorrImage(int reportId, int lineIdx, int& width, int& height, const float*& data);
+		bool getAngioOptions(int reportId, bool& usePAR, float& noiseRate);
+		bool setAngioOptions(int reportId, bool usePAR, float noiseRate);
+		oct_angio::Angiogram* getReportAngiogram(int reportId) const;
 
 		bool getMacularSummary(int reportId, OctMacularSummaryDescript& desc);
 		bool getOpticDiscSummary(int reportId, OctOpticDiscSummaryDescript& desc);

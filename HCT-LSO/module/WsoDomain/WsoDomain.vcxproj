@@ -173,6 +173,7 @@
     <ClInclude Include="EyeAlignModelConfig.h" />
     <ClInclude Include="EventRegistry.h" />
     <ClInclude Include="framework.h" />
+    <ClInclude Include="LsoCalibDefines.h" />
     <ClInclude Include="LsoCameraStruct.h" />
     <ClInclude Include="LsoScanDefines.h" />
     <ClInclude Include="OctAngioDefines.h" />

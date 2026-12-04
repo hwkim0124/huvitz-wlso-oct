@@ -2,6 +2,7 @@
 #include "exts_oct_analysis.h"
 #include "OctAnalysis.h"
 #include "OctArchive.h"
+#include "AngioFAZ.h"
 
 
 
@@ -280,6 +281,127 @@ bool WSOSYSTEM_DLL_API _stdcall wso_system::getOctReportAngioImage(int reportId,
 		}
 	}
 	return false;
+}
+
+bool WSOSYSTEM_DLL_API _stdcall wso_system::getOctReportAngioDecorrImage(int reportId, int lineIdx, int* width, int* height, const float** data)
+{
+	if (!width || !height || !data) {
+		return false;
+	}
+	if (auto* p = OctAnalysis::getInstance(); p) {
+		return p->getAngioDecorrImage(reportId, lineIdx, *width, *height, *data);
+	}
+	return false;
+}
+
+bool WSOSYSTEM_DLL_API _stdcall wso_system::getOctReportAngioOptions(int reportId, int* usePAR, float* noiseRate)
+{
+	if (!usePAR || !noiseRate) {
+		return false;
+	}
+	if (auto* p = OctAnalysis::getInstance(); p) {
+		bool par = false;
+		if (p->getAngioOptions(reportId, par, *noiseRate)) {
+			*usePAR = par ? 1 : 0;
+			return true;
+		}
+	}
+	return false;
+}
+
+bool WSOSYSTEM_DLL_API _stdcall wso_system::setOctReportAngioOptions(int reportId, int usePAR, float noiseRate)
+{
+	if (auto* p = OctAnalysis::getInstance(); p) {
+		return p->setAngioOptions(reportId, usePAR != 0, noiseRate);
+	}
+	return false;
+}
+
+namespace
+{
+	bool loadAngioImage(const unsigned char* bits, int width, int height, float rangeX, float rangeY, cpp_util::CvImage& image)
+	{
+		return bits && width > 0 && height > 0 && rangeX > 0.0f && rangeY > 0.0f && image.fromBitsData(bits, width, height);
+	}
+}
+
+bool WSOSYSTEM_DLL_API _stdcall wso_system::computeOctAngioGridChart(const unsigned char* bits, int width, int height,
+	float rangeX, float rangeY, float centerX, float centerY, float threshold, float* density)
+{
+	cpp_util::CvImage image;
+	if (!density || !loadAngioImage(bits, width, height, rangeX, rangeY, image)) {
+		return false;
+	}
+	oct_angio::AngioGridChart chart;
+	chart.setupAngioChart(image, rangeX, rangeY, width, height);
+	chart.setCenterPosition(centerX, centerY);
+	chart.setSectionSize(1.0f);
+	chart.setThreshold(threshold);
+	if (!chart.updateAngioChart()) {
+		return false;
+	}
+	for (int i = 0; i < 9; i++) {
+		density[i] = chart.densitySection(i);
+	}
+	return true;
+}
+
+bool WSOSYSTEM_DLL_API _stdcall wso_system::computeOctAngioDonutChart(const unsigned char* bits, int width, int height,
+	float rangeX, float rangeY, float centerX, float centerY, float innerDiam, float outerDiam, float threshold,
+	float* sections, float* superior, float* inferior, float* total)
+{
+	cpp_util::CvImage image;
+	if (!sections || !superior || !inferior || !total || !loadAngioImage(bits, width, height, rangeX, rangeY, image)) {
+		return false;
+	}
+	oct_angio::AngioDonutChart chart;
+	chart.setupAngioChart(image, rangeX, rangeY, width, height);
+	chart.setCenterPosition(centerX, centerY);
+	chart.setSectionDiameters(innerDiam, outerDiam);
+	chart.setThreshold(threshold);
+	if (!chart.updateAngioChart()) {
+		return false;
+	}
+	for (int i = 0; i < 4; i++) {
+		sections[i] = chart.densitySection(i);
+	}
+	*superior = chart.densitySuperior();
+	*inferior = chart.densityInferior();
+	*total = chart.densityTotal();
+	return true;
+}
+
+bool WSOSYSTEM_DLL_API _stdcall wso_system::computeOctAngioFAZ(const unsigned char* bits, int width, int height,
+	float rangeX, float rangeY, float fazThreshold, float* areaMm2, float* perimeterMm, float* pointsMm, int* numPoints)
+{
+	cpp_util::CvImage image;
+	if (!areaMm2 || !perimeterMm || !numPoints || !loadAngioImage(bits, width, height, rangeX, rangeY, image)) {
+		return false;
+	}
+	const int capacity = *numPoints;
+	*numPoints = 0;
+
+	oct_angio::AngioFAZ faz;
+	faz.setupAngioFAZ(image, fazThreshold);
+	if (!faz.preprocessingImage() || !faz.calculateFAZ()) {
+		return false;
+	}
+
+	// Pixel -> mm with the per-axis scale. The perimeter uses the geometric mean, exact only for square pixels.
+	const float pxPerMmX = width / rangeX;
+	const float pxPerMmY = height / rangeY;
+	*areaMm2 = (float)(faz.getFazArea() / (pxPerMmX * pxPerMmY));
+	*perimeterMm = (float)(faz.getFazPerimeter() / std::sqrt(pxPerMmX * pxPerMmY));
+	const auto points = faz.getFazPoint();
+	const int count = (int)points.size();
+	if (pointsMm) {
+		for (int i = 0; i < count && i < capacity; i++) {
+			pointsMm[i * 2] = (points[i].first + 0.5f) / pxPerMmX - rangeX * 0.5f;
+			pointsMm[i * 2 + 1] = (points[i].second + 0.5f) / pxPerMmY - rangeY * 0.5f;
+		}
+	}
+	*numPoints = count;
+	return true;
 }
 
 bool WSOSYSTEM_DLL_API _stdcall wso_system::getOctReportThicknessMap(int reportId, OctLayerStratumParam param, OctThicknessMapDescript* desc)
