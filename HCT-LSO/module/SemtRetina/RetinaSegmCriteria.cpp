@@ -1,0 +1,878 @@
+#include "pch.h"
+#include "RetinaSegmCriteria.h"
+#include "RetinaSegmenter.h"
+#include "RetinaSegmentModel.h"
+
+#include "cpp_util.h"
+#include "ret_segm.h"
+
+#include <algorithm>
+#include <vector>
+
+using namespace semt_retina;
+using namespace ret_segm;
+using namespace cpp_util;
+using namespace std;
+using namespace cv;
+
+
+struct RetinaSegmCriteria::RetinaSegmCriteriaImpl
+{
+	const RetinaSegmenter* segm = nullptr;
+
+	int sampleW = 0;
+	int sampleH = 0;
+	int sourceW = 0;
+	int sourceH = 0;
+
+	float sampleSpaceX = 0.0f;
+	float sampleSpaceY = 0.0f;
+	float sourceSpaceX = 0.0f;
+	float sourceSpaceY = 0.0f;
+	float sampleScaleX = 0.0f;
+	float sampleScaleY = 0.0f;
+
+	float scanRangeX = 6.0f;
+
+	bool useSampleDim = false; 
+
+	RetinaSegmCriteriaImpl()
+	{
+		initializeRetinaSegmCriteriaImpl();
+	}
+
+	void initializeRetinaSegmCriteriaImpl()
+	{
+	}
+};
+
+
+
+RetinaSegmCriteria::RetinaSegmCriteria(RetinaSegmenter* segm) :
+	d_ptr(make_unique<RetinaSegmCriteriaImpl>())
+{
+	impl().segm = segm;
+}
+
+
+semt_retina::RetinaSegmCriteria::~RetinaSegmCriteria() = default;
+semt_retina::RetinaSegmCriteria::RetinaSegmCriteria(RetinaSegmCriteria&& rhs) = default;
+RetinaSegmCriteria& semt_retina::RetinaSegmCriteria::operator=(RetinaSegmCriteria&& rhs) = default;
+
+float semt_retina::RetinaSegmCriteria::sampleScaleX(void) const
+{
+	return impl().sampleScaleX;
+}
+
+float semt_retina::RetinaSegmCriteria::sampleScaleY(void) const
+{
+	return impl().sampleScaleY;
+}
+
+float semt_retina::RetinaSegmCriteria::sampleSpaceX(void) const
+{
+	return impl().sampleSpaceX;
+}
+
+float semt_retina::RetinaSegmCriteria::sampleSpaceY(void) const
+{
+	return impl().sampleSpaceY;
+}
+
+float semt_retina::RetinaSegmCriteria::sourceScaleX(void) const
+{
+	return 1.0f;
+}
+
+float semt_retina::RetinaSegmCriteria::sourceScaleY(void) const
+{
+	return 1.0f;
+}
+
+float semt_retina::RetinaSegmCriteria::sourceSpaceX(void) const
+{
+	return impl().sourceSpaceX;
+}
+
+float semt_retina::RetinaSegmCriteria::sourceSpaceY(void) const
+{
+	return impl().sourceSpaceY;
+}
+
+float semt_retina::RetinaSegmCriteria::imageScaleX(void) const
+{
+	float scale = (fromSampleDimensions() ? sampleScaleX() : sourceScaleX());
+	return scale;
+}
+
+float semt_retina::RetinaSegmCriteria::imageScaleY(void) const
+{
+	float scale = (fromSampleDimensions() ? sampleScaleY() : sourceScaleY());
+	return scale;
+}
+
+float semt_retina::RetinaSegmCriteria::pixelSpaceX(void) const
+{
+	float space = (fromSampleDimensions() ? sampleSpaceX() : sourceSpaceX());
+	return space;
+}
+
+float semt_retina::RetinaSegmCriteria::pixelSpaceY(void) const
+{
+	float space = (fromSampleDimensions() ? sampleSpaceY() : sourceSpaceY());
+	return space;
+}
+
+float semt_retina::RetinaSegmCriteria::imageScanRangeX(void) const
+{
+	float range = impl().scanRangeX;
+	return range;
+}
+
+int semt_retina::RetinaSegmCriteria::deltaByPixelSpaceX(float factor, int minval, int maxval) const
+{
+	// 3 mm / 512 = 0.0058, 3 mm / 384 = 0.0078 => 70% 4.04 50% 2.9, 40% 2.3, 30% 1.74, 25% 1.45, 150% 8.7
+	// 6 mm / 512 = 0.0117, 6 mm / 384 = 0.0156 => 70% 8.21 50% 5.8, 40% 4.7, 30% 3.51, 25% 2.92, 150% 17.4
+	// 9 mm / 512 = 0.0175, 9 mm / 384 = 0.0234 => 70% 12.25 50% 8.7, 40% 7, 30% 5.25, 25% 4.25, 150% 26.1
+	// 12 mm / 512 = 0.0234, 12 mm / 384 = 0.0312 => 70% 16.3 50% 11.7, 40% 9.36, 30% 7.02, 25% 5.75, 150% 34.8
+	float space = pixelSpaceX();
+	int delta = (int)(space * 1000.0f * factor);
+	delta += (delta % 2 ? 0 : 1);
+	delta = min(max(minval, delta), maxval);
+	return delta;
+}
+
+void semt_retina::RetinaSegmCriteria::setImageScanRangeX(float range)
+{
+	impl().scanRangeX = range;
+	return;
+}
+
+void semt_retina::RetinaSegmCriteria::setSampleScaleFactors(float scaleX, float scaleY)
+{
+	impl().sampleScaleX = scaleX;
+	impl().sampleScaleY = scaleY;
+	return;
+}
+
+void semt_retina::RetinaSegmCriteria::setSampleDimensions(int width, int height, float spaceX, float spaceY)
+{
+	impl().sampleW = width;
+	impl().sampleH = height;
+	impl().sampleSpaceX = spaceX;
+	impl().sampleSpaceY = spaceY;
+	return;
+}
+
+
+void semt_retina::RetinaSegmCriteria::setSourceDimensions(int width, int height, float spaceX, float spaceY)
+{
+	impl().sourceW = width;
+	impl().sourceH = height;
+	impl().sourceSpaceX = spaceX;
+	impl().sourceSpaceY = spaceY;
+	return;
+}
+
+void semt_retina::RetinaSegmCriteria::enableSampleDimensions(void)
+{
+	impl().useSampleDim = true;
+	return;
+}
+
+void semt_retina::RetinaSegmCriteria::enableSourceDimensions(void)
+{
+	impl().useSampleDim = false;
+	return;
+}
+
+bool semt_retina::RetinaSegmCriteria::fromSampleDimensions(void) const
+{
+	return impl().useSampleDim;
+}
+
+int semt_retina::RetinaSegmCriteria::getColumnSnRatiosSmoothWindow(void) const
+{
+	const float SIZE = 0.09f;  // 5.8 pixs in angio 384.
+	int size = (int)(SIZE / pixelSpaceX() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getVitreousSizeToTriggerMidpoint(void) const
+{
+	const int SIZE = 64;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getUpwardOffsetToInnerBound(void) const
+{
+	const int OFFSET = 48; // 32;
+	int offset = (int)(OFFSET * imageScaleY() + 0.5f);
+	return offset;
+}
+
+int semt_retina::RetinaSegmCriteria::getSmoothWindowToInnerBound(void) const
+{
+	const float SIZE = 0.36f; // 23 pixs in angio 384.
+	int size = (int)(SIZE / pixelSpaceX());
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getUpwardFilterSizeToOuterBound(void) const
+{
+	const int SIZE = 12; // 32;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getDownwardOffsetToOuterBound(void) const
+{
+	const int OFFSET = 12;
+	int offset = (int)(OFFSET * imageScaleY() + 0.5f);
+	return offset;
+}
+
+int semt_retina::RetinaSegmCriteria::getSmoothWindowToOuterBound(void) const
+{
+	// const float SIZE = 0.54f;  // 35 pixs in angio 384
+	const float SIZE = 0.72f;  // 48 pixs in angio 384
+	int size = (int)(SIZE / pixelSpaceX() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getOpticDiscHeadWidthMin(void) const
+{
+	const float HEAD_WDITH = 0.42f;  // 27 pixs in angio 384
+	int width = (int)(HEAD_WDITH / pixelSpaceX() + 0.5f);
+	return width;
+}
+
+int semt_retina::RetinaSegmCriteria::getOpticDiscSideWidthMin(void) const
+{
+	const float SIDE_WIDTH = 0.24f;  // 15 pixs in angio 384
+	int width = (int)(SIDE_WIDTH / pixelSpaceX() + 0.5f);
+	return width;
+}
+
+int semt_retina::RetinaSegmCriteria::getOpticDiscHeadDepthMin(void) const
+{
+	const float HEAD_DEPTH = 36;
+	int depth = (int)(HEAD_DEPTH * imageScaleY() + 0.5f);
+	return depth;
+}
+
+int semt_retina::RetinaSegmCriteria::getOpticDiscHeadMergeDist(void) const
+{
+	// const float SPACE = 0.72f; // 46 pixs in angio 384
+	const float SPACE = 1.08f; // 69 pixs in angio 384
+	int width = (int)(SPACE / pixelSpaceX() + 0.5f);
+	return width;
+}
+
+int semt_retina::RetinaSegmCriteria::getOpticDiscCupDepthMin(void) const
+{
+	const float HEAD_DEPTH = 36;
+	int depth = (int)(HEAD_DEPTH * imageScaleY() + 0.5f);
+	return depth;
+}
+
+int semt_retina::RetinaSegmCriteria::getGradientKernelRowsILM(void) const
+{
+	const int SIZE = 15;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getGradientKernelColsILM(void) const
+{
+	const int SIZE = 5;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathCostRangeDeltaILM(void) const
+{
+	// int delta = deltaByPixelSpaceX(0.5f, 3, 9);
+	int delta = deltaByPixelSpaceX(0.5f, 5, 11);
+	delta = (int)(delta * imageScaleY() + 0.5f);
+	return delta;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathDiscRangeDeltaILM(void) const
+{
+	int delta = deltaByPixelSpaceX(1.5f, 9, 27);
+	delta = (int)(delta * imageScaleY() + 0.5f);
+	return delta;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathDownwardMarginILM(void) const
+{
+	const int MARGIN = 12; // 24;
+	int margin = (int)(MARGIN * imageScaleY() + 0.5f);
+	return margin;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathTopOverMarginILM(void) const
+{
+	const int MARGIN = 4;
+	int margin = (int)(MARGIN * imageScaleY() + 0.5f);
+	return margin;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathSmoothWindowILM(void) const
+{
+	const float SIZE = 0.09f;  // 5.8 pixs in angio 384.
+	int size = (int)(SIZE / pixelSpaceX() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerSmoothWindowILM(bool local) const
+{
+	const float SIZE1 = 0.09f;  // 5.8 pixs in angio 384.
+	// const float SIZE1 = 0.18f; // 0.18f;  // 11.6 pixs in angio 384.
+	const float SIZE2 = 0.27f; // 0.27f;  // 17.2 pixs in angio 384.
+	int size = (int)((local ? SIZE1 : SIZE2) / pixelSpaceX() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerUpperSpaceMinILM(void) const
+{
+	const int SIZE = 24;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathSideMarginSlopeWidth(void) const
+{
+	const float SIZE = 0.54f;  // 35 pixs in angio 384
+	int width = (int)(SIZE / pixelSpaceX() + 0.5f);
+	return width;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathCostRangeDeltaONL(void) const
+{
+	int delta = deltaByPixelSpaceX(0.5f, 5, 11);
+	delta = (int)(delta * imageScaleY() + 0.5f);
+	return delta;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathDiscRangeDeltaONL(void) const
+{
+	int delta = deltaByPixelSpaceX(1.5f, 9, 27);
+	delta = (int)(delta * imageScaleY() + 0.5f);
+	return delta;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathSmoothWindowONL(void) const
+{
+	const float WINDOW_SIZE = 0.09f;  // 5.8 pixs in angio 384.
+	int size = (int)(WINDOW_SIZE / pixelSpaceX() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerSmoothWindowONL(bool local) const
+{
+	const float SIZE1 = 0.09f;  // 5.8 pixs in angio 384.
+	// const float SIZE2 = 0.18f;  // 11.6 pixs in angio 384.
+	// const float SIZE2 = 0.27f;  // 17.2 pixs in angio 384.
+	const float SIZE2 = 0.36f;  // 23.2 pixs in angio 384.
+	int size = (int)((local ? SIZE1 : SIZE2) / pixelSpaceX() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getGradientKernelRowsNFL(void) const
+{
+	const int SIZE = 15;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getGradientKernelColsNFL(void) const
+{
+	const int SIZE = 5; 
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathCostRangeDeltaNFL(void) const
+{
+	// const int DELTA = 5;
+	// int delta = (int)(DELTA * imageScaleY() + 0.5f);
+	int delta = deltaByPixelSpaceX(0.5f, 3, 9);
+	delta = (int)(delta * imageScaleY() + 0.5f);
+	return delta;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathDiscRangeDeltaNFL(void) const
+{
+	// const int DELTA = 11;
+	// int delta = (int)(DELTA * imageScaleY() + 0.5f);
+	int delta = deltaByPixelSpaceX(1.5f, 9, 27);
+	delta = (int)(delta * imageScaleY() + 0.5f);
+	return delta;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathSmoothWindowNFL(void) const
+{
+	const float WINDOW_SIZE = 0.09f;  // 5.76 pixs in angio 384.
+	int size = (int)(WINDOW_SIZE / pixelSpaceX() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerSmoothWindowNFL(bool local) const
+{
+	const float SIZE1 = 0.09f;  // 5.8 pixs in angio 384.
+	// const float SIZE1 = 0.18f; // 0.18f;  // 11.6 pixs in angio 384.
+	// const float SIZE2 = 0.36f; // 0.27f;  // 23.2 pixs in angio 384.
+	const float SIZE2 = 0.27f;  // 17.2 pixs in angio 384.
+	int size = (int)((local ? SIZE1 : SIZE2) / pixelSpaceX() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerUpperSpaceMinNFL(void) const
+{
+	const int SIZE = 3;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getGradientKernelRowsOPL(void) const
+{
+	const int SIZE = 15; 
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getGradientKernelColsOPL(void) const
+{
+	const int SIZE = 5; 
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathCostRangeDeltaOPL(void) const
+{
+	int delta = deltaByPixelSpaceX(0.5f, 3, 9);
+	delta = (int)(delta * imageScaleY() + 0.5f);
+	return delta;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathDiscRangeDeltaOPL(void) const
+{
+	int delta = deltaByPixelSpaceX(1.5f, 9, 27);
+	delta = (int)(delta * imageScaleY() + 0.5f);
+	return delta;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathDiscUpwardMarginOPL(void) const
+{
+	const int MARGIN = 18;
+	int margin = (int)(MARGIN * imageScaleY() + 0.5f);
+	return margin;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathSmoothWindowOPL(void) const
+{
+	const float WINDOW_SIZE = 0.09f;  // 5.76 pixs in angio 384.
+	int size = (int)(WINDOW_SIZE / pixelSpaceX() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerSmoothWindowOPL(bool local) const
+{
+	const float SIZE1 = 0.09f;  // 5.8 pixs in angio 384.
+	// const float SIZE1 = 0.18f; // 0.18f;  // 11.6 pixs in angio 384.
+	const float SIZE2 = 0.27f; // 0.27f;  // 17.2 pixs in angio 384.
+	int size = (int)((local ? SIZE1 : SIZE2) / pixelSpaceX() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerUpperSpaceMinOPL(void) const
+{
+	const int SIZE = 12;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerLowerSpaceMaxOPL(void) const
+{
+	const int SIZE = 7; // 24;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getGradientKernelRowsIPL(void) const
+{
+	const int SIZE = 15; 
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getGradientKernelColsIPL(void) const
+{
+	const int SIZE = 5; 
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathCostRangeDeltaIPL(void) const
+{
+	int delta = deltaByPixelSpaceX(0.5f, 3, 9);
+	delta = (int)(delta * imageScaleY() + 0.5f);
+	return delta;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathDiscRangeDeltaIPL(void) const
+{
+	int delta = deltaByPixelSpaceX(1.5f, 9, 27);
+	delta = (int)(delta * imageScaleY() + 0.5f);
+	return delta;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathSmoothWindowIPL(void) const
+{
+	const float WINDOW_SIZE = 0.09f;  // 5.76 pixs in angio 384.
+	int size = (int)(WINDOW_SIZE / pixelSpaceX() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerSmoothWindowIPL(bool local) const
+{
+	const float SIZE1 = 0.09f;  // 5.8 pixs in angio 384.
+	// const float SIZE1 = 0.18f; // 0.18f;  // 11.6 pixs in angio 384.
+	const float SIZE2 = 0.27f; // 0.27f;  // 17.2 pixs in angio 384.
+	int size = (int)((local ? SIZE1 : SIZE2) / pixelSpaceX() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+
+int semt_retina::RetinaSegmCriteria::getGradientKernelRowsIOS(void) const
+{
+	const int SIZE = 9; 
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getGradientKernelColsIOS(void) const
+{
+	const int SIZE = 5; 
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathCostRangeDeltaIOS(void) const
+{
+	// const int DELTA = 5;
+	// int delta = (int)(DELTA * imageScaleY() + 0.5f);
+	int delta = deltaByPixelSpaceX(0.5f, 3, 9);
+	delta = (int)(delta * imageScaleY() + 0.5f);
+	return delta;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathDiscRangeDeltaIOS(void) const
+{
+	// int delta = deltaByPixelSpaceX(0.5f, 5, 13);
+	int delta = deltaByPixelSpaceX(1.5f, 9, 27);
+	delta = (int)(delta * imageScaleY() + 0.5f);
+	return delta;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathDiscUpperOffsetMinIOS(void) const
+{
+	const int MARGIN = 12;
+	int margin = (int)(MARGIN * imageScaleY() + 0.5f);
+	return margin;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathDiscUpperOffsetMaxIOS(void) const
+{
+	const int MARGIN = 64;
+	int margin = (int)(MARGIN * imageScaleY() + 0.5f);
+	return margin;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathTopOverOffsetIOS(void) const
+{
+	const int MARGIN = 24;
+	int margin = (int)(MARGIN * imageScaleY() + 0.5f);
+	return margin;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathSmoothWindowIOS(void) const
+{
+	const float WINDOW_SIZE = 0.09f;  // 5.76 pixs in angio 384.
+	int size = (int)(WINDOW_SIZE / pixelSpaceX() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerUpperSpaceMaxIOS(void) const
+{
+	const int MARGIN = 16;
+	int margin = (int)(MARGIN * imageScaleY() + 0.5f);
+	return margin;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerRefiningRangeIOS(void) const
+{
+	const int SIZE = 3;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerDiscOffsetMinIOS(void) const
+{
+	const int MARGIN = 5;
+	int margin = (int)(MARGIN * imageScaleY() + 0.5f);
+	return margin;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerDiscOffsetMaxIOS(void) const
+{
+	const int MARGIN = 12;
+	int margin = (int)(MARGIN * imageScaleY() + 0.5f);
+	return margin;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerSmoothWindowIOS(bool local) const
+{
+	const float SIZE1 = 0.09f; // 0.18f;  // 11.6 pixs in angio 384.
+	const float SIZE2 = 0.27f;  // 17.2 pixs in angio 384.
+	int size = (int)((local ? SIZE1 : SIZE2) / pixelSpaceX() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerDiscEdgeGapIOS(void) const
+{
+	const int SIZE = 11;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getGradientKernelRowsRPE(void) const
+{
+	const int SIZE = 11; 
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getGradientKernelColsRPE(void) const
+{
+	const int SIZE = 5; 
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathCostRangeDeltaRPE(void) const
+{
+	int delta = deltaByPixelSpaceX(0.5f, 3, 9);
+	delta = (int)(delta * imageScaleY() + 0.5f);
+	return delta;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathDiscRangeDeltaRPE(void) const
+{
+	int delta = deltaByPixelSpaceX(1.5f, 9, 27);
+	delta = (int)(delta * imageScaleY() + 0.5f);
+	return delta;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathUpperOffsetMinRPE(void) const
+{
+	const int SIZE = 5;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathUpperOffsetMaxRPE(void) const
+{
+	const int SIZE = 36;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerLowerOffsetMinRPE(void) const
+{
+	const int SIZE = 3;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerLowerOffsetMaxRPE(void) const
+{
+	const int SIZE = 16;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerRefiningRangeRPE(void) const
+{
+	const int SIZE = 5;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerSmoothWindowRPE(bool local) const
+{
+	const float SIZE1 = 0.09f;  // 5.8 pixs in angio 384.
+	// const float SIZE1 = 0.18f; // 0.18f;  // 11.6 pixs in angio 384.
+	// const float SIZE2 = 0.36f; // 0.27f;  // 17.2 pixs in angio 384.
+	const float SIZE2 = 0.27f;  // 17.2 pixs in angio 384.
+	int size = (int)((local ? SIZE1 : SIZE2) / pixelSpaceX() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerDiscEdgeGapRPE(void) const
+{
+	const int SIZE = 11;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getGradientKernelRowsBRM(void) const
+{
+	const int SIZE = 11; 
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getGradientKernelColsBRM(void) const
+{
+	const int SIZE = 5; 
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathCostRangeDeltaBRM(void) const
+{
+	int delta = deltaByPixelSpaceX(0.5f, 3, 9);
+	delta = (int)(delta * imageScaleY() + 0.5f);
+	return delta;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathDiscRangeDeltaBRM(void) const
+{
+	int delta = deltaByPixelSpaceX(1.5f, 9, 27);
+	delta = (int)(delta * imageScaleY() + 0.5f);
+	return delta;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathUpperOffsetMinBRM(void) const
+{
+	const int MARGIN = 5; // 36;
+	int margin = (int)(MARGIN * imageScaleY() + 0.5f);
+	return margin;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathDiscUpperOffsetMinBRM(void) const
+{
+	const int MARGIN = 8; // 36;
+	int margin = (int)(MARGIN * imageScaleY() + 0.5f);
+	return margin;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathDiscUpperOffsetMaxBRM(void) const
+{
+	const int MARGIN = 32; // 72;
+	int margin = (int)(MARGIN * imageScaleY() + 0.5f);
+	return margin;
+}
+
+int semt_retina::RetinaSegmCriteria::getPathSmoothWindowBRM(void) const
+{
+	const float WINDOW_SIZE = 0.09f;  // 5.76 pixs in angio 384.
+	int size = (int)(WINDOW_SIZE / pixelSpaceX() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerLowerSpaceMaxBRM(void) const
+{
+	const int SIZE = 7;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerRefiningUpperSpaceBRM(void) const
+{
+	const int SIZE = 3;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerRefiningLowerSpaceBRM(void) const
+{
+	const int SIZE = 5;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerDiscUpperOffsetMinBRM(void) const
+{
+	const int MARGIN = 5;
+	int margin = (int)(MARGIN * imageScaleY() + 0.5f);
+	return margin;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerDiscUpperOffsetMaxBRM(void) const
+{
+	const int MARGIN = 12;
+	int margin = (int)(MARGIN * imageScaleY() + 0.5f);
+	return margin;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerSmoothWindowBRM(bool local) const
+{
+	const float SIZE1 = 0.09f;  // 5.8 pixs in angio 384.
+	// const float SIZE1 = 0.18f;  // 11.6 pixs in angio 384.
+	// const float SIZE2 = 0.36f; //  0.27f;  // 17.2 pixs in angio 384.
+	const float SIZE2 = 0.27f;  // 17.2 pixs in angio 384.
+	int size = (int)((local ? SIZE1 : SIZE2) / pixelSpaceX() + 0.5f);
+	size = (size % 2 == 0) ? (size + 1) : size;
+	return size;
+}
+
+int semt_retina::RetinaSegmCriteria::getLayerDiscEdgeGapBRM(void) const
+{
+	const int SIZE = 11;
+	int size = (int)(SIZE * imageScaleY() + 0.5f);
+	return size;
+}
+
+
+RetinaSegmCriteria::RetinaSegmCriteriaImpl& semt_retina::RetinaSegmCriteria::impl(void) const
+{
+	return *d_ptr;
+}

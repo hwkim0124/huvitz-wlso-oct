@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "OpticDiscSession.h"
 #include "SegmProc2.h"
+#include "semt_retina.h"
 
 using namespace segm_proc;
 
@@ -73,14 +74,108 @@ bool segm_proc::OpticDiscSession::initialize(void)
 
 	LogD() << "Optic disc session, preview bscan data loaded, size: " << n_previews;
 
+	// Loads the retina layer model once. If it is missing, segmentation stays on the classical path.
+	semt_retina::RetinaSegmentModel::initializeNetwork();
 	return true;
 }
 
 
 bool segm_proc::OpticDiscSession::rectify(void)
 {
-	determineDiscRange();
+	if (semt_retina::RetinaSegmentModel::isInitialized()) {
+		delineateOpticDiscMargins();
+	}
+	else {
+		determineDiscRange();
+	}
 	return true;
+}
+
+
+// Fits one closed contour through the disc margins the layer model found on each B-scan.
+void segm_proc::OpticDiscSession::delineateOpticDiscMargins(void)
+{
+	if (!filterOpticDiscSet()) {
+		return;
+	}
+
+	auto bsegm = getPatternBsegm(0);
+	auto pattern = bsegm->getPatternDescript();
+
+	auto width = pattern.getNumberOfScanPoints();
+	auto height = pattern.getNumberOfScanPoints();
+	auto bmos1 = vector<semt_retina::BmoPoint>();
+	auto bmos2 = vector<semt_retina::BmoPoint>();
+	auto input = vector<semt_retina::BmoPoint>();
+	auto output = vector<semt_retina::BmoPoint>();
+	auto indice = vector<int>();
+
+	auto nscans = getPatternBsegmCount();
+	for (int i = 0; i < nscans; i++) {
+		auto bsegm = getPatternBsegm(i);
+		if (bsegm != nullptr) {
+			int x1, x2;
+			semt_retina::BmoPoint disc1, disc2;
+
+			if (bsegm->getOpticNerveDiscRange(x1, x2)) {
+				disc1.x = ((float)x1 / pattern.getNumberOfScanPoints() * width);
+				disc1.y = ((float)i / (pattern.getNumberOfScanLines() - 1) * height);
+				disc2.x = ((float)x2 / pattern.getNumberOfScanPoints() * width);
+				disc2.y = ((float)i / (pattern.getNumberOfScanLines() - 1) * height);
+
+				if (pattern.isVerticalScan()) {
+					std::swap(disc1.x, disc1.y);
+					std::swap(disc2.x, disc2.y);
+				}
+				bmos1.push_back(disc1);
+				bmos2.push_back(disc2);
+				indice.push_back(i);
+			}
+		}
+		else {
+			return;
+		}
+	}
+
+	int nline = (int)indice.size();
+	for (int i = 0; i < nline; i++) {
+		input.push_back(bmos1[i]);
+	}
+	for (int i = nline - 1; i >= 0; i--) {
+		input.push_back(bmos2[i]);
+	}
+
+	if (semt_retina::BmoSmoother::smoothBmoPoints(input, output)) {
+		if (pattern.isVerticalScan()) {
+			for (size_t i = 0; i < output.size(); i++) {
+				std::swap(output[i].x, output[i].y);
+			}
+		}
+		for (int i = 0; i < nline; i++) {
+			bmos1[i] = output[i];
+		}
+		for (int i = 0; i < nline; i++) {
+			bmos2[i] = output[output.size() - i - 1];
+		}
+
+		double ratioX = (float)pattern.getNumberOfScanPoints() / width;
+		double ratioY = (float)pattern.getNumberOfScanLines() / height;
+
+		for (int i = 0; i < nline; i++) {
+			auto index = indice[i];
+			auto bsegm = getPatternBsegm(index);
+			Point disc1, disc2;
+
+			disc1.x = (int)(bmos1[i].x * ratioX + 0.5f);
+			disc1.y = (int)(bmos1[i].y * ratioY + 0.5f);
+			disc2.x = (int)(bmos2[i].x * ratioX + 0.5f);
+			disc2.y = (int)(bmos2[i].y * ratioY + 0.5f);
+
+			bsegm->setOpticNerveDiscRange(disc1.x, disc2.x);
+			bsegm->elaborateParams(bsegm->getRetinaLayers()->getILM(), bsegm->getRetinaLayers()->getBRM());
+		}
+	}
+	return;
 }
 
 

@@ -20,6 +20,16 @@ std::vector<double> cpp_util::SgFilter::smoothDoubles(std::vector<double> data, 
 	return res;
 }
 
+std::vector<float> cpp_util::SgFilter::smoothFloats(std::vector<float> data, int window, int degree)
+{
+	vector<double> outs = smoothDoubles(vector<double>(data.cbegin(), data.cend()), window, degree);
+	vector<float> floats = vector<float>(outs.size());
+	for (size_t i = 0; i < outs.size(); i++) {
+		floats[i] = static_cast<float>(outs[i]);
+	}
+	return floats;
+}
+
 std::vector<int> cpp_util::SgFilter::smoothInts(std::vector<int> data, int window, int degree)
 {
 	vector<double> outs = smoothDoubles(vector<double>(data.cbegin(), data.cend()), window, degree);

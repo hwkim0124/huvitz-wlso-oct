@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\..\packages\vcpkg-wsotoolkit.1.0.0\build\native\vcpkg-wsotoolkit.props" Condition="Exists('..\..\packages\vcpkg-wsotoolkit.1.0.0\build\native\vcpkg-wsotoolkit.props')" />
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{58a38196-52a5-4af0-9e73-985d7eee45d4}</ProjectGuid>
+    <RootNamespace>SemtRetina</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <TargetName>$(ProjectName.ToLower())</TargetName>
+    <OutDir>$(SolutionDir)build\$(Platform)\$(Configuration)\system_libs\</OutDir>
+    <IntDir>$(SolutionDir)build\$(Platform)\$(Configuration)\system_libs\Output\$(ProjectName)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <TargetName>SemtRetina</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <TargetName>SemtRetina</TargetName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <TargetName>$(ProjectName.ToLower())</TargetName>
+    <OutDir>$(SolutionDir)build\$(Platform)\$(Configuration)\system_libs\</OutDir>
+    <IntDir>$(SolutionDir)build\$(Platform)\$(Configuration)\system_libs\Output\$(ProjectName)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Label="Vcpkg">
+    <VcpkgEnabled>true</VcpkgEnabled>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_DEBUG;SEMTRETINA_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableUAC>false</EnableUAC>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;NDEBUG;SEMTRETINA_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableUAC>false</EnableUAC>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;SEMTRETINA_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir)module\CppUtil;$(SolutionDir)module\WsoDomain;$(SolutionDir)module\RetSegm;$(SolutionDir)externs\hoctnet\include;$(SolutionDir)packages\vcpkg-wsotoolkit.1.0.0\installed\x64-windows\include\opencv4</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableUAC>false</EnableUAC>
+      <AdditionalDependencies>cpputil.lib;wsodomain.lib;retsegm.lib;retina_layer_model.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(OutDir);$(SolutionDir)externs\hoctnet\lib\$(Configuration)</AdditionalLibraryDirectories>
+    </Link>
+    <PostBuildEvent>
+      <Command>xcopy "$(SolutionDir)externs\hoctnet\bin\$(Configuration)\*.dll" "$(OutDir)." /y /d
+xcopy "$(SolutionDir)externs\hoctnet\bin\$(Configuration)\retina_segm_engine_*.*" "$(OutDir).." /y /d</Command>
+      <Message>Copy the retina layer model runtime to system_libs and its model files next to the executable</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;SEMTRETINA_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(SolutionDir)module\CppUtil;$(SolutionDir)module\WsoDomain;$(SolutionDir)module\RetSegm;$(SolutionDir)externs\hoctnet\include;$(SolutionDir)packages\vcpkg-wsotoolkit.1.0.0\installed\x64-windows\include\opencv4</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableUAC>false</EnableUAC>
+      <AdditionalDependencies>cpputil.lib;wsodomain.lib;retsegm.lib;retina_layer_model.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(OutDir);$(SolutionDir)externs\hoctnet\lib\$(Configuration)</AdditionalLibraryDirectories>
+    </Link>
+    <PostBuildEvent>
+      <Command>xcopy "$(SolutionDir)externs\hoctnet\bin\$(Configuration)\*.dll" "$(OutDir)." /y /d
+xcopy "$(SolutionDir)externs\hoctnet\bin\$(Configuration)\retina_segm_engine_*.*" "$(OutDir).." /y /d</Command>
+      <Message>Copy the retina layer model runtime to system_libs and its model files next to the executable</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="BmoSmoother.h" />
+    <ClInclude Include="BoundaryBRM.h" />
+    <ClInclude Include="BoundaryILM.h" />
+    <ClInclude Include="BoundaryINN.h" />
+    <ClInclude Include="BoundaryIOS.h" />
+    <ClInclude Include="BoundaryIPL.h" />
+    <ClInclude Include="BoundaryNFL.h" />
+    <ClInclude Include="BoundaryONL.h" />
+    <ClInclude Include="BoundaryOPL.h" />
+    <ClInclude Include="BoundaryOUT.h" />
+    <ClInclude Include="BoundaryRPE.h" />
+    <ClInclude Include="BscanImageData.h" />
+    <ClInclude Include="BscanResampler.h" />
+    <ClInclude Include="framework.h" />
+    <ClInclude Include="MacularSegmenter.h" />
+    <ClInclude Include="MacularSegmFrame.h" />
+    <ClInclude Include="OctScanImage.h" />
+    <ClInclude Include="ONHMorphometrics.h" />
+    <ClInclude Include="OpticDiscSegmenter.h" />
+    <ClInclude Include="OpticDiscSegmFrame.h" />
+    <ClInclude Include="pch.h" />
+    <ClInclude Include="RetinaBandExtractor.h" />
+    <ClInclude Include="RetinaBoundary.h" />
+    <ClInclude Include="RetinaInferPipeline.h" />
+    <ClInclude Include="RetinaSegmCriteria.h" />
+    <ClInclude Include="RetinaSegmenter.h" />
+    <ClInclude Include="RetinaSegmentModel.h" />
+    <ClInclude Include="RetinaSegmFrame.h" />
+    <ClInclude Include="semt_retina.h" />
+    <ClInclude Include="SemtRetina.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="BmoSmoother.cpp" />
+    <ClCompile Include="BoundaryBRM.cpp" />
+    <ClCompile Include="BoundaryILM.cpp" />
+    <ClCompile Include="BoundaryINN.cpp" />
+    <ClCompile Include="BoundaryIOS.cpp" />
+    <ClCompile Include="BoundaryIPL.cpp" />
+    <ClCompile Include="BoundaryNFL.cpp" />
+    <ClCompile Include="BoundaryONL.cpp" />
+    <ClCompile Include="BoundaryOPL.cpp" />
+    <ClCompile Include="BoundaryOUT.cpp" />
+    <ClCompile Include="BoundaryRPE.cpp" />
+    <ClCompile Include="BscanImageData.cpp" />
+    <ClCompile Include="BscanResampler.cpp" />
+    <ClCompile Include="dllmain.cpp" />
+    <ClCompile Include="MacularSegmenter.cpp" />
+    <ClCompile Include="MacularSegmFrame.cpp" />
+    <ClCompile Include="ONHMorphometrics.cpp" />
+    <ClCompile Include="OpticDiscSegmenter.cpp" />
+    <ClCompile Include="OpticDiscSegmFrame.cpp" />
+    <ClCompile Include="RetinaBandExtractor.cpp" />
+    <ClCompile Include="RetinaBoundary.cpp" />
+    <ClCompile Include="RetinaInferPipeline.cpp" />
+    <ClCompile Include="RetinaSegmCriteria.cpp" />
+    <ClCompile Include="RetinaSegmenter.cpp" />
+    <ClCompile Include="RetinaSegmentModel.cpp" />
+    <ClCompile Include="RetinaSegmFrame.cpp" />
+    <ClCompile Include="pch.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
+    </ClCompile>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="..\..\packages\vcpkg-wsotoolkit.1.0.0\build\native\vcpkg-wsotoolkit.targets" Condition="Exists('..\..\packages\vcpkg-wsotoolkit.1.0.0\build\native\vcpkg-wsotoolkit.targets')" />
+  </ImportGroup>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\..\packages\vcpkg-wsotoolkit.1.0.0\build\native\vcpkg-wsotoolkit.props')" Text="$([System.String]::Format('$(ErrorText)', '..\..\packages\vcpkg-wsotoolkit.1.0.0\build\native\vcpkg-wsotoolkit.props'))" />
+    <Error Condition="!Exists('..\..\packages\vcpkg-wsotoolkit.1.0.0\build\native\vcpkg-wsotoolkit.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\..\packages\vcpkg-wsotoolkit.1.0.0\build\native\vcpkg-wsotoolkit.targets'))" />
+  </Target>
+</Project>

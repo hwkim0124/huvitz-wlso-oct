@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "MacularSession.h"
 #include "SegmProc2.h"
+#include "semt_retina.h"
 
 using namespace segm_proc;
 
@@ -68,6 +69,9 @@ bool segm_proc::MacularSession::initialize(void)
 	}
 
 	LogD() << "Macular session, preview bscan data loaded, size: " << n_previews;
+
+	// Loads the retina layer model once. If it is missing, segmentation stays on the classical path.
+	semt_retina::RetinaSegmentModel::initializeNetwork();
 	return true;
 }
 

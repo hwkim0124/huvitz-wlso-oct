@@ -4,6 +4,7 @@
 #include "RetinaLayers.h"
 #include "OcularBsegm.h"
 #include "SegmScan2.h"
+#include "semt_retina.h"
 
 using namespace segm_scan;
 using namespace cv;
@@ -62,11 +63,41 @@ bool segm_scan::MacularBsegm::performAnalysis(bool meye)
 	getImpl().rangeX = rangeX;
 
 	bool isDisc = getPatternDescript().isOpticDiscScan();
-	if (getPatternDescript().isAngioPattern()) {
+	bool isAngio = getPatternDescript().isAngioPattern();
+	if (isAngio) {
 		isDisc = (rangeX >= 9.0f ? true : isDisc);
 	}
 	else {
 		isDisc = (rangeX > 9.0f ? true : isDisc);
+	}
+
+	if (semt_retina::RetinaSegmentModel::isInitialized()) {
+		// Neural-network path. The frame is local so its probability maps are freed on return.
+		auto src_w = source()->getWidth();
+		auto src_h = source()->getHeight();
+
+		semt_retina::MacularSegmFrame frame;
+		frame.setBscanImage(source()->getBitsData(), src_w, src_h, rangeX, getImageIndex());
+		if (!frame.segmentLayers(isAngio)) {
+			goto failed;
+		}
+
+		layerILM()->initialize(frame.boundaryILM(), src_w, src_h);
+		layerNFL()->initialize(frame.boundaryNFL(), src_w, src_h);
+		layerIPL()->initialize(frame.boundaryIPL(), src_w, src_h);
+		layerOPL()->initialize(frame.boundaryOPL(), src_w, src_h);
+		layerIOS()->initialize(frame.boundaryIOS(), src_w, src_h);
+		layerRPE()->initialize(frame.boundaryRPE(), src_w, src_h);
+		layerBRM()->initialize(frame.boundaryBRM(), src_w, src_h);
+
+		layerInn()->initialize(frame.boundaryINN(), src_w, src_h);
+		layerOut()->initialize(frame.boundaryONL(), src_w, src_h);
+		layerBASE()->initialize(frame.boundaryBRM(), src_w, src_h);
+		layerOPR()->initialize(frame.boundaryONL(), src_w, src_h);
+
+		getRetinaLayers()->setRegionSize(src_w, src_h);
+		setResult(true);
+		return true;
 	}
 
 	prepareSample(source(), sample());

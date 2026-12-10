@@ -12,6 +12,8 @@ del %2\system.log 2>nul
 xcopy %1\*.dll %2\ /y /d
 xcopy %1\*.exe %2\ /y /d
 xcopy %1\*.json %2\ /y /d
+rem Retina layer model files: retina_layer_model.dll looks for them next to the executable
+xcopy %1\retina_segm_engine_*.* %2\ /y /d
 
 xcopy %1\system_libs\*.dll %2\system_libs\ /y /d
 xcopy %1\system_libs\*.cti %2\system_libs\ /y /d /c
