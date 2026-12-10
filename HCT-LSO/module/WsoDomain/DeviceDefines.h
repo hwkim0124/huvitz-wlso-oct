@@ -320,8 +320,6 @@ namespace wso_domain
 		DRIVER_FAULT = 0x01,
 	};
 
-	// This header is consumed by SemtSegm, which builds at /std:c++17 -- keep it
-	// C++17-clean. No `using enum`; qualify case labels explicitly.
 	inline const char* SubsystemBitToName(int bit) {
 		switch (static_cast<SubsystemBit>(bit)) {
 			case SubsystemBit::MAIN_BOARD:				return "M/B";

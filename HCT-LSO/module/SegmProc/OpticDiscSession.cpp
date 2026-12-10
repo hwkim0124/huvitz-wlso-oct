@@ -2,8 +2,6 @@
 #include "OpticDiscSession.h"
 #include "SegmProc2.h"
 
-// #define __USE_SEMT_SEGM__
-
 using namespace segm_proc;
 
 
@@ -75,9 +73,6 @@ bool segm_proc::OpticDiscSession::initialize(void)
 
 	LogD() << "Optic disc session, preview bscan data loaded, size: " << n_previews;
 
-#ifdef __USE_SEMT_SEGM__
-	// semt_segm::InferenceModel::initializeNetwork();
-#endif
 	return true;
 }
 
@@ -363,17 +358,8 @@ bool segm_proc::OpticDiscSession::preprocessingEnface(Mat& enfaceImg)
 		majorAxis = (int)(rect.size.height / 2.0f);
 		minorAxis = (int)(rect.size.width / 2.0f);
 
-#ifdef __USE_SEMT_SEGM__
-		if (isSegmentVersion2()) {
-			majorAxis = (int)(majorAxis * 1.1f);
-			minorAxis = (int)(minorAxis * 1.15f);
-		}
-		else 
-#endif
-		{
-			majorAxis = (int)(majorAxis * 1.25f);
-			minorAxis = (int)(minorAxis * 1.3f);
-		}
+		majorAxis = (int)(majorAxis * 1.25f);
+		minorAxis = (int)(minorAxis * 1.3f);
 		
 		cv::ellipse(elipseMask, rect.center, Size(minorAxis, majorAxis), rect.angle, 0, 360, Scalar(0, 0, 0), -1);
 		enfaceImg.setTo(0, elipseMask);
@@ -481,21 +467,6 @@ bool segm_proc::OpticDiscSession::modifyDiscPoint(Mat& resizeDisc, int rows, int
 bool segm_proc::OpticDiscSession::adjustOpticDiscSet(void)
 {
 	return true;
-}
-
-bool segm_proc::OpticDiscSession::isSegmentVersion2(void)
-{
-#ifdef __USE_SEMT_SEGM__
-	auto bsegm = getPatternBsegm(0);
-	auto pattern = bsegm->getPatternDescript();
-
-	if (pattern.isOpticDiscScan() && pattern.getScanRangeX() < 9.0f) {
-		if (InferenceModel::isInitialized()) {
-			return true;
-		}
-	}
-#endif
-	return false;
 }
 
 

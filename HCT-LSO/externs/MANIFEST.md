@@ -40,5 +40,4 @@ still have to be filled in by the owners of the respective modules:
 | `dlib-19.24/` | CppUtil | dlib 19.24 |
 | `dlls/` | pre-build copy | Redistributable runtime DLLs listed in `program/*/prebuild.bat` |
 | `include/cereal`, `include/json` | various | header-only (cereal, nlohmann/json) |
-| `openvino/` | SemtSegm | OpenVINO Inference Engine (2021-era API) |
 | `sqlite3/` | OctResult | SQLite 3 |

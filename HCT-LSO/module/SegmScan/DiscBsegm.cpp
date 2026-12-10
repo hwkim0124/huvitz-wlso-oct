@@ -25,10 +25,6 @@ struct DiscBsegm::DiscBsegmImpl
 	int reti_x2;
 	float rangeX;
 
-#ifdef __USE_SEMT_SEGM__
-	// OpticDiscBscan bscan;
-#endif 
-
 	DiscBsegmImpl() : isOpticDisc(false), isOpticCup(false), reti_x1(-1), reti_x2(-1),
 		disc_x1(-1), disc_x2(-1), cup_x1(-1), cup_x2(-1), disc_pixels(0), cup_pixels(0), rangeX(0.0f)
 	{
@@ -76,49 +72,6 @@ bool segm_scan::DiscBsegm::performAnalysis(bool meye)
 	bool isDisc = getPatternDescript().isOpticDiscScan();
 	isDisc = (rangeX > 9.0f ? true : isDisc);
 
-	bool useVersion2 = false;
-
-#ifdef __USE_SEMT_SEGM__
-	/*
-	useVersion2 = (rangeX < 9.0f && getPatternDescript().isOpticDiscScan() && InferenceModel::isInitialized());
-
-	if (useVersion2) 
-	{
-		getImpl().bscan.setImageSource(source()->getBitsData(), source()->getWidth(), source()->getHeight(), rangeX, getImageIndex());
-		if (!getImpl().bscan.performSegmentation()) {
-			goto failed;
-		}
-
-		int w = source()->getWidth();
-		int h = source()->getHeight();
-		layerILM()->initialize(getImpl().bscan.getBoundaryILM(), w, h);
-		layerNFL()->initialize(getImpl().bscan.getBoundaryNFL(), w, h);
-		layerIPL()->initialize(getImpl().bscan.getBoundaryIPL(), w, h);
-		layerOPL()->initialize(getImpl().bscan.getBoundaryOPL(), w, h);
-		layerIOS()->initialize(getImpl().bscan.getBoundaryIOS(), w, h);
-		layerRPE()->initialize(getImpl().bscan.getBoundaryRPE(), w, h);
-		layerBRM()->initialize(getImpl().bscan.getBoundaryBRM(), w, h);
-		layerOPR()->initialize(getImpl().bscan.getBoundaryOPR(), w, h);
-
-		auto baseLine = layerRPE()->getYs();
-		transform(baseLine.cbegin(), baseLine.cend(), baseLine.begin(), [=](int elem) { return elem + 45; });
-		layerBASE()->initialize(baseLine, source()->getWidth(), source()->getHeight());
-
-		auto layers = getRetinaLayers();
-		layers->setRegionSize(source()->getWidth(), source()->getHeight());
-
-		getImpl().disc_x1 = getImpl().bscan.getOpticDiscX1();
-		getImpl().disc_x2 = getImpl().bscan.getOpticDiscX2();
-		getImpl().cup_x1 = getImpl().bscan.getOpticCupX1();
-		getImpl().cup_x2 = getImpl().bscan.getOpticCupX2();
-		getImpl().disc_pixels = getImpl().bscan.getOpticDiscPixels();
-		getImpl().cup_pixels = getImpl().bscan.getOpticCupPixels();
-		getImpl().isOpticDisc = getImpl().bscan.isOpticDiscRegion();
-		getImpl().isOpticCup = getImpl().bscan.isOpticCupRegion();
-	}
-	else
-	*/
-#endif 
 	{
 
 		prepareSample(source(), sample());

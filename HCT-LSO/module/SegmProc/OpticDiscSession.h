@@ -28,7 +28,6 @@ namespace segm_proc
 		bool modifyDiscPoint(cv::Mat& resizeDisc, int rows, int cols, bool horizontal);
 		bool filterOpticDiscSet(void);
 		bool adjustOpticDiscSet(void);
-		bool isSegmentVersion2(void);
 
 	private:
 		struct OpticDiscSessionImpl;
