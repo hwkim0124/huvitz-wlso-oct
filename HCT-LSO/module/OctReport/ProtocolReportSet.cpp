@@ -2,9 +2,11 @@
 #include "ProtocolReportSet.h"
 #include "MacularScanReport.h"
 #include "OpticDiscScanReport.h"
+#include "WidefieldScanReport.h"
 #include "CorneaScanReport.h"
 #include "MacularAngioReport.h"
 #include "OpticDiscAngioReport.h"
+#include "WidefieldAngioReport.h"
 
 #include <map>
 
@@ -52,6 +54,13 @@ OpticDiscScanReport * oct_report::ProtocolReportSet::getOrCreateOpticDiscScanRep
 }
 
 
+WidefieldScanReport * oct_report::ProtocolReportSet::getOrCreateWidefieldScanReport(int reportId)
+{
+	auto data = static_cast<WidefieldScanReport*>(emplaceProtocolReport<WidefieldScanReport>(reportId));
+	return data;
+}
+
+
 CorneaScanReport * oct_report::ProtocolReportSet::getOrCreateCorneaScanReport(int reportId)
 {
 	auto data = static_cast<CorneaScanReport*>(emplaceProtocolReport<CorneaScanReport>(reportId));
@@ -69,6 +78,13 @@ MacularAngioReport* oct_report::ProtocolReportSet::getOrCreateMacularAngioReport
 OpticDiscAngioReport* oct_report::ProtocolReportSet::getOrCreateOpticDiscAngioReport(int reportId)
 {
 	auto data = static_cast<OpticDiscAngioReport*>(emplaceProtocolReport<OpticDiscAngioReport>(reportId));
+	return data;
+}
+
+
+WidefieldAngioReport* oct_report::ProtocolReportSet::getOrCreateWidefieldAngioReport(int reportId)
+{
+	auto data = static_cast<WidefieldAngioReport*>(emplaceProtocolReport<WidefieldAngioReport>(reportId));
 	return data;
 }
 

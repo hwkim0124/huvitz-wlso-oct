@@ -81,6 +81,12 @@
     <ClInclude Include="OpticDiscAngioReport.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="WidefieldScanReport.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="WidefieldAngioReport.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="dllmain.cpp">
@@ -138,6 +144,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="OpticDiscAngioReport.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="WidefieldScanReport.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="WidefieldAngioReport.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>

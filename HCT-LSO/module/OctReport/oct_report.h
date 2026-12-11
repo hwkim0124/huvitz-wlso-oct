@@ -18,6 +18,8 @@
 #include "ProtocolReportSet.h"
 #include "MacularScanReport.h"
 #include "OpticDiscScanReport.h"
+#include "WidefieldScanReport.h"
 #include "CorneaScanReport.h"
 #include "MacularAngioReport.h"
 #include "OpticDiscAngioReport.h"
+#include "WidefieldAngioReport.h"

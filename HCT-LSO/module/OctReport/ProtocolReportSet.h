@@ -12,9 +12,11 @@ namespace oct_report
 {
 	class MacularScanReport;
 	class OpticDiscScanReport;
+	class WidefieldScanReport;
 	class CorneaScanReport;
 	class MacularAngioReport;
 	class OpticDiscAngioReport;
+	class WidefieldAngioReport;
 
 	class OCTREPORT_DLL_API ProtocolReportSet
 	{
@@ -33,6 +35,8 @@ namespace oct_report
 		MacularAngioReport* getOrCreateMacularAngioReport(int reportId);
 		OpticDiscScanReport* getOrCreateOpticDiscScanReport(int reportId);
 		OpticDiscAngioReport* getOrCreateOpticDiscAngioReport(int reportId);
+		WidefieldScanReport* getOrCreateWidefieldScanReport(int reportId);
+		WidefieldAngioReport* getOrCreateWidefieldAngioReport(int reportId);
 		CorneaScanReport* getOrCreateCorneaScanReport(int reportId);
 		
 		int generateReportId(void) const;

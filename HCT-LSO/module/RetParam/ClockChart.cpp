@@ -17,7 +17,7 @@ struct ClockChart::ClockChartImpl
 	float meanClocks[ONH_DISC_RNFL_CLOCKS];
 	float meanQuards[ONH_DISC_RNFL_QUADS];
 
-	ClockChartImpl() : outerDiam(ONH_DISC_RNFL_345_SIZE),
+	ClockChartImpl() : outerDiam(ONH_DISC_RNFL_CIRCLE_SIZE),
 		meanClocks{ 0.0f }, meanQuards{0.0f}
 	{
 	}

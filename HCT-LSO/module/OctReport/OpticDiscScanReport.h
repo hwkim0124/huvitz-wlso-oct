@@ -60,7 +60,7 @@ namespace oct_report
 		bool getClockChartDescript(OctLayerStratumParam param, OctClockChartDescript& desc) override;
 		bool getOpticDiscSummaryDescript(OctOpticDiscSummaryDescript& desc) override;
 
-		bool composeDiscClockChart(OctLayerStratumParam param, segm_scan::DiscClockChart& chart, float circleSize = ONH_DISC_RNFL_345_SIZE);
+		bool composeDiscClockChart(OctLayerStratumParam param, segm_scan::DiscClockChart& chart, float circleSize = ONH_DISC_RNFL_CIRCLE_SIZE);
 		bool composeEnfaceImage(OctLayerStratumParam param, segm_scan::DiscEnfaceImage** image);
 		bool composeThicknessMap(OctLayerStratumParam param, segm_scan::DiscThicknessMap** thick);
 

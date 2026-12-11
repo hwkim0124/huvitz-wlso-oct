@@ -31,7 +31,7 @@ namespace segm_scan
 		CorneaThicknessMap& operator=(const CorneaThicknessMap& rhs);
 
 	public:
-
+		bool applyTearFilmSubtraction(void);
 
 	private:
 		struct CorneaThicknessMapImpl;

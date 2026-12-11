@@ -174,7 +174,7 @@ bool wso_system::OctAnalysis::performSegmentation(oct_report::ProtocolSource* da
 				return flag;
 			}
 		}
-		if (desc.isMarcularScan() || desc.isFundusScan()) {
+		if (desc.isMarcularScan()) {
 			MacularSession session;
 			if (session.loadScanData(data)) {
 				auto flag = session.processScanData();
@@ -182,7 +182,9 @@ bool wso_system::OctAnalysis::performSegmentation(oct_report::ProtocolSource* da
 				return flag;
 			}
 		}
-		if (desc.isOpticDiscScan()) {
+		// A widefield image can hold the optic disc in any pattern, so every fundus scan takes
+		// the disc session, which keeps the disc and cup range on each B-scan.
+		if (desc.isOpticDiscScan() || desc.isFundusScan()) {
 			OpticDiscSession session;
 			if (session.loadScanData(data)) {
 				auto flag = session.processScanData();
@@ -198,7 +200,7 @@ bool wso_system::OctAnalysis::performSegmentation(oct_report::ProtocolSource* da
 bool wso_system::OctAnalysis::produceEnfaceImage(int reportId, OctLayerStratumParam param, OctEnfaceImageDescript& image)
 {
 	if (auto report = getProtocolReport(reportId); report) {
-		if (report->isMacularReport() || report->isOpticDiscReport()) {
+		if (report->isMacularReport() || report->isOpticDiscReport() || report->isWidefieldReport()) {
 			if (report->getEnfaceImageDescript(param, image)) {
 				return true;
 			}
@@ -479,7 +481,15 @@ oct_report::ProtocolReport* wso_system::OctAnalysis::emplaceProtocolReport(oct_r
 		ProtocolReport* report = nullptr;
 		int reportId = impl().reportSet.generateReportId();
 
-		if (desc.isMacularScan() || desc.isFundusScan()) {
+		if (desc.isFundusScan()) {
+			if (desc.isAngioScan()) {
+				report = obtainWidefieldAngioReport(reportId);
+			}
+			else {
+				report = obtainWidefieldScanReport(reportId);
+			}
+		}
+		else if (desc.isMacularScan()) {
 			if (desc.isAngioScan()) {
 				report = obtainMacularAngioReport(reportId);
 			}
@@ -519,6 +529,11 @@ oct_report::OpticDiscScanReport* wso_system::OctAnalysis::obtainOpticDiscScanRep
 	return impl().reportSet.getOrCreateOpticDiscScanReport(reportId);
 }
 
+oct_report::WidefieldScanReport* wso_system::OctAnalysis::obtainWidefieldScanReport(int reportId)
+{
+	return impl().reportSet.getOrCreateWidefieldScanReport(reportId);
+}
+
 oct_report::CorneaScanReport* wso_system::OctAnalysis::obtainCorneaScanReport(int reportId)
 {
 	return impl().reportSet.getOrCreateCorneaScanReport(reportId);
@@ -532,6 +547,11 @@ oct_report::MacularAngioReport* wso_system::OctAnalysis::obtainMacularAngioRepor
 oct_report::OpticDiscAngioReport* wso_system::OctAnalysis::obtainOpticDiscAngioReport(int reportId)
 {
 	return impl().reportSet.getOrCreateOpticDiscAngioReport(reportId);
+}
+
+oct_report::WidefieldAngioReport* wso_system::OctAnalysis::obtainWidefieldAngioReport(int reportId)
+{
+	return impl().reportSet.getOrCreateWidefieldAngioReport(reportId);
 }
 
 

@@ -240,6 +240,242 @@ void oct_report::MacularScanReport::locateFoveaCenter(void)
 		return;
 	}
 
+	determineFoveaCenterInMacularScan(rangeX, rangeY, numLines, numPoints);
+	return;
+}
+
+
+// HCT-9000 method. The fovea is the point of the ILM-RPE thickness map that lies deepest
+// below its surrounding ring, then moved along the scan line to the ILM-IPL minimum.
+void oct_report::MacularScanReport::determineFoveaCenterInMacularScan(float rangeX, float rangeY, int numLines, int numPoints)
+{
+	const float HORZ_MARGIN_IN_MM = 1.8f;
+	const float VERT_MARGIN_IN_MM = 1.8f;
+	const float OUTER_RING_RADIUS = 1.2f;
+	const float INNER_RING_RADIUS = 0.4f;
+
+	int max_yidx = -1;
+	int max_xidx = -1;
+	float max_diff = -1.0f;
+	float max_rate = 0.0f;
+	float fov_cent = 0.0f;
+
+	auto tmap_rpe = getThicknessMap(OcularLayerType::ILM, OcularLayerType::RPE);
+	auto tmap_ipl = getThicknessMap(OcularLayerType::ILM, OcularLayerType::IPL);
+	if (tmap_rpe == nullptr || tmap_ipl == nullptr) {
+		return;
+	}
+
+	auto timg_rpe = tmap_rpe->buildImage(numPoints, numPoints);
+	auto timg_ipl = tmap_ipl->buildImage(numPoints, numPoints);
+	if (timg_rpe.isEmpty() || timg_ipl.isEmpty()) {
+		return;
+	}
+
+	timg_ipl.applyGaussianBlur(0.5);
+	timg_rpe.applyGaussianBlur(1.0);
+
+	bool isHorizontal = getScanPattern()->isHorizontalScan();
+	size_t mapSize = (size_t)numPoints * (size_t)numLines;
+
+	if (isHorizontal)
+	{
+		auto pixs_per_y_mm = (numLines / rangeY);
+		auto pixs_per_x_mm = (numPoints / rangeX);
+
+		int line_sidx = (int)((VERT_MARGIN_IN_MM) * pixs_per_y_mm);
+		int line_eidx = numLines - line_sidx - 1;
+		int point_sidx = (int)((HORZ_MARGIN_IN_MM) * pixs_per_x_mm);
+		int point_eidx = numPoints - point_sidx - 1;
+
+		// A wide scan also holds the optic disc, so only the temporal half is searched.
+		if (rangeX >= FOVEA_OPTIC_DISC_RANGE_X_WIDE) {
+			if (isEyeOD()) {
+				point_eidx = (int)(numPoints * 0.50f);
+			}
+			else {
+				point_sidx = (int)(numPoints * 0.50f);
+			}
+		}
+
+		timg_rpe.resize(numPoints, numLines);
+		timg_ipl.resize(numPoints, numLines);
+
+		auto data = timg_rpe.copyDataInFloats();
+		auto data_ipl = timg_ipl.copyDataInFloats();
+		if (data.size() != mapSize || data_ipl.size() != mapSize) {
+			return;
+		}
+
+		for (int i = line_sidx; i <= line_eidx; i++) {
+			for (int j = point_sidx; j <= point_eidx; j++) {
+				auto cent_thick = data[i * numPoints + j];
+				auto oy1 = (int)(i - (OUTER_RING_RADIUS * pixs_per_y_mm));
+				auto oy2 = (int)(i + (OUTER_RING_RADIUS * pixs_per_y_mm));
+				auto ox1 = (int)(j - (OUTER_RING_RADIUS * pixs_per_x_mm));
+				auto ox2 = (int)(j + (OUTER_RING_RADIUS * pixs_per_x_mm));
+
+				auto tsum_out = 0.0f;
+				auto tcnt_out = 0;
+				auto tsum_inn = 0.0f;
+				auto tcnt_inn = 0;
+
+				for (int y = oy1; y <= oy2; y++) {
+					for (int x = ox1; x <= ox2; x++) {
+						auto dx = (x - j) / pixs_per_x_mm;
+						auto dy = (y - i) / pixs_per_y_mm;
+						auto dist = sqrtf(dx * dx + dy * dy);
+						if (dist >= INNER_RING_RADIUS && dist <= OUTER_RING_RADIUS) {
+							tsum_out += data[y * numPoints + x];
+							tcnt_out += 1;
+						}
+						else if (dist < INNER_RING_RADIUS) {
+							tsum_inn += data[y * numPoints + x];
+							tcnt_inn += 1;
+						}
+					}
+				}
+
+				float outer_thick = tsum_out / tcnt_out;
+				float inner_thick = tsum_inn / tcnt_inn;
+				auto diff_thick = outer_thick - inner_thick;
+				auto rate_thick = (cent_thick / outer_thick);
+
+				if (diff_thick > max_diff) {
+					max_diff = diff_thick;
+					max_rate = rate_thick;
+					max_yidx = i;
+					max_xidx = j;
+					fov_cent = cent_thick;
+				}
+			}
+		}
+		if (max_yidx >= 0 && max_xidx >= 0) {
+			auto ox1 = (int)(max_xidx - (INNER_RING_RADIUS * pixs_per_x_mm));
+			auto ox2 = (int)(max_xidx + (INNER_RING_RADIUS * pixs_per_x_mm));
+
+			for (int x = ox1; x <= ox2; x++) {
+				auto val = data_ipl[max_yidx * numPoints + x];
+				if (fov_cent > val) {
+					fov_cent = val;
+					max_xidx = x;
+				}
+			}
+		}
+	}
+	else {
+		auto pixs_per_y_mm = (numPoints / rangeY);
+		auto pixs_per_x_mm = (numLines / rangeX);
+
+		int line_sidx = (int)((HORZ_MARGIN_IN_MM) * pixs_per_x_mm);
+		int line_eidx = numLines - line_sidx - 1;
+		int point_sidx = (int)((VERT_MARGIN_IN_MM) * pixs_per_y_mm);
+		int point_eidx = numPoints - point_sidx - 1;
+
+		if (rangeX >= FOVEA_OPTIC_DISC_RANGE_X_WIDE) {
+			if (isEyeOD()) {
+				line_eidx = (int)(numLines * 0.50f);
+			}
+			else {
+				line_sidx = (int)(numLines * 0.50f);
+			}
+		}
+
+		timg_rpe.resize(numLines, numPoints);
+		timg_ipl.resize(numLines, numPoints);
+
+		auto data = timg_rpe.copyDataInFloats();
+		auto data_ipl = timg_ipl.copyDataInFloats();
+		if (data.size() != mapSize || data_ipl.size() != mapSize) {
+			return;
+		}
+
+		for (int i = line_sidx; i <= line_eidx; i++) {
+			for (int j = point_sidx; j <= point_eidx; j++) {
+				auto cent_thick = data[j * numLines + i];
+				auto oy1 = (int)(j - (OUTER_RING_RADIUS * pixs_per_y_mm));
+				auto oy2 = (int)(j + (OUTER_RING_RADIUS * pixs_per_y_mm));
+				auto ox1 = (int)(i - (OUTER_RING_RADIUS * pixs_per_x_mm));
+				auto ox2 = (int)(i + (OUTER_RING_RADIUS * pixs_per_x_mm));
+
+				auto tsum_out = 0.0f;
+				auto tcnt_out = 0;
+				auto tsum_inn = 0.0f;
+				auto tcnt_inn = 0;
+
+				for (int y = oy1; y <= oy2; y++) {
+					for (int x = ox1; x <= ox2; x++) {
+						auto dx = (x - i) / pixs_per_x_mm;
+						auto dy = (y - j) / pixs_per_y_mm;
+						auto dist = sqrtf(dx * dx + dy * dy);
+						if (dist >= INNER_RING_RADIUS && dist <= OUTER_RING_RADIUS) {
+							tsum_out += data[y * numLines + x];
+							tcnt_out += 1;
+						}
+						else if (dist < INNER_RING_RADIUS) {
+							tsum_inn += data[y * numLines + x];
+							tcnt_inn += 1;
+						}
+					}
+				}
+
+				float outer_thick = tsum_out / tcnt_out;
+				float inner_thick = tsum_inn / tcnt_inn;
+				auto diff_thick = outer_thick - inner_thick;
+				auto rate_thick = (cent_thick / outer_thick);
+
+				if (diff_thick > max_diff) {
+					max_diff = diff_thick;
+					max_rate = rate_thick;
+					max_yidx = j;
+					max_xidx = i;
+					fov_cent = cent_thick;
+				}
+			}
+		}
+		if (max_yidx >= 0 && max_xidx >= 0) {
+			auto oy1 = (int)(max_yidx - (INNER_RING_RADIUS * pixs_per_y_mm));
+			auto oy2 = (int)(max_yidx + (INNER_RING_RADIUS * pixs_per_y_mm));
+
+			// HCT-9000 reads the ILM-RPE map here; the ILM-IPL map is used as in the horizontal case.
+			for (int y = oy1; y <= oy2; y++) {
+				auto val = data_ipl[y * numLines + max_xidx];
+				if (fov_cent > val) {
+					fov_cent = val;
+					max_yidx = y;
+				}
+			}
+		}
+	}
+
+	if (max_yidx >= 0 && max_xidx >= 0) {
+		float xPosMM, yPosMM;
+		if (isHorizontal) {
+			d_ptr->foveaCenterLine = max_yidx;
+			d_ptr->foveaCenterXpos = max_xidx;
+			xPosMM = (((float)max_xidx / (float)numPoints) - 0.5f) * rangeX;
+			yPosMM = (((float)max_yidx / (float)numLines) - 0.5f) * rangeY;
+		}
+		else {
+			d_ptr->foveaCenterLine = max_xidx;
+			d_ptr->foveaCenterXpos = max_yidx;
+			xPosMM = (((float)max_xidx / (float)numLines) - 0.5f) * rangeX;
+			yPosMM = (((float)max_yidx / (float)numPoints) - 0.5f) * rangeY;
+		}
+		d_ptr->foveaCenterX = xPosMM;
+		d_ptr->foveaCenterY = yPosMM;
+		d_ptr->foveaCenterThickness = fov_cent;
+		d_ptr->isFoveaCenter = true;
+		LogD() << "Fovea center located at line " << d_ptr->foveaCenterLine << ", pos " << d_ptr->foveaCenterXpos <<
+			" (" << xPosMM << " mm, " << yPosMM << " mm), thick.: " << fov_cent << " um, diff.: " << max_diff << ", rate: " << max_rate;
+	}
+	return;
+}
+
+
+// Earlier method, which looks for a pit profile on each B-scan. Kept for reference, not called.
+void oct_report::MacularScanReport::detectFoveaCenterInMacularScan(float rangeX, float rangeY, int numLines, int numPoints)
+{
 	int disc_line = (int)(numLines * (FOVEA_CENTER_DISC_RADIUS_IN_MM / rangeY));
 	int line_sidx = disc_line + 1;
 	int line_eidx = numLines - line_sidx - 1;

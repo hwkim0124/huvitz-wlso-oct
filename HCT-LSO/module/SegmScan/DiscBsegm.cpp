@@ -116,9 +116,8 @@ bool segm_scan::DiscBsegm::performAnalysis(bool meye)
 		setResult(true);
 		return true;
 	}
-
+	else 
 	{
-
 		prepareSample(source(), sample());
 		if (!Preprocess::checkIfValidScanImage(sample(), getImageIndex())) {
 			goto failed;
@@ -170,10 +169,9 @@ bool segm_scan::DiscBsegm::performAnalysis(bool meye)
 			auto layers = getRetinaLayers();
 			layers->setRegionSize(source()->getWidth(), source()->getHeight());
 		}
+		setResult(true);
+		return true;
 	}
-
-	setResult(true);
-	return true;
 
 failed:
 	getRetinaLayers()->initialize(source()->getWidth(), source()->getHeight());

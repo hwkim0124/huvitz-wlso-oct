@@ -30,6 +30,7 @@ namespace wso_domain
 	constexpr float MACULAR_OUTER_CIRCLE_SIZE = (6.0f * 1.1f); // 3.0f;
 	constexpr int RETINA_THICKNESS_CHART_SECTORS = 4;
 
+	constexpr float ONH_DISC_RNFL_CIRCLE_SIZE = (3.45f);
 	constexpr float ONH_DISC_RNFL_345_SIZE = (3.45f * 1.1f);
 	constexpr float ONH_DISC_RNFL_345_SIZE2 = 3.45f;
 	constexpr int ONH_DISC_RNFL_CLOCKS = 12;

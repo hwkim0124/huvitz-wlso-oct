@@ -240,7 +240,7 @@ void segm_scan::CorneaBsegm::initializeLayers(int width, int height)
 void segm_scan::CorneaBsegm::makeFittingCurvature(float rangeX)
 {
 	auto path = layerEPI()->getYs();
-	if (false) { // PathCornea::makeFittingCurveOfEPI(path, path)) {
+	if (PathCornea::makeFittingCurveOfEPI(path, path)) {
 		bool isAxial = false;
 		float resX = getImpl().resolutionX;
 		float resY = getImpl().resolutionY;

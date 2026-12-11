@@ -122,6 +122,14 @@ bool oct_report::ProtocolReport::isOpticDiscReport(void) const
 	return false;
 }
 
+bool oct_report::ProtocolReport::isWidefieldReport(void) const
+{
+	if (!isSourceEmpty()) {
+		return getScanProtocol()->isFundusScan();
+	}
+	return false;
+}
+
 bool oct_report::ProtocolReport::isCorneaReport(void) const
 {
 	if (!isSourceEmpty()) {

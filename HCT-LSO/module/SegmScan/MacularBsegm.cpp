@@ -99,64 +99,66 @@ bool segm_scan::MacularBsegm::performAnalysis(bool meye)
 		setResult(true);
 		return true;
 	}
-
-	prepareSample(source(), sample());
-	if (!Preprocess::checkIfValidScanImage(sample(), getImageIndex())) {
-		goto failed;
-		// return false;
-	}
-
-	createGradients(sample(), gradients(), ascends(), descends());
-	if (!makeupRetinaBorders(isDisc, rangeX)) {
-		goto failed;
-	}
-	// return true;
-
-	buildLayerILM(sample(), layerInn(), layerOut(), layerILM());
-	buildLayerOut(ascends(), layerILM(), layerOut());
-	buildLayerOPR(ascends(), layerILM(), layerOut(), layerOPR());
-	
-	buildLayerIOS(ascends(), layerILM(), layerOut(), layerOPR(), layerIOS());
-	buildLayerBRM(sample(), layerIOS(), layerOPR(), layerBRM());
-	buildLayerRPE(sample(), layerIOS(), layerOPR(), layerBRM(), layerRPE());
-	// return true;
-
-	buildLayerOPL(sample(), layerILM(), layerIOS(), layerOPL());
-	buildLayerIPL(sample(), layerILM(), layerOPL(), layerIPL());
-	buildLayerNFL(sample(), layerILM(), layerIPL(), layerNFL());
-
-	if (sample()->getWidth() < source()->getWidth() ||
-		sample()->getHeight() < source()->getHeight()) 
+	else
 	{
-		Preprocess::collectImageStats(source());
-		Preprocess::collectColumnStats(source());
-		inflateOpticDiscRegion();
+		prepareSample(source(), sample());
+		if (!Preprocess::checkIfValidScanImage(sample(), getImageIndex())) {
+			goto failed;
+			// return false;
+		}
 
-		elaborateILM(source(), layerNFL(), layerILM());
-		elaborateOPL(source(), layerIPL(), layerIOS(), layerOut(), layerOPL());
-		elaborateIPL(source(), layerILM(), layerNFL(), layerOPL(), layerOut(), layerIPL());
-		elaborateNFL(source(), layerILM(), layerIPL(), layerOut(), layerNFL());
-		
-		elaborateIOS(source(), layerOut(), layerRPE(), layerBRM(), layerIOS());
-		elaborateBRM(source(), layerIOS(), layerRPE(), layerBRM());
-		elaborateRPE(source(), layerIOS(), layerBRM(), layerOut(), layerRPE());
+		createGradients(sample(), gradients(), ascends(), descends());
+		if (!makeupRetinaBorders(isDisc, rangeX)) {
+			goto failed;
+		}
+		// return true;
 
-		reinstateBRM(source(), layerOPR(), layerBRM(), isDisc);
+		buildLayerILM(sample(), layerInn(), layerOut(), layerILM());
+		buildLayerOut(ascends(), layerILM(), layerOut());
+		buildLayerOPR(ascends(), layerILM(), layerOut(), layerOPR());
 
-		/*
-		auto outer = layerBRM()->getYs();
-		auto ideal = outer;
-		Feature2::makeupIdealOuterBoundary2(outer, 4.5f, ideal);
-		layerOut()->initialize(ideal, ideal.size(), 768);
-		*/
+		buildLayerIOS(ascends(), layerILM(), layerOut(), layerOPR(), layerIOS());
+		buildLayerBRM(sample(), layerIOS(), layerOPR(), layerBRM());
+		buildLayerRPE(sample(), layerIOS(), layerOPR(), layerBRM(), layerRPE());
+		// return true;
 
-		// Smooth::smoothLayerBRM2(layerOut(), layerBRM());
+		buildLayerOPL(sample(), layerILM(), layerIOS(), layerOPL());
+		buildLayerIPL(sample(), layerILM(), layerOPL(), layerIPL());
+		buildLayerNFL(sample(), layerILM(), layerIPL(), layerNFL());
 
-		auto layers = getRetinaLayers();
-		layers->setRegionSize(source()->getWidth(), source()->getHeight());
+		if (sample()->getWidth() < source()->getWidth() ||
+			sample()->getHeight() < source()->getHeight())
+		{
+			Preprocess::collectImageStats(source());
+			Preprocess::collectColumnStats(source());
+			inflateOpticDiscRegion();
+
+			elaborateILM(source(), layerNFL(), layerILM());
+			elaborateOPL(source(), layerIPL(), layerIOS(), layerOut(), layerOPL());
+			elaborateIPL(source(), layerILM(), layerNFL(), layerOPL(), layerOut(), layerIPL());
+			elaborateNFL(source(), layerILM(), layerIPL(), layerOut(), layerNFL());
+
+			elaborateIOS(source(), layerOut(), layerRPE(), layerBRM(), layerIOS());
+			elaborateBRM(source(), layerIOS(), layerRPE(), layerBRM());
+			elaborateRPE(source(), layerIOS(), layerBRM(), layerOut(), layerRPE());
+
+			reinstateBRM(source(), layerOPR(), layerBRM(), isDisc);
+
+			/*
+			auto outer = layerBRM()->getYs();
+			auto ideal = outer;
+			Feature2::makeupIdealOuterBoundary2(outer, 4.5f, ideal);
+			layerOut()->initialize(ideal, ideal.size(), 768);
+			*/
+
+			// Smooth::smoothLayerBRM2(layerOut(), layerBRM());
+
+			auto layers = getRetinaLayers();
+			layers->setRegionSize(source()->getWidth(), source()->getHeight());
+		}
+		setResult(true);
+		return true;
 	}
-	setResult(true);
-	return true;
 
 failed:
 	getRetinaLayers()->initialize(source()->getWidth(), source()->getHeight());

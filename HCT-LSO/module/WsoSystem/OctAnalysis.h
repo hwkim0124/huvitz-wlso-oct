@@ -87,9 +87,11 @@ namespace wso_system
 
 		oct_report::MacularScanReport* obtainMacularScanReport(int reportId = 0);
 		oct_report::OpticDiscScanReport* obtainOpticDiscScanReport(int reportId = 0);
+		oct_report::WidefieldScanReport* obtainWidefieldScanReport(int reportId = 0);
 		oct_report::CorneaScanReport* obtainCorneaScanReport(int reportId = 0);
 		oct_report::MacularAngioReport* obtainMacularAngioReport(int reportId = 0);
 		oct_report::OpticDiscAngioReport* obtainOpticDiscAngioReport(int reportId = 0);
+		oct_report::WidefieldAngioReport* obtainWidefieldAngioReport(int reportId = 0);
 
 	private:
 		struct OctAnalysisImpl;

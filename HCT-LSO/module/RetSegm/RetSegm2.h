@@ -34,8 +34,8 @@ namespace ret_segm
 	constexpr float SAMPLE_IMAGE_MEAN_MIN = 9.0f; // 15.0f; // 25.0f;
 	constexpr float SAMPLE_IMAGE_MEAN_MAX = 75.0f;
 
-	constexpr float SAMPLE_PEAK_TO_MEAN_RATIO_MIN = 4.5f;
-	constexpr float SAMPLE_PEAK_TO_MEAN_RATIO_MIN_CORNEA = 3.0f;
+	constexpr float SAMPLE_PEAK_TO_MEAN_RATIO_MIN = 3.0f; // 4.5f;
+	constexpr float SAMPLE_PEAK_TO_MEAN_RATIO_MIN_CORNEA = 2.0f; // 3.0f;
 
 	constexpr float SAMPLE_POOR_PEAK_TO_MEAN_AREA_MIN = 0.50f; // 0.25f;
 

@@ -40,6 +40,7 @@ namespace oct_report
 
 		bool isMacularReport(void) const;
 		bool isOpticDiscReport(void) const;
+		bool isWidefieldReport(void) const;
 		bool isCorneaReport(void) const;
 		bool isAngioReport(void) const;
 

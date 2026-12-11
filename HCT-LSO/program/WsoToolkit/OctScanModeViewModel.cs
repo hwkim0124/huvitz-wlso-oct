@@ -47,6 +47,7 @@ namespace WsoToolkit
         WsoOctScan.OctProtocolDescript _octProtocol = new();
         WsoOctScan.OctMacularSummaryDescriptor _macularSummary = new();
         WsoOctScan.OctOpticDiscSummaryDescriptor _optdiscSummary = new();
+        bool _isWidefieldDiscSummary = false;
 
         bool _isResultAnalyzed = false;
         // A full range result is never analyzed; it is loaded as a data source only, for browsing and export.
@@ -377,6 +378,18 @@ namespace WsoToolkit
                     _macularSummary = desc;
                     _stratumParam.chartCenterX = desc.foveaCenterX;
                     _stratumParam.chartCenterY = desc.foveaCenterY;
+                }
+
+                // A widefield cube report holds the optic disc as well as the fovea.
+                _isWidefieldDiscSummary = false;
+                if (WsoOctUtil.IsFundusScan(_octProtocol.patternCode))
+                {
+                    var disc = new WsoOctScan.OctOpticDiscSummaryDescriptor();
+                    if (OctAnalysis.GetOpticDiscSummary(_reportId, ref disc))
+                    {
+                        _optdiscSummary = disc;
+                        _isWidefieldDiscSummary = true;
+                    }
                 }
             }
             else if (WsoOctUtil.IsOpticDiscScan(_octProtocol.patternCode))
@@ -757,7 +770,18 @@ namespace WsoToolkit
                 return;
             }
 
-            if (IsMacularScanResult() || IsFundusScanResult())
+            if (IsFundusScanResult() && _isWidefieldDiscSummary)
+            {
+                // Widefield cube: fovea and optic disc together, kept to six lines to fit the box.
+                string s = string.Format("Fovea center: ({0:F2}, {1:F2}), valid: {2}\r\n", _macularSummary.foveaCenterX, _macularSummary.foveaCenterY, _macularSummary.isFoveaValid);
+                s += string.Format("Fovea line: {0}, lateral pos.: {1}, {2:F0} um\r\n", _macularSummary.foveaCenterLine, _macularSummary.foveaCenterXpos, _macularSummary.foveaCenterThick);
+                s += string.Format("Disc center: ({0:F2}, {1:F2}), valid: {2}\r\n", _optdiscSummary.nerveHeadCenterX, _optdiscSummary.nerveHeadCenterY, _optdiscSummary.isOpticDiscValid);
+                s += string.Format("Disc line: {0}, lateral pos.: {1}\r\n", _optdiscSummary.nerveHeadCenterLine, _optdiscSummary.nerveHeadCenterXpos);
+                s += string.Format("Disc / cup / rim area: {0:F2} / {1:F2} / {2:F2}\r\n", _optdiscSummary.discArea, _optdiscSummary.cupArea, _optdiscSummary.rimArea);
+                s += string.Format("C/D: {0:F2} vert., {1:F2} horz., {2:F2} area\r\n", _optdiscSummary.cupDiscVertRatio, _optdiscSummary.cupDiscHorzRatio, _optdiscSummary.cupDiscAreaRatio);
+                textReportSummary.Text = s;
+            }
+            else if (IsMacularScanResult() || IsFundusScanResult())
             {
                 string s = string.Format("Fovea center: ({0:F2}, {1:F2})\r\n", _macularSummary.foveaCenterX, _macularSummary.foveaCenterY);
                 s += string.Format("Center line: {0}, lateral pos.: {1}\r\n", _macularSummary.foveaCenterLine, _macularSummary.foveaCenterXpos);

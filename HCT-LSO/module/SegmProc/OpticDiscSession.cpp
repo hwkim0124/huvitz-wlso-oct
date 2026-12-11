@@ -82,6 +82,13 @@ bool segm_proc::OpticDiscSession::initialize(void)
 
 bool segm_proc::OpticDiscSession::rectify(void)
 {
+	// The disc margin is checked across neighbouring lines, and cleared when fewer than three
+	// lines show it. A widefield line pattern cannot pass that, so each B-scan keeps its own.
+	auto& desc = getScanDataSource()->getScanPattern();
+	if (desc.isFundusScan() && !desc.isEnfacePattern()) {
+		return true;
+	}
+
 	if (semt_retina::RetinaSegmentModel::isInitialized()) {
 		delineateOpticDiscMargins();
 	}
@@ -187,7 +194,7 @@ void segm_proc::OpticDiscSession::determineDiscRange(void)
 
 	auto bsegm = getPatternBsegm(0);
 	auto pattern = bsegm->getPatternDescript();
-	if (pattern.isOpticDiscScan() && pattern.isCubePattern() && pattern.getScanRangeX() < 12.0f)
+	// if (pattern.isOpticDiscScan() && pattern.isCubePattern() && pattern.getScanRangeX() < 12.0f)
 	{
 		d_ptr->enfaceHeight = 512;
 		d_ptr->enfaceWidth = 512;
@@ -234,10 +241,10 @@ bool segm_proc::OpticDiscSession::makeBRMImage(OctScanPattern pattern)
 			flags.push_back(output);
 
 			if (bsegm->getOpticNerveDiscRange(x1, x2)) {
-				disc1.x = (int)((float)x1 / pattern.getNumberOfScanPoints() * d_ptr->enfaceWidth);
-				disc1.y = (int)((float)i / (pattern.getNumberOfScanLines() - 1) * d_ptr->enfaceHeight);
-				disc2.x = (int)((float)x2 / pattern.getNumberOfScanPoints() *d_ptr->enfaceWidth);
-				disc2.y = (int)((float)i / (pattern.getNumberOfScanLines() - 1) * d_ptr->enfaceHeight);
+				disc1.x = (int)((float)x1 / pattern.getNumberOfScanPoints() * d_ptr->enfaceWidth + 0.5f);
+				disc1.y = (int)((float)i / (pattern.getNumberOfScanLines() - 1) * d_ptr->enfaceHeight + 0.5f);
+				disc2.x = (int)((float)x2 / pattern.getNumberOfScanPoints() *d_ptr->enfaceWidth + 0.5f);
+				disc2.y = (int)((float)i / (pattern.getNumberOfScanLines() - 1) * d_ptr->enfaceHeight + 0.5f);
 
 				if (pattern.isVerticalScan()) {
 					std::swap(disc1.x, disc1.y);

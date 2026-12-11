@@ -53,5 +53,6 @@ namespace oct_report
 	const float FOVEA_DISC_AREA_DIFF_MAX = 1.5f;
 
 	const float FOVEA_OPTIC_DISC_RANGE_X = 7.5f;
+	const float FOVEA_OPTIC_DISC_RANGE_X_WIDE = 11.0f;
 
 }

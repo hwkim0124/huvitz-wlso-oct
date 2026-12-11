@@ -183,6 +183,8 @@
     <ClInclude Include="ProtocolSourceSet.h" />
     <ClInclude Include="RadialDataSource.h" />
     <ClInclude Include="RasterDataSource.h" />
+    <ClInclude Include="WidefieldAngioReport.h" />
+    <ClInclude Include="WidefieldScanReport.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AngioDataSource.cpp" />
@@ -199,6 +201,8 @@
     <ClCompile Include="MacularScanReport.cpp" />
     <ClCompile Include="ProtocolReport.cpp" />
     <ClCompile Include="ProtocolReportSet.cpp" />
+    <ClCompile Include="WidefieldAngioReport.cpp" />
+    <ClCompile Include="WidefieldScanReport.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>

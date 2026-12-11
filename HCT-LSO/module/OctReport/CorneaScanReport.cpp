@@ -120,7 +120,7 @@ segm_scan::CorneaRadiusMap * oct_report::CorneaScanReport::getCurvatureRadiusMap
 
 std::unique_ptr<segm_scan::OcularEnfaceMap> oct_report::CorneaScanReport::createEnfaceMap(OcularLayerType upper, OcularLayerType lower, float upperOffset, float lowerOffset)
 {
-	auto plot = unique_ptr<CorneaEnfaceMap>(new CorneaEnfaceMap);
+	auto plot = make_unique<CorneaThicknessMap>();
 
 	const auto& desc = getProtocolSource()->getScanPattern();
 	const auto& bsegms = getProtocolSource()->getPatternBscanSegmList();
@@ -128,6 +128,11 @@ std::unique_ptr<segm_scan::OcularEnfaceMap> oct_report::CorneaScanReport::create
 	bool result = plot->setupThicknessMap(desc, upper, lower, upperOffset, lowerOffset, bsegms);
 
 	if (result) {
+		// The epithelium map is kept with the tear film removed, as HCT-9000 reports it.
+		// Done once here because the map is cached and the subtraction is not idempotent.
+		if (upper == OcularLayerType::EPI && lower == OcularLayerType::BOW) {
+			plot->applyTearFilmSubtraction();
+		}
 		return std::move(plot);
 	}
 	return nullptr;

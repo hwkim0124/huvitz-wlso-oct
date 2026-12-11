@@ -54,6 +54,8 @@ namespace oct_report
 	
 	protected:
 		void locateFoveaCenter(void);
+		void determineFoveaCenterInMacularScan(float rangeX, float rangeY, int numLines, int numPoints);
+		void detectFoveaCenterInMacularScan(float rangeX, float rangeY, int numLines, int numPoints);
 
 		segm_scan::MacularEnfaceImage* getEnfaceImage(OcularLayerType upper, OcularLayerType lower, float upperOffset = 0.0f, float lowerOffset = 0.0f);
 		segm_scan::MacularThicknessMap* getThicknessMap(OcularLayerType upper, OcularLayerType lower, float upperOffset = 0.0f, float lowerOffset = 0.0f);

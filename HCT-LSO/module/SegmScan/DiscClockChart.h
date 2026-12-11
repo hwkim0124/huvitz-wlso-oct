@@ -23,7 +23,7 @@ namespace segm_scan
 		DiscClockChart& operator=(const DiscClockChart& rhs);
 
 	public:
-		void setCircleSize(float diam = ONH_DISC_RNFL_345_SIZE);
+		void setCircleSize(float diam = ONH_DISC_RNFL_CIRCLE_SIZE);
 
 		float clockThickness(int section) const;
 		float quadrantThickness(int section) const;
