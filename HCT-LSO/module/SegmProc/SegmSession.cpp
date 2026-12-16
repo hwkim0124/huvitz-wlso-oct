@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "SegmSession.h"
 #include "SegmProc2.h"
+#include "semt_retina.h"
 
 using namespace segm_proc;
 
@@ -128,6 +129,8 @@ bool segm_proc::SegmSession::execute(void)
 	for (unsigned int k = 0; k < n_threads; k++) {
 		if (tasks[k].size() > 0) {
 			workers.push_back(std::thread([tasks, k]() {
+				// Image buffers are reused across this worker's B-scans and freed when it ends.
+				semt_retina::SegmBufferPool buffers;
 				for (auto p : tasks[k]) {
 					bool result = p->performAnalysis();
 					if (!result) {
@@ -163,6 +166,7 @@ bool segm_proc::SegmSession::execute(void)
 	for (unsigned int k = 0; k < n_threads; k++) {
 		if (tasks2[k].size() > 0) {
 			workers2.push_back(std::thread([tasks2, k]() {
+				semt_retina::SegmBufferPool buffers;
 				for (auto p : tasks2[k]) {
 					bool result = p->performAnalysis();
 					if (!result) {

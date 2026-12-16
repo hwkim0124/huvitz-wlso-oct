@@ -99,6 +99,11 @@ bool wso_system::OctScanning::initializeOctScanning(void)
 
 void wso_system::OctScanning::releaseOctScanning(void)
 {
+	// Joins the auto optimize workers: one left joinable terminates the process at exit.
+	if (auto optim = ScanOptimizer::getInstance(); optim) {
+		optim->ceaseOptimizing();
+	}
+
 	impl().process.releaseOctProcess();
 
 	if (auto grab = ScanGrab::getInstance(); grab) {

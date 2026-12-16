@@ -102,6 +102,9 @@
     <ClInclude Include="RetinaSegmFrame.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="SegmBufferPool.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="semt_retina.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -189,6 +192,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="RetinaSegmFrame.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="SegmBufferPool.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
