@@ -94,12 +94,14 @@ bool oct_scan::ScanAutoPolar::startOptimizing(void)
 	}
 
 	cancelOptimizing(true);
+	if (impl().threadWork.joinable()) {
+		// Called from the worker itself, which cannot be joined.
+		return false;
+	}
 	initializePolarStatus();
 
-	// Thread object should be joined before being reused. 
-	if (impl().threadWork.joinable()) {
-		impl().threadWork.join();
-	}
+	// Set here, not by the worker, so a cancel right after start is not missed.
+	impl().running = true;
 	impl().threadWork = thread{ &ScanAutoPolar::threadFunction };
 	return true;
 }
@@ -107,18 +109,17 @@ bool oct_scan::ScanAutoPolar::startOptimizing(void)
 
 void oct_scan::ScanAutoPolar::cancelOptimizing(bool wait)
 {
-	if (isRunning() && !isCancelling()) {
+	if (isRunning()) {
 		d_ptr->stopping = true;
-
-		if (wait) {
-			// Thread object should be joined before being reused. 
-			if (impl().threadWork.joinable()) {
-				impl().threadWork.join();
-			}
-		}
 	}
 
-	d_ptr->stopping = false;
+	// A run that ended by itself is joined too: a joinable thread left at exit terminates the process.
+	// Without a join the request stays set until the worker is next joined or restarted.
+	auto& worker = impl().threadWork;
+	if (wait && worker.joinable() && worker.get_id() != this_thread::get_id()) {
+		worker.join();
+		d_ptr->stopping = false;
+	}
 	return;
 }
 
@@ -169,7 +170,6 @@ void oct_scan::ScanAutoPolar::initializePolarStatus(void)
 
 void oct_scan::ScanAutoPolar::threadFunction(void)
 {
-	d_ptr->running = true;
 	onScanOptimizingStarted();
 
 	while (true)
@@ -265,10 +265,6 @@ bool oct_scan::ScanAutoPolar::phaseAutoPolar_Initiate(void)
 	else {
 		changePolarPhase(AutoPolarPhase::NO_SIGNAL);
 		LogD() << "Auto Polar: target not found => no_signal, qidx: " << quality;
-		/*
-		changePolarPhase(AutoPolarPhase::CANCELED, true);
-		LogD() << "Auto Polar: target not found => canceled";
-		*/
 	}
 	return true;
 }

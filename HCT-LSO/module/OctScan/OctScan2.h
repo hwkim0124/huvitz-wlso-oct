@@ -167,7 +167,7 @@ namespace oct_scan
 
 	constexpr float AUTO_FOCUS_MOVE_STEP_SEARCH = 3.0f; // 2.5f;
 	constexpr float AUTO_FOCUS_MOVE_STEP_ALIGN = 1.5f; // 0.5f;
-	constexpr float AUTO_FOCUS_MOVE_STEP_CONFIRM = 0.5f;
+	constexpr float AUTO_FOCUS_MOVE_STEP_CONFIRM = 0.25f; // 0.5f;
 	constexpr float AUTO_FOCUS_MOVE_STEP_GUESS = 1.5f;
 
 	constexpr int AUTO_FOCUS_RETRY_MAX_FORWARD = 9; // 5;
@@ -183,8 +183,8 @@ namespace oct_scan
 	constexpr int AUTO_FOCUS_MOMENTS_RETRACE = 5; // 3;
 	constexpr int AUTO_FOCUS_RESISTS_FORWARD = 3; // 7; // 3;
 	constexpr int AUTO_FOCUS_RESISTS_RETRACE = 3; // 7; // 3;
-	constexpr int AUTO_FOCUS_RESISTS_FORWARD2 = 1; // 3;
-	constexpr int AUTO_FOCUS_RESISTS_RETRACE2 = 1; // 3;
+	constexpr int AUTO_FOCUS_RESISTS_FORWARD2 = 5; // 1; // 3;
+	constexpr int AUTO_FOCUS_RESISTS_RETRACE2 = 5; // 1; // 3;
 
 	constexpr int AUTO_FOCUS_FORWARDS_LIMIT2 = 7;
 	constexpr int AUTO_FOCUS_RETRACES_LIMIT2 = 7;
@@ -227,8 +227,8 @@ namespace oct_scan
 	constexpr int AUTO_POLAR_MOMENTS_RETRACE = 5; // 3;
 	constexpr int AUTO_POLAR_RESISTS_FORWARD = 3; // 7; // 3;
 	constexpr int AUTO_POLAR_RESISTS_RETRACE = 3; // 7; // 3;
-	constexpr int AUTO_POLAR_RESISTS_FORWARD2 = 1; // 7; // 3;
-	constexpr int AUTO_POLAR_RESISTS_RETRACE2 = 1; // 7; // 3;
+	constexpr int AUTO_POLAR_RESISTS_FORWARD2 = 3; // 1; // 7; // 3;
+	constexpr int AUTO_POLAR_RESISTS_RETRACE2 = 3; // 1; // 7; // 3;
 
 	constexpr int AUTO_POLAR_FORWARDS_LIMIT2 = 7;
 	constexpr int AUTO_POLAR_RETRACES_LIMIT2 = 7;

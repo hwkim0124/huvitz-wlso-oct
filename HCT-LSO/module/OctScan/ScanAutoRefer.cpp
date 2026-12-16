@@ -106,6 +106,10 @@ bool oct_scan::ScanAutoRefer::startOptimizing(bool isAnterior, bool autoCenter, 
 	}
 
 	cancelOptimizing(true);
+	if (getImpl().threadWork.joinable()) {
+		// Called from the worker itself, which cannot be joined.
+		return false;
+	}
 	resetReferStatus();
 
 	d_ptr->autoCenter = autoCenter;
@@ -118,10 +122,8 @@ bool oct_scan::ScanAutoRefer::startOptimizing(bool isAnterior, bool autoCenter, 
 
 	LogD() << "Auto Reference started, anterior: " << isAnterior << ", autoCenter: " << autoCenter << ", motorInRange: " << motorInRange << ", narrowTarget: " << narrowTarget << ", smallStep: " << smallStep << ", measureMode: " << measureMode << ", upperTarget: " << upperTarget; 
 
-	// Thread object should be joined before being reused. 
-	if (getImpl().threadWork.joinable()) {
-		getImpl().threadWork.join();
-	}
+	// Set here, not by the worker, so a cancel right after start is not missed.
+	d_ptr->running = true;
 	getImpl().threadWork = thread{ &ScanAutoRefer::threadFunction };
 	return true;
 }
@@ -129,20 +131,22 @@ bool oct_scan::ScanAutoRefer::startOptimizing(bool isAnterior, bool autoCenter, 
 
 void oct_scan::ScanAutoRefer::cancelOptimizing(bool wait)
 {
-	if (isRunning() && !isCancelling()) {
+	bool wasRunning = isRunning();
+	if (wasRunning) {
 		d_ptr->stopping = true;
 	}
 
-	if (wait) {
-		// Thread object should be joined before being reused. 
-		if (getImpl().threadWork.joinable()) {
-			getImpl().threadWork.join();
-		}
+	// A run that ended by itself is joined too: a joinable thread left at exit terminates the process.
+	// Without a join the request stays set until the worker is next joined or restarted.
+	auto& worker = getImpl().threadWork;
+	if (wait && worker.joinable() && worker.get_id() != this_thread::get_id()) {
+		worker.join();
+		d_ptr->stopping = false;
 	}
-	LogD() << "Auto reference cancelled";
 
-	d_ptr->stopping = false;
-	// d_ptr->cbAutoRefer = nullptr;
+	if (wasRunning) {
+		LogD() << "Auto reference cancelled";
+	}
 	return;
 }
 
@@ -195,7 +199,6 @@ void oct_scan::ScanAutoRefer::resetReferStatus(void)
 
 void oct_scan::ScanAutoRefer::threadFunction(void)
 {
-	d_ptr->running = true;
 	onScanOptimizingStarted();
 
 	while (true)
@@ -835,7 +838,7 @@ bool oct_scan::ScanAutoRefer::isTargetFound(void)
 bool oct_scan::ScanAutoRefer::isTargetAtCenter(void)
 {
 	int offset = getTargetOffsetFromCenter();
-	int centerMin = (isNarrowTarget() ? -35 : AUTO_REFER_CENTER_OFFSET_MIN);
+	int centerMin = 0; // (isNarrowTarget() ? -35 : AUTO_REFER_CENTER_OFFSET_MIN);
 	int centerMax = (isNarrowTarget() ? +35 : AUTO_REFER_CENTER_OFFSET_MAX);
 	bool center = false;
 	if (offset >= centerMin && offset <= centerMax) {

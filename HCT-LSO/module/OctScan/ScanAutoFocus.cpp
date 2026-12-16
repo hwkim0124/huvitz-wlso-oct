@@ -95,12 +95,14 @@ bool oct_scan::ScanAutoFocus::startOptimizing(void)
 	}
 
 	cancelOptimizing(true);
+	if (impl().threadWork.joinable()) {
+		// Called from the worker itself, which cannot be joined.
+		return false;
+	}
 	initializeFocusStatus();
 
-	// Thread object should be joined before being reused. 
-	if (impl().threadWork.joinable()) {
-		impl().threadWork.join();
-	}
+	// Set here, not by the worker, so a cancel right after start is not missed.
+	impl().running = true;
 	impl().threadWork = thread{ &ScanAutoFocus::threadFunction };
 	return true;
 }
@@ -108,17 +110,17 @@ bool oct_scan::ScanAutoFocus::startOptimizing(void)
 
 void oct_scan::ScanAutoFocus::cancelOptimizing(bool wait)
 {
-	if (isRunning() && !isCancelling()) {
+	if (isRunning()) {
 		d_ptr->stopping = true;
-
-		if (wait) {
-			// Thread object should be joined before being reused. 
-			if (impl().threadWork.joinable()) {
-				impl().threadWork.join();
-			}
-		}
 	}
-	d_ptr->stopping = false;
+
+	// A run that ended by itself is joined too: a joinable thread left at exit terminates the process.
+	// Without a join the request stays set until the worker is next joined or restarted.
+	auto& worker = impl().threadWork;
+	if (wait && worker.joinable() && worker.get_id() != this_thread::get_id()) {
+		worker.join();
+		d_ptr->stopping = false;
+	}
 	return;
 }
 
@@ -169,7 +171,6 @@ void oct_scan::ScanAutoFocus::initializeFocusStatus(void)
 
 void oct_scan::ScanAutoFocus::threadFunction(void)
 {
-	impl().running = true;
 	onScanOptimizingStarted();
 
 	while (true)
@@ -265,10 +266,6 @@ bool oct_scan::ScanAutoFocus::phaseAutoFocus_Initiate(void)
 	else {
 		changeFocusPhase(AutoFocusPhase::NO_SIGNAL);
 		LogD() << "Auto Focus: target not found => no_signal, qidx: " << quality;
-		/*
-		changeFocusPhase(AutoFocusPhase::CANCELED);
-		DebugOut2() << "Auto Focus: target not found => canceled";
-		*/
 	}
 	return true;
 }
