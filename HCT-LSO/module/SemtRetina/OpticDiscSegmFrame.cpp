@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "OpticDiscSegmFrame.h"
 #include "OpticDiscSegmenter.h"
+#include "SegmBufferPool.h"
 
 #include "cpp_util.h"
 #include "ret_segm.h"
@@ -32,6 +33,8 @@ OpticDiscSegmFrame& semt_retina::OpticDiscSegmFrame::operator=(OpticDiscSegmFram
 
 bool semt_retina::OpticDiscSegmFrame::segmentLayers(bool angio)
 {
+	// The large image buffers of this B-scan come from the thread's pool.
+	SegmBufferPool::Use buffers;
 	resetRetinaSegmenter();
 
 	auto* segm = opticDiscSegmenter();

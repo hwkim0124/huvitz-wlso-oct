@@ -2,6 +2,7 @@
 #include "RetinaInferPipeline.h"
 #include "RetinaSegmenter.h"
 #include "RetinaSegmentModel.h"
+#include "SegmBufferPool.h"
 
 #include "cpp_util.h"
 #include "ret_segm.h"
@@ -19,8 +20,9 @@ struct RetinaInferPipeline::RetinaInferPipelineImpl
 {
 	const RetinaSegmenter* segm = nullptr;
 
-	vector<float> probMaps;
-	vector<int> indices;
+	// Image-sized, so they come from the thread's buffer pool.
+	SegmBufferVector<float> probMaps;
+	SegmBufferVector<int> indices;
 	int map_width = 0;
 	int map_height = 0;
 
@@ -63,7 +65,7 @@ bool semt_retina::RetinaInferPipeline::inferProbabilityMaps(void)
 	cv::resize(image->getCvMatConst(), input.getCvMat(), Size(input_w, input_h), 0.0, 0.0, INTER_AREA);
 
 	int map_size = (resa->isAngio() ? RetinaSegmentModel::outputProbMapSizeS() : RetinaSegmentModel::outputProbMapSizeM());
-	auto probs = vector<float>(map_size);
+	auto probs = SegmBufferVector<float>(map_size);
 
 	auto* p_data = input.getCvMatConst().data;
 	float* p_prob = probs.data();
@@ -76,7 +78,7 @@ bool semt_retina::RetinaInferPipeline::inferProbabilityMaps(void)
 	cv::Mat dst;
 
 	cv::resize(src, dst, cv::Size(width, height), 0.0, 0.0, INTER_LINEAR);
-	std::vector<float> output;
+	SegmBufferVector<float> output;
 	if (dst.isContinuous()) {
 		output.assign((float*)dst.datastart, (float*)dst.dataend);
 	}
@@ -91,7 +93,7 @@ bool semt_retina::RetinaInferPipeline::inferProbabilityMaps(void)
 	impl().map_height = height;
 	impl().probMaps = output;
 
-	std::vector<int> indice = vector<int>(width * height, 0);
+	auto indice = SegmBufferVector<int>(width * height, 0);
 	auto* vits = probMapVitreous();
 	auto* rnfl = probMapRnfl();
 	auto* iopl = probMapIplOpl();

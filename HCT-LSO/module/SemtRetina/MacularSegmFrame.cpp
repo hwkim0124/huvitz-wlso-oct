@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "MacularSegmFrame.h"
 #include "MacularSegmenter.h"
+#include "SegmBufferPool.h"
 
 #include "cpp_util.h"
 #include "ret_segm.h"
@@ -32,6 +33,8 @@ MacularSegmFrame& semt_retina::MacularSegmFrame::operator=(MacularSegmFrame&& rh
 
 bool semt_retina::MacularSegmFrame::segmentLayers(bool angio)
 {
+	// The large image buffers of this B-scan come from the thread's pool.
+	SegmBufferPool::Use buffers;
 	resetRetinaSegmenter();
 
 	auto* segm = macularSegmenter();

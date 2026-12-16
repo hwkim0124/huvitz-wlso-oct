@@ -189,9 +189,11 @@ bool semt_retina::BscanResampler::createSourceEdgeMaps(void) const
 	const int KERNEL_COLS = 5;
 
 	Mat matSrc = image->getCvMatConst();
-	Mat kernel = Mat::zeros(KERNEL_ROWS, KERNEL_COLS, CV_32F);
-	kernel.rowRange(0, KERNEL_ROWS / 2).setTo(-1.0f);
-	kernel.rowRange(KERNEL_ROWS / 2 + 1, KERNEL_ROWS).setTo(+1.0f);
+	// The kernel is constant along each row, so it is applied as a row sum and a column filter.
+	Mat kernelX = Mat::ones(1, KERNEL_COLS, CV_32F);
+	Mat kernelY = Mat::zeros(KERNEL_ROWS, 1, CV_32F);
+	kernelY.rowRange(0, KERNEL_ROWS / 2).setTo(-1.0f);
+	kernelY.rowRange(KERNEL_ROWS / 2 + 1, KERNEL_ROWS).setTo(+1.0f);
 
 	{
 		auto mean = sample->imageMean();
@@ -201,7 +203,7 @@ bool semt_retina::BscanResampler::createSourceEdgeMaps(void) const
 		Mat matDst, matGrad, matOut;
 		cv::copyMakeBorder(matSrc, matDst, 9, 9, 0, 0, cv::BORDER_CONSTANT, mean);
 		// matDst.setTo(gmax, (matDst > gmax));
-		cv::filter2D(matDst, matGrad, CV_32F, kernel, Point(-1, -1), 0.0, cv::BORDER_REFLECT);
+		cv::sepFilter2D(matDst, matGrad, CV_32F, kernelX, kernelY, Point(-1, -1), 0.0, cv::BORDER_REFLECT);
 		matOut = matGrad(cv::Rect(0, 9, matGrad.cols, matGrad.rows - 18));
 
 		matOut.setTo(0.0f, (matOut < 0.0f));
@@ -217,7 +219,7 @@ bool semt_retina::BscanResampler::createSourceEdgeMaps(void) const
 		Mat matDst, matGrad, matOut;
 		cv::copyMakeBorder(matSrc, matDst, 9, 9, 0, 0, cv::BORDER_CONSTANT, mean);
 		matDst.setTo(gmin, (matDst < gmin));
-		cv::filter2D(matDst, matGrad, CV_32F, kernel, Point(-1, -1), 0.0, cv::BORDER_REFLECT);
+		cv::sepFilter2D(matDst, matGrad, CV_32F, kernelX, kernelY, Point(-1, -1), 0.0, cv::BORDER_REFLECT);
 		matOut = matGrad(cv::Rect(0, 9, matGrad.cols, matGrad.rows - 18));
 
 		matOut.setTo(0.0f, (matOut < 0.0f));
@@ -225,8 +227,8 @@ bool semt_retina::BscanResampler::createSourceEdgeMaps(void) const
 		impl().srcRiseEdgeHigh.getCvMat() = matOut;
 	}
 	*/
-	kernel.rowRange(0, KERNEL_ROWS / 2).setTo(+1.0f);
-	kernel.rowRange(KERNEL_ROWS / 2 + 1, KERNEL_ROWS).setTo(-1.0f);
+	kernelY.rowRange(0, KERNEL_ROWS / 2).setTo(+1.0f);
+	kernelY.rowRange(KERNEL_ROWS / 2 + 1, KERNEL_ROWS).setTo(-1.0f);
 
 	{
 		auto mean = sample->imageMean();
@@ -236,7 +238,7 @@ bool semt_retina::BscanResampler::createSourceEdgeMaps(void) const
 		Mat matDst, matGrad, matOut;
 		cv::copyMakeBorder(matSrc, matDst, 9, 9, 0, 0, cv::BORDER_CONSTANT, mean);
 		// matDst.setTo(gmax, (matDst > gmax));
-		cv::filter2D(matDst, matGrad, CV_32F, kernel, Point(-1, -1), 0.0, cv::BORDER_REFLECT);
+		cv::sepFilter2D(matDst, matGrad, CV_32F, kernelX, kernelY, Point(-1, -1), 0.0, cv::BORDER_REFLECT);
 		matOut = matGrad(cv::Rect(0, 9, matGrad.cols, matGrad.rows - 18));
 
 		matOut.setTo(0.0f, (matOut < 0.0f));
@@ -253,7 +255,7 @@ bool semt_retina::BscanResampler::createSourceEdgeMaps(void) const
 		Mat matDst, matGrad, matOut;
 		cv::copyMakeBorder(matSrc, matDst, 9, 9, 0, 0, cv::BORDER_CONSTANT, mean);
 		matDst.setTo(gmin, (matDst < gmin));
-		cv::filter2D(matDst, matGrad, CV_32F, kernel, Point(-1, -1), 0.0, cv::BORDER_REFLECT);
+		cv::sepFilter2D(matDst, matGrad, CV_32F, kernelX, kernelY, Point(-1, -1), 0.0, cv::BORDER_REFLECT);
 		matOut = matGrad(cv::Rect(0, 9, matGrad.cols, matGrad.rows - 18));
 
 		matOut.setTo(0.0f, (matOut < 0.0f));
