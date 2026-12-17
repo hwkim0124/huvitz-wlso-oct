@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "RetinaSegmentModel.h"
+#include "RetinaOrtBackend.h"
 #include "retina_layer_model_api.h"
 
 #include <atomic>
@@ -18,6 +19,7 @@ using namespace cv;
 struct RetinaSegmentModel::RetinaSegmentModelImpl
 {
     bool initialized = false;
+    bool useOrtBackend = false;
     std::mutex mutexLock;
 
     RetinaSegmentModelImpl()
@@ -53,14 +55,18 @@ bool RetinaSegmentModel::initializeNetwork()
 
     impl().initialized = false;
 
-    RlmStatus status = RlmInitializeNetwork();
-    if (status != RLM_STATUS_OK) {
-        LogD() << "Retina layer model initialization failed";
-        return false;
+    // GPU first; the OpenVINO runtime stays as the CPU path.
+    impl().useOrtBackend = RetinaOrtBackend::instance().load();
+    if (!impl().useOrtBackend) {
+        RlmStatus status = RlmInitializeNetwork();
+        if (status != RLM_STATUS_OK) {
+            LogD() << "Retina layer model initialization failed";
+            return false;
+        }
     }
     
     impl().initialized = true;
-    LogD() << "Retina layer model initialized";
+    LogD() << "Retina layer model initialized, " << (impl().useOrtBackend ? "ONNX Runtime CUDA" : "OpenVINO CPU");
     return true;
 }
 
@@ -73,6 +79,9 @@ bool RetinaSegmentModel::isInitialized()
 bool semt_retina::RetinaSegmentModel::runInference(const unsigned char* bscan, int width, int height, float* probs)
 {
     unique_lock<mutex> lock(impl().mutexLock);
+    if (impl().useOrtBackend) {
+        return RetinaOrtBackend::instance().infer(bscan, width, height, probs);
+    }
     // RlmStatus status = RlmInferRetinaBscan(static_cast<const void*>(bscan), width, height, 1, probs, nullptr);
     
     RlmStatus status;

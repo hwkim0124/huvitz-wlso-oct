@@ -133,19 +133,21 @@
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)module\CppUtil;$(SolutionDir)module\WsoDomain;$(SolutionDir)module\RetSegm;$(SolutionDir)externs\hoctnet\include;$(SolutionDir)packages\vcpkg-wsotoolkit.1.0.1\installed\x64-windows\include\opencv4</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)module\CppUtil;$(SolutionDir)module\WsoDomain;$(SolutionDir)module\RetSegm;$(SolutionDir)externs\hoctnet\include;$(SolutionDir)externs\onnxruntime\include;$(SolutionDir)packages\vcpkg-wsotoolkit.1.0.1\installed\x64-windows\include\opencv4</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
       <AdditionalDependencies>cpputil.lib;wsodomain.lib;retsegm.lib;retina_layer_model.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(OutDir);$(SolutionDir)externs\hoctnet\lib\$(Configuration)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(OutDir);$(SolutionDir)externs\hoctnet\lib\$(Configuration);$(SolutionDir)externs\onnxruntime\lib</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
       <Command>xcopy "$(SolutionDir)externs\hoctnet\bin\$(Configuration)\*.dll" "$(OutDir)." /y /d
-xcopy "$(SolutionDir)externs\hoctnet\bin\$(Configuration)\retina_segm_engine_*.*" "$(OutDir).." /y /d</Command>
-      <Message>Copy the retina layer model runtime to system_libs and its model files next to the executable</Message>
+if exist "$(SolutionDir)externs\onnxruntime\bin\onnxruntime.dll" xcopy "$(SolutionDir)externs\onnxruntime\bin\*.dll" "$(OutDir)." /y /d
+if exist "$(SolutionDir)externs\cuda\bin\cudart64_12.dll" xcopy "$(SolutionDir)externs\cuda\bin\*.dll" "$(OutDir)." /y /d
+if exist "$(SolutionDir)externs\cudnn\bin\cudnn64_9.dll" xcopy "$(SolutionDir)externs\cudnn\bin\*.dll" "$(OutDir)." /y /d</Command>
+      <Message>Copy the retina layer model runtime, ONNX Runtime and its CUDA libraries to system_libs</Message>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -159,7 +161,7 @@ xcopy "$(SolutionDir)externs\hoctnet\bin\$(Configuration)\retina_segm_engine_*.*
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)module\CppUtil;$(SolutionDir)module\WsoDomain;$(SolutionDir)module\RetSegm;$(SolutionDir)externs\hoctnet\include;$(SolutionDir)packages\vcpkg-wsotoolkit.1.0.1\installed\x64-windows\include\opencv4</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)module\CppUtil;$(SolutionDir)module\WsoDomain;$(SolutionDir)module\RetSegm;$(SolutionDir)externs\hoctnet\include;$(SolutionDir)externs\onnxruntime\include;$(SolutionDir)packages\vcpkg-wsotoolkit.1.0.1\installed\x64-windows\include\opencv4</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -168,12 +170,14 @@ xcopy "$(SolutionDir)externs\hoctnet\bin\$(Configuration)\retina_segm_engine_*.*
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableUAC>false</EnableUAC>
       <AdditionalDependencies>cpputil.lib;wsodomain.lib;retsegm.lib;retina_layer_model.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(OutDir);$(SolutionDir)externs\hoctnet\lib\$(Configuration)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(OutDir);$(SolutionDir)externs\hoctnet\lib\$(Configuration);$(SolutionDir)externs\onnxruntime\lib</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
       <Command>xcopy "$(SolutionDir)externs\hoctnet\bin\$(Configuration)\*.dll" "$(OutDir)." /y /d
-xcopy "$(SolutionDir)externs\hoctnet\bin\$(Configuration)\retina_segm_engine_*.*" "$(OutDir).." /y /d</Command>
-      <Message>Copy the retina layer model runtime to system_libs and its model files next to the executable</Message>
+if exist "$(SolutionDir)externs\onnxruntime\bin\onnxruntime.dll" xcopy "$(SolutionDir)externs\onnxruntime\bin\*.dll" "$(OutDir)." /y /d
+if exist "$(SolutionDir)externs\cuda\bin\cudart64_12.dll" xcopy "$(SolutionDir)externs\cuda\bin\*.dll" "$(OutDir)." /y /d
+if exist "$(SolutionDir)externs\cudnn\bin\cudnn64_9.dll" xcopy "$(SolutionDir)externs\cudnn\bin\*.dll" "$(OutDir)." /y /d</Command>
+      <Message>Copy the retina layer model runtime, ONNX Runtime and its CUDA libraries to system_libs</Message>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -204,6 +208,7 @@ xcopy "$(SolutionDir)externs\hoctnet\bin\$(Configuration)\retina_segm_engine_*.*
     <ClInclude Include="RetinaBandExtractor.h" />
     <ClInclude Include="RetinaBoundary.h" />
     <ClInclude Include="RetinaInferPipeline.h" />
+    <ClInclude Include="RetinaOrtBackend.h" />
     <ClInclude Include="RetinaSegmCriteria.h" />
     <ClInclude Include="RetinaSegmenter.h" />
     <ClInclude Include="RetinaSegmentModel.h" />
@@ -235,6 +240,7 @@ xcopy "$(SolutionDir)externs\hoctnet\bin\$(Configuration)\retina_segm_engine_*.*
     <ClCompile Include="RetinaBandExtractor.cpp" />
     <ClCompile Include="RetinaBoundary.cpp" />
     <ClCompile Include="RetinaInferPipeline.cpp" />
+    <ClCompile Include="RetinaOrtBackend.cpp" />
     <ClCompile Include="RetinaSegmCriteria.cpp" />
     <ClCompile Include="RetinaSegmenter.cpp" />
     <ClCompile Include="RetinaSegmentModel.cpp" />
