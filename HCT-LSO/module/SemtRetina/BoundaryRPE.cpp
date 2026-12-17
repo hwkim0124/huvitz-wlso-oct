@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "BoundaryRPE.h"
 #include "RetinaSegmenter.h"
+#include "SegmImageOps.h"
 
 #include "cpp_util.h"
 #include "ret_segm.h"
@@ -132,10 +133,7 @@ bool semt_retina::BoundaryRPE::reconstructLayer(void)
 	auto* edge = resa->sourceRiseEdge();
 	Mat fall = edge->getCvMatConst();
 
-	Mat matCost;
-	fall.copyTo(matCost);
-	matCost *= -1.0f;
-	matCost.copyTo(this->pathCostMat());
+	fall.convertTo(this->pathCostMat(), CV_32F, -1.0);
 	
 	if (!searchPathMinCost()) {
 		return false;
@@ -263,13 +261,13 @@ bool semt_retina::BoundaryRPE::prepareGradientMap(void)
 		Mat matDst, matGrad, matOut;
 
 		cv::copyMakeBorder(matSrc, matDst, 9, 9, 0, 0, cv::BORDER_CONSTANT, mean);
-		matDst.setTo(gmax, (matDst > gmax));
+		clampAbove(matDst, saturate_cast<uchar>(gmax));
 		cv::sepFilter2D(matDst, matGrad, CV_32F, kernelX, kernelY, Point(-1, -1), 0.0, cv::BORDER_REFLECT);
 		matOut = matGrad(cv::Rect(0, 9, matGrad.cols, matGrad.rows - 18));
 
-		matOut.setTo(0.0f, (matOut < 0.0f));
+		clampBelow(matOut, 0.0f);
 		cv::normalize(matOut, matOut, 0.0, 1.0, cv::NORM_MINMAX);
-		matOut.copyTo(this->pathEdgeMat());
+		this->pathEdgeMat() = matOut;
 	}
 	return true;
 }
@@ -280,11 +278,7 @@ bool semt_retina::BoundaryRPE::preparePathCostMap(void)
 	Mat& matEdge = this->pathEdgeMat();
 	Mat& matProb = this->pathProbMat();
 
-	Mat matCost;
-	matEdge.copyTo(matCost);
-	
-	matCost *= -1.0f;
-	matCost.copyTo(this->pathCostMat());
+	matEdge.convertTo(this->pathCostMat(), CV_32F, -1.0);
 	return true;
 }
 

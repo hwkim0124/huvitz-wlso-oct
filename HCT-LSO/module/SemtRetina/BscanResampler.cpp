@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "BscanResampler.h"
 #include "RetinaSegmenter.h"
+#include "SegmImageOps.h"
 
 #include "cpp_util.h"
 #include "ret_segm.h"
@@ -206,7 +207,7 @@ bool semt_retina::BscanResampler::createSourceEdgeMaps(void) const
 		cv::sepFilter2D(matDst, matGrad, CV_32F, kernelX, kernelY, Point(-1, -1), 0.0, cv::BORDER_REFLECT);
 		matOut = matGrad(cv::Rect(0, 9, matGrad.cols, matGrad.rows - 18));
 
-		matOut.setTo(0.0f, (matOut < 0.0f));
+		clampBelow(matOut, 0.0f);
 		cv::normalize(matOut, matOut, 0.0f, 1.0f, cv::NORM_MINMAX);
 		impl().srcRiseEdge.getCvMat() = matOut;
 	}
@@ -241,7 +242,7 @@ bool semt_retina::BscanResampler::createSourceEdgeMaps(void) const
 		cv::sepFilter2D(matDst, matGrad, CV_32F, kernelX, kernelY, Point(-1, -1), 0.0, cv::BORDER_REFLECT);
 		matOut = matGrad(cv::Rect(0, 9, matGrad.cols, matGrad.rows - 18));
 
-		matOut.setTo(0.0f, (matOut < 0.0f));
+		clampBelow(matOut, 0.0f);
 		cv::normalize(matOut, matOut, 0.0f, 1.0f, cv::NORM_MINMAX);
 		impl().srcFallEdge.getCvMat() = matOut;
 	}

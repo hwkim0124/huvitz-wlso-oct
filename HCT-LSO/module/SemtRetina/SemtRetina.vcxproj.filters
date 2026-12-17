@@ -108,6 +108,9 @@
     <ClInclude Include="SegmBufferPool.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="SegmImageOps.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="semt_retina.h">
       <Filter>Header Files</Filter>
     </ClInclude>

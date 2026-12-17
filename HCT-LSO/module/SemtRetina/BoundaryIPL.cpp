@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "BoundaryIPL.h"
 #include "RetinaSegmenter.h"
+#include "SegmImageOps.h"
 
 #include "cpp_util.h"
 #include "ret_segm.h"
@@ -122,10 +123,7 @@ bool semt_retina::BoundaryIPL::reconstructLayer(void)
 	// auto* edge = resa->sourceFallEdgeHigh();
 	auto* edge = resa->sourceFallEdge();
 	Mat fall = edge->getCvMatConst();
-	Mat matCost;
-	fall.copyTo(matCost);
-	matCost *= -1.0f;
-	matCost.copyTo(this->pathCostMat());
+	fall.convertTo(this->pathCostMat(), CV_32F, -1.0);
 
 	if (!searchPathMinCost()) {
 		return false;
@@ -225,9 +223,9 @@ bool semt_retina::BoundaryIPL::prepareGradientMap(void)
 		cv::sepFilter2D(matDst, matGrad, CV_32F, kernelX, kernelY, Point(-1, -1), 0.0, cv::BORDER_REFLECT);
 		matOut = matGrad(cv::Rect(0, 9, matGrad.cols, matGrad.rows - 18));
 
-		matOut.setTo(0.0f, (matOut < 0.0f));
+		clampBelow(matOut, 0.0f);
 		cv::normalize(matOut, matOut, 0.0, 1.0, cv::NORM_MINMAX);
-		matOut.copyTo(this->pathEdgeMat());
+		this->pathEdgeMat() = matOut;
 	}
 
 	return true;
@@ -238,10 +236,7 @@ bool semt_retina::BoundaryIPL::preparePathCostMap(void)
 {
 	const Mat& matEdge = this->pathEdgeMat();
 
-	Mat matCost;
-	matEdge.copyTo(matCost);
-	matCost *= -1.0f;
-	matCost.copyTo(this->pathCostMat());
+	matEdge.convertTo(this->pathCostMat(), CV_32F, -1.0);
 	return true;
 }
 

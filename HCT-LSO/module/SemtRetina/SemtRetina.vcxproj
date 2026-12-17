@@ -214,6 +214,7 @@ if exist "$(SolutionDir)externs\cudnn\bin\cudnn64_9.dll" xcopy "$(SolutionDir)ex
     <ClInclude Include="RetinaSegmentModel.h" />
     <ClInclude Include="RetinaSegmFrame.h" />
     <ClInclude Include="SegmBufferPool.h" />
+    <ClInclude Include="SegmImageOps.h" />
     <ClInclude Include="semt_retina.h" />
     <ClInclude Include="SemtRetina.h" />
   </ItemGroup>

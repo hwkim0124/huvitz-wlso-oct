@@ -1,9 +1,12 @@
 #include "pch.h"
 #include "BoundaryBRM.h"
 #include "RetinaSegmenter.h"
+#include "SegmImageOps.h"
 
 #include "cpp_util.h"
 #include "ret_segm.h"
+
+#include <algorithm>
 
 using namespace semt_retina;
 using namespace ret_segm;
@@ -121,10 +124,7 @@ bool semt_retina::BoundaryBRM::reconstructLayer(void)
 	auto* edge = resa->sourceFallEdge();
 	Mat fall = edge->getCvMatConst();
 
-	Mat matCost;
-	fall.copyTo(matCost);
-	matCost *= -1.0f;
-	matCost.copyTo(this->pathCostMat());
+	fall.convertTo(this->pathCostMat(), CV_32F, -1.0);
 
 	if (!searchPathMinCost()) {
 		return false;
@@ -216,6 +216,7 @@ bool semt_retina::BoundaryBRM::prepareGradientMap(void)
 	auto* segm = retinaSegmenter();
 	auto* crta = segm->retinaSegmCriteria();
 	auto* resa = segm->bscanResampler();
+	auto* band = segm->retinaBandExtractor();
 	auto* image = resa->imageSample();
 
 	const int KERNEL_ROWS = crta->getGradientKernelRowsBRM();
@@ -228,20 +229,29 @@ bool semt_retina::BoundaryBRM::prepareGradientMap(void)
 	kernelY.rowRange(0, KERNEL_ROWS / 2).setTo(+1.0f);
 	kernelY.rowRange(KERNEL_ROWS / 2 + 1, KERNEL_ROWS).setTo(-1.0f);
 
-	{
+	// preparePathCostMap() reads the image edge map only in columns where the ILM touches
+	// the top of the image.
+	const auto& ilms = segm->boundaryILM()->sampleYs();
+	const int TOP_MARGIN = crta->getPathTopOverMarginILM();
+	const bool topOver = any_of(ilms.cbegin(), ilms.cend(), [=](int y) { return y <= TOP_MARGIN; });
+
+	if (topOver) {
 		auto mean = image->imageMean();
 		auto stdv = image->imageStdev();
 		int gmin = (int)(mean + stdv * 1.0f);
 		Mat matDst, matGrad, matOut;
 
 		cv::copyMakeBorder(matSrc, matDst, 9, 9, 0, 0, cv::BORDER_CONSTANT, mean);
-		matDst.setTo(gmin, (matDst < gmin));
+		clampBelow(matDst, saturate_cast<uchar>(gmin));
 		cv::sepFilter2D(matDst, matGrad, CV_32F, kernelX, kernelY, Point(-1, -1), 0.0, cv::BORDER_REFLECT);
 		matOut = matGrad(cv::Rect(0, 9, matGrad.cols, matGrad.rows - 18));
 
-		matOut.setTo(0.0f, (matOut < 0.0f));
+		clampBelow(matOut, 0.0f);
 		cv::normalize(matOut, matOut, 0.0, 1.0, cv::NORM_MINMAX);
-		matOut.copyTo(this->pathEdgeMat());
+		this->pathEdgeMat() = matOut;
+	}
+	else {
+		this->pathEdgeMat().release();
 	}
 
 	{
@@ -250,11 +260,9 @@ bool semt_retina::BoundaryBRM::prepareGradientMap(void)
 
 		auto width = pipe->probMapWidth();
 		auto height = pipe->probMapHeight();
-		auto N = width * height;
 
-		Mat matProb = Mat::zeros(height, width, CV_32F);
-		float* p_prob = matProb.ptr<float>(0);
-		memcpy(p_prob, p_rpes, N * sizeof(float));
+		// Read-only view of the pipeline's probability map.
+		Mat matProb(height, width, CV_32F, const_cast<float*>(p_rpes));
 
 		auto mean = cv::mean(matProb);
 		Mat matDst, matGrad, matOut;
@@ -263,9 +271,9 @@ bool semt_retina::BoundaryBRM::prepareGradientMap(void)
 		cv::sepFilter2D(matDst, matGrad, CV_32F, kernelX, kernelY, Point(-1, -1), 0.0, cv::BORDER_REFLECT);
 		matOut = matGrad(cv::Rect(0, 9, matGrad.cols, matGrad.rows - 18));
 
-		matOut.setTo(0.0f, (matOut < 0.0f));
+		clampBelow(matOut, 0.0f);
 		cv::normalize(matOut, matOut, 0.0, 1.0, cv::NORM_MINMAX);
-		matOut.copyTo(this->pathProbMat());
+		this->pathProbMat() = matOut;
 	}
 	return true;
 }
@@ -333,11 +341,8 @@ bool semt_retina::BoundaryBRM::preparePathCostMap(void)
 		}
 	}
 
-	Mat matCost;
-	matProb.copyTo(matCost);
+	matProb.convertTo(this->pathCostMat(), CV_32F, -1.0);
 	// cv::multiply(matProb, matEdge, matCost);
-	matCost *= -1.0f;
-	matCost.copyTo(this->pathCostMat());
 	return true;
 }
 

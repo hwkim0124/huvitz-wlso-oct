@@ -8,6 +8,7 @@
 #include "ret_segm.h"
 
 #include <algorithm>
+#include <utility>
 
 using namespace semt_retina;
 using namespace ret_segm;
@@ -61,8 +62,16 @@ bool semt_retina::RetinaInferPipeline::inferProbabilityMaps(void)
 	int input_h = (resa->isAngio() ? RetinaSegmentModel::inputHeightS() : RetinaSegmentModel::inputHeightM());
 	int n_class = RetinaSegmentModel::numberOfClasses();
 
+	// The sample has the network's size with the current models, and a resize would only copy.
+	const bool sameSize = (width == input_w && height == input_h && image->getCvMatConst().isContinuous());
+
 	CvImage input;
-	cv::resize(image->getCvMatConst(), input.getCvMat(), Size(input_w, input_h), 0.0, 0.0, INTER_AREA);
+	if (sameSize) {
+		input.getCvMat() = image->getCvMatConst();
+	}
+	else {
+		cv::resize(image->getCvMatConst(), input.getCvMat(), Size(input_w, input_h), 0.0, 0.0, INTER_AREA);
+	}
 
 	int map_size = (resa->isAngio() ? RetinaSegmentModel::outputProbMapSizeS() : RetinaSegmentModel::outputProbMapSizeM());
 	auto probs = SegmBufferVector<float>(map_size);
@@ -74,24 +83,29 @@ bool semt_retina::RetinaInferPipeline::inferProbabilityMaps(void)
 		return false;
 	}
 
-	cv::Mat src(input_h, input_w, CV_MAKETYPE(CV_32F, n_class), const_cast<float*>(p_prob));
-	cv::Mat dst;
-
-	cv::resize(src, dst, cv::Size(width, height), 0.0, 0.0, INTER_LINEAR);
 	SegmBufferVector<float> output;
-	if (dst.isContinuous()) {
-		output.assign((float*)dst.datastart, (float*)dst.dataend);
+	if (sameSize) {
+		output = std::move(probs);
 	}
 	else {
-		for (int i = 0; i < dst.rows; ++i) {
-			const float* row_ptr = dst.ptr<float>(i);
-			output.insert(output.end(), row_ptr, row_ptr + dst.cols * n_class);
+		cv::Mat src(input_h, input_w, CV_MAKETYPE(CV_32F, n_class), const_cast<float*>(p_prob));
+		cv::Mat dst;
+
+		cv::resize(src, dst, cv::Size(width, height), 0.0, 0.0, INTER_LINEAR);
+		if (dst.isContinuous()) {
+			output.assign((float*)dst.datastart, (float*)dst.dataend);
+		}
+		else {
+			for (int i = 0; i < dst.rows; ++i) {
+				const float* row_ptr = dst.ptr<float>(i);
+				output.insert(output.end(), row_ptr, row_ptr + dst.cols * n_class);
+			}
 		}
 	}
 
 	impl().map_width = width;
 	impl().map_height = height;
-	impl().probMaps = output;
+	impl().probMaps = std::move(output);
 
 	auto indice = SegmBufferVector<int>(width * height, 0);
 	auto* vits = probMapVitreous();
@@ -116,7 +130,7 @@ bool semt_retina::RetinaInferPipeline::inferProbabilityMaps(void)
 		}
 		indice[i] = max_idx;
 	}
-    impl().indices = indice;
+    impl().indices = std::move(indice);
 	return true;
 }
 
