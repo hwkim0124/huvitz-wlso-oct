@@ -1,0 +1,17 @@
+<Project>
+
+  <!--
+    vcpkg copies the DLLs a native project needs into $(OutDir) each time the project links, but
+    records them as outputs of the project only on builds where the link is skipped. A later build
+    that links then takes them for stale outputs, and IncrementalClean deletes them straight after
+    they were copied. Recording them on linking builds as well keeps them in place.
+  -->
+  <Target Name="WsoKeepVcpkgAppLocalDlls"
+          AfterTargets="AppLocalFromInstalled"
+          Condition="'@(VcpkgAppLocalDLLs)' != ''">
+    <ItemGroup>
+      <FileWrites Include="@(VcpkgAppLocalDLLs -> '$(OutDir)%(Filename)%(Extension)')" />
+    </ItemGroup>
+  </Target>
+
+</Project>

@@ -838,7 +838,7 @@ bool oct_scan::ScanAutoRefer::isTargetFound(void)
 bool oct_scan::ScanAutoRefer::isTargetAtCenter(void)
 {
 	int offset = getTargetOffsetFromCenter();
-	int centerMin = 0; // (isNarrowTarget() ? -35 : AUTO_REFER_CENTER_OFFSET_MIN);
+	int centerMin = (isNarrowTarget() ? -35 : AUTO_REFER_CENTER_OFFSET_MIN);
 	int centerMax = (isNarrowTarget() ? +35 : AUTO_REFER_CENTER_OFFSET_MAX);
 	bool center = false;
 	if (offset >= centerMin && offset <= centerMax) {
