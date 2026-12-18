@@ -7,6 +7,23 @@ using json = nlohmann::ordered_json;
 using namespace wso_domain;
 
 
+namespace
+{
+	// The vertical pattern types were 12 to 19 before they moved to 102 to 109, and
+	// protocol.json files saved earlier still hold the old numbers. Do not reuse them.
+	OctPatternType patternTypeFromSaved(int value)
+	{
+		switch (value) {
+		case 12: return OctPatternType::VERT_LINE;
+		case 14: return OctPatternType::VERT_RASTER;
+		case 17: return OctPatternType::VERT_CUBE;
+		case 18: return OctPatternType::VERT_ANGIO;
+		case 19: return OctPatternType::VERT_MULTI_LINE;
+		default: return static_cast<OctPatternType>(value);
+		}
+	}
+}
+
 
 std::string wso_domain::OctDataUtil::serializeToJson(const OctScanOffset& offset)
 {
@@ -85,8 +102,8 @@ bool wso_domain::OctDataUtil::populateFromJson(const std::string& jstr, OctScanP
 {
     auto j = json::parse(jstr);
     pattern.patternCode = j["pattern_code"];
-    pattern.patternType = j["pattern_type"];
-    pattern.previewType = j["preview_type"];
+    pattern.patternType = patternTypeFromSaved(j["pattern_type"].get<int>());
+    pattern.previewType = patternTypeFromSaved(j["preview_type"].get<int>());
     pattern.eyeRegion = j["eye_region"];
 
     pattern.rangeX = j["range_x"];

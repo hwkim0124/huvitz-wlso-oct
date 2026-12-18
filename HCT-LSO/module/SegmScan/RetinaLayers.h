@@ -25,6 +25,7 @@ namespace segm_scan
 
 		OcularLayer* getILM(void) const override;
 		OcularLayer* getNFL(void) const override;
+		OcularLayer* getGCL(void) const override;
 		OcularLayer* getIPL(void) const override;
 		OcularLayer* getOPL(void) const override;
 		OcularLayer* getIOS(void) const override;
@@ -35,6 +36,8 @@ namespace segm_scan
 		OcularLayer* getInner(void) const override;
 		OcularLayer* getOuter(void) const override;
 		OcularLayer* getOPR(void) const override;
+
+		void assignMidpointGCL(void);
 
 	private:
 		struct RetinaLayersImpl;

@@ -123,6 +123,11 @@ bool semt_retina::MacularSegmenter::segment(bool angio)
 		return false;
 	}
 
+	auto* bgcl = boundaryGCL();
+	if (!bgcl->detectBoundary()) {
+		return false;
+	}
+
 	crta->enableSourceDimensions();
 	band->upscaleToSourceDimensions();
 
@@ -133,6 +138,7 @@ bool semt_retina::MacularSegmenter::segment(bool angio)
 	bopl->reconstructLayer();
 	bipl->reconstructLayer();
 	bnfl->reconstructLayer();
+	bgcl->reconstructLayer();
 
 	bilm->reconstructLayer();
 
@@ -155,6 +161,7 @@ void semt_retina::MacularSegmenter::resetAlgorithms(void)
 
 	setBoundaryILM(new BoundaryILM(this));
 	setBoundaryNFL(new BoundaryNFL(this));
+	setBoundaryGCL(new BoundaryGCL(this));
 	setBoundaryIPL(new BoundaryIPL(this));
 	setBoundaryOPL(new BoundaryOPL(this));
 	setBoundaryONL(new BoundaryONL(this));

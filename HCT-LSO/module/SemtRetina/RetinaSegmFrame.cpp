@@ -84,6 +84,12 @@ const std::vector<int>& semt_retina::RetinaSegmFrame::boundaryNFL(void) const
 	return p->sourceYs();
 }
 
+const std::vector<int>& semt_retina::RetinaSegmFrame::boundaryGCL(void) const
+{
+	auto* p = impl().segm->boundaryGCL();
+	return p->sourceYs();
+}
+
 const std::vector<int>& semt_retina::RetinaSegmFrame::boundaryIPL(void) const
 {
 	auto* p = impl().segm->boundaryIPL();

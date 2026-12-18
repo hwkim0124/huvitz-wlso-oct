@@ -84,6 +84,7 @@ bool segm_scan::MacularBsegm::performAnalysis(bool meye)
 
 		layerILM()->initialize(frame.boundaryILM(), src_w, src_h);
 		layerNFL()->initialize(frame.boundaryNFL(), src_w, src_h);
+		layerGCL()->initialize(frame.boundaryGCL(), src_w, src_h);
 		layerIPL()->initialize(frame.boundaryIPL(), src_w, src_h);
 		layerOPL()->initialize(frame.boundaryOPL(), src_w, src_h);
 		layerIOS()->initialize(frame.boundaryIOS(), src_w, src_h);
@@ -104,14 +105,12 @@ bool segm_scan::MacularBsegm::performAnalysis(bool meye)
 		prepareSample(source(), sample());
 		if (!Preprocess::checkIfValidScanImage(sample(), getImageIndex())) {
 			goto failed;
-			// return false;
 		}
 
 		createGradients(sample(), gradients(), ascends(), descends());
 		if (!makeupRetinaBorders(isDisc, rangeX)) {
 			goto failed;
 		}
-		// return true;
 
 		buildLayerILM(sample(), layerInn(), layerOut(), layerILM());
 		buildLayerOut(ascends(), layerILM(), layerOut());
@@ -120,8 +119,7 @@ bool segm_scan::MacularBsegm::performAnalysis(bool meye)
 		buildLayerIOS(ascends(), layerILM(), layerOut(), layerOPR(), layerIOS());
 		buildLayerBRM(sample(), layerIOS(), layerOPR(), layerBRM());
 		buildLayerRPE(sample(), layerIOS(), layerOPR(), layerBRM(), layerRPE());
-		// return true;
-
+		
 		buildLayerOPL(sample(), layerILM(), layerIOS(), layerOPL());
 		buildLayerIPL(sample(), layerILM(), layerOPL(), layerIPL());
 		buildLayerNFL(sample(), layerILM(), layerIPL(), layerNFL());
@@ -156,6 +154,7 @@ bool segm_scan::MacularBsegm::performAnalysis(bool meye)
 			auto layers = getRetinaLayers();
 			layers->setRegionSize(source()->getWidth(), source()->getHeight());
 		}
+		getRetinaLayers()->assignMidpointGCL();
 		setResult(true);
 		return true;
 	}
@@ -982,6 +981,12 @@ OcularLayer * MacularBsegm::layerILM(void) const
 OcularLayer * MacularBsegm::layerNFL(void) const
 {
 	return getRetinaLayers()->getNFL();
+}
+
+
+OcularLayer * MacularBsegm::layerGCL(void) const
+{
+	return getRetinaLayers()->getGCL();
 }
 
 

@@ -24,6 +24,7 @@ namespace wso_domain
 	{
 		int ilms[OCT_SEGM_IMAGE_WIDTH_MAX] = { -1 };
 		int nfls[OCT_SEGM_IMAGE_WIDTH_MAX] = { -1 };
+		int gcls[OCT_SEGM_IMAGE_WIDTH_MAX] = { -1 };
 		int ipls[OCT_SEGM_IMAGE_WIDTH_MAX] = { -1 };
 		int opls[OCT_SEGM_IMAGE_WIDTH_MAX] = { -1 };
 		int ioss[OCT_SEGM_IMAGE_WIDTH_MAX] = { -1 };

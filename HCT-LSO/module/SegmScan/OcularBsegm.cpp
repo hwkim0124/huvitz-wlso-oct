@@ -461,6 +461,11 @@ OcularLayer * segm_scan::OcularBsegm::layerNFL(void) const
 	return nullptr;
 }
 
+OcularLayer * segm_scan::OcularBsegm::layerGCL(void) const
+{
+	return nullptr;
+}
+
 OcularLayer * segm_scan::OcularBsegm::layerIPL(void) const
 {
 	return nullptr;

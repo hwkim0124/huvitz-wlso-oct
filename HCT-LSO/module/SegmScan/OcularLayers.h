@@ -36,6 +36,7 @@ namespace segm_scan
 	
 		virtual OcularLayer* getILM(void) const;
 		virtual OcularLayer* getNFL(void) const;
+		virtual OcularLayer* getGCL(void) const;
 		virtual OcularLayer* getIPL(void) const;
 		virtual OcularLayer* getOPL(void) const;
 		virtual OcularLayer* getIOS(void) const;

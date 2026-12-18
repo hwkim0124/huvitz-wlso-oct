@@ -23,6 +23,7 @@ struct RetinaSegmenter::RetinaSegmenterImpl
 
 	unique_ptr<BoundaryILM> boundILM;
 	unique_ptr<BoundaryNFL> boundNFL;
+	unique_ptr<BoundaryGCL> boundGCL;
 	unique_ptr<BoundaryIPL> boundIPL;
 	unique_ptr<BoundaryOPL> boundOPL;
 	unique_ptr<BoundaryONL> boundONL;
@@ -90,6 +91,11 @@ BoundaryILM* semt_retina::RetinaSegmenter::boundaryILM(void) const
 BoundaryNFL* semt_retina::RetinaSegmenter::boundaryNFL(void) const
 {
 	return impl().boundNFL.get();
+}
+
+BoundaryGCL* semt_retina::RetinaSegmenter::boundaryGCL(void) const
+{
+	return impl().boundGCL.get();
 }
 
 BoundaryIPL* semt_retina::RetinaSegmenter::boundaryIPL(void) const
@@ -171,6 +177,12 @@ void semt_retina::RetinaSegmenter::setBoundaryILM(BoundaryILM* p)
 void semt_retina::RetinaSegmenter::setBoundaryNFL(BoundaryNFL* p)
 {
 	impl().boundNFL = move(unique_ptr<BoundaryNFL>(p));
+	return;
+}
+
+void semt_retina::RetinaSegmenter::setBoundaryGCL(BoundaryGCL* p)
+{
+	impl().boundGCL = move(unique_ptr<BoundaryGCL>(p));
 	return;
 }
 

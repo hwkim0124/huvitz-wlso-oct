@@ -186,6 +186,7 @@ if exist "$(SolutionDir)externs\cudnn\bin\cudnn64_9.dll" xcopy "$(SolutionDir)ex
   <ItemGroup>
     <ClInclude Include="BmoSmoother.h" />
     <ClInclude Include="BoundaryBRM.h" />
+    <ClInclude Include="BoundaryGCL.h" />
     <ClInclude Include="BoundaryILM.h" />
     <ClInclude Include="BoundaryINN.h" />
     <ClInclude Include="BoundaryIOS.h" />
@@ -221,6 +222,7 @@ if exist "$(SolutionDir)externs\cudnn\bin\cudnn64_9.dll" xcopy "$(SolutionDir)ex
   <ItemGroup>
     <ClCompile Include="BmoSmoother.cpp" />
     <ClCompile Include="BoundaryBRM.cpp" />
+    <ClCompile Include="BoundaryGCL.cpp" />
     <ClCompile Include="BoundaryILM.cpp" />
     <ClCompile Include="BoundaryINN.cpp" />
     <ClCompile Include="BoundaryIOS.cpp" />

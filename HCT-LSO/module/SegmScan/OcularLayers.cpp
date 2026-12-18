@@ -74,6 +74,11 @@ OcularLayer * segm_scan::OcularLayers::getNFL(void) const
 	return nullptr;
 }
 
+OcularLayer * segm_scan::OcularLayers::getGCL(void) const
+{
+	return nullptr;
+}
+
 OcularLayer * segm_scan::OcularLayers::getIPL(void) const
 {
 	return nullptr;
@@ -190,6 +195,7 @@ void segm_scan::OcularLayers::initializeAsRetina(unsigned int width, unsigned in
 
 	d_ptr->layers[static_cast<unsigned short>(OcularLayerType::ILM)] = OcularLayer(width, height);
 	d_ptr->layers[static_cast<unsigned short>(OcularLayerType::NFL)] = OcularLayer(width, height);
+	d_ptr->layers[static_cast<unsigned short>(OcularLayerType::GCL)] = OcularLayer(width, height);
 	d_ptr->layers[static_cast<unsigned short>(OcularLayerType::IPL)] = OcularLayer(width, height);
 	d_ptr->layers[static_cast<unsigned short>(OcularLayerType::OPL)] = OcularLayer(width, height);
 	d_ptr->layers[static_cast<unsigned short>(OcularLayerType::IOS)] = OcularLayer(width, height);

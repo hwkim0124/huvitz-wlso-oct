@@ -64,10 +64,10 @@ namespace WsoToolkit
             // In mm. The default follows the pattern selected, see ReflectLineSpaceSelected().
             cmbLineSpaces.ItemsSource = new string[] { "0.0", "0.5", "1.0", "1.5", "2.0", "2.5", "3.0", "3.5" };
             cmbLineSpaces.SelectedIndex = 0;
-            cmbUpperLayer.ItemsSource = new string[] { "ILM", "NFL", "IPL", "OPL", "IOS", "RPE", "BRM" };
+            cmbUpperLayer.ItemsSource = new string[] { "ILM", "NFL", "GCL", "IPL", "OPL", "IOS", "RPE", "BRM" };
             cmbUpperLayer.SelectedIndex = 0;
-            cmbLowerLayer.ItemsSource = new string[] { "ILM", "NFL", "IPL", "OPL", "IOS", "RPE", "BRM" };
-            cmbLowerLayer.SelectedIndex = 5;
+            cmbLowerLayer.ItemsSource = new string[] { "ILM", "NFL", "GCL", "IPL", "OPL", "IOS", "RPE", "BRM" };
+            cmbLowerLayer.SelectedIndex = 6;
 
             radioCameraSpeed3.IsChecked = true;
             radioEyeOd.IsChecked = true;
@@ -719,8 +719,8 @@ namespace WsoToolkit
         {
             if (IsMacularScanResult() || IsOpticDiscScanResult() || IsFundusScanResult())
             {
-                cmbUpperLayer.ItemsSource = new string[] { "ILM", "NFL", "IPL", "OPL", "IOS", "RPE", "BRM" };
-                cmbLowerLayer.ItemsSource = new string[] { "ILM", "NFL", "IPL", "OPL", "IOS", "RPE", "BRM" };
+                cmbUpperLayer.ItemsSource = new string[] { "ILM", "NFL", "GCL", "IPL", "OPL", "IOS", "RPE", "BRM" };
+                cmbLowerLayer.ItemsSource = new string[] { "ILM", "NFL", "GCL", "IPL", "OPL", "IOS", "RPE", "BRM" };
             }
             else
             {
@@ -731,7 +731,7 @@ namespace WsoToolkit
             if (IsMacularScanResult() || IsFundusScanResult())
             {
                 cmbUpperLayer.SelectedIndex = 0;
-                cmbLowerLayer.SelectedIndex = 5;
+                cmbLowerLayer.SelectedIndex = 6;
             }
             else if (IsOpticDiscScanResult())
             {

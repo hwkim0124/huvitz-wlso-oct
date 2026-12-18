@@ -87,6 +87,7 @@ bool segm_scan::DiscBsegm::performAnalysis(bool meye)
 
 		layerILM()->initialize(frame.boundaryILM(), src_w, src_h);
 		layerNFL()->initialize(frame.boundaryNFL(), src_w, src_h);
+		layerGCL()->initialize(frame.boundaryGCL(), src_w, src_h);
 		layerIPL()->initialize(frame.boundaryIPL(), src_w, src_h);
 		layerOPL()->initialize(frame.boundaryOPL(), src_w, src_h);
 		layerIOS()->initialize(frame.boundaryIOS(), src_w, src_h);
@@ -169,6 +170,7 @@ bool segm_scan::DiscBsegm::performAnalysis(bool meye)
 			auto layers = getRetinaLayers();
 			layers->setRegionSize(source()->getWidth(), source()->getHeight());
 		}
+		getRetinaLayers()->assignMidpointGCL();
 		setResult(true);
 		return true;
 	}

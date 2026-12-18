@@ -23,6 +23,8 @@ namespace WsoNativeLib
             [MarshalAs(UnmanagedType.ByValArray, ArraySubType = UnmanagedType.I4, SizeConst = SEGM_IMAGE_WIDTH_MAX)]
             public int[] nfls;
             [MarshalAs(UnmanagedType.ByValArray, ArraySubType = UnmanagedType.I4, SizeConst = SEGM_IMAGE_WIDTH_MAX)]
+            public int[] gcls;
+            [MarshalAs(UnmanagedType.ByValArray, ArraySubType = UnmanagedType.I4, SizeConst = SEGM_IMAGE_WIDTH_MAX)]
             public int[] ipls;
             [MarshalAs(UnmanagedType.ByValArray, ArraySubType = UnmanagedType.I4, SizeConst = SEGM_IMAGE_WIDTH_MAX)]
             public int[] opls;
@@ -67,6 +69,7 @@ namespace WsoNativeLib
             {
                 ilms = new int[SEGM_IMAGE_WIDTH_MAX];
                 nfls = new int[SEGM_IMAGE_WIDTH_MAX];
+                gcls = new int[SEGM_IMAGE_WIDTH_MAX];
                 ipls = new int[SEGM_IMAGE_WIDTH_MAX];
                 opls = new int[SEGM_IMAGE_WIDTH_MAX];
                 ioss = new int[SEGM_IMAGE_WIDTH_MAX];

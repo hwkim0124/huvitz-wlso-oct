@@ -415,6 +415,9 @@ bool oct_report::BscanContent::fetchRetinaBsegmResult(const OctScanPattern& patt
 	if (const auto& points = getLayerPoints(OcularLayerType::NFL); points.empty() == false) {
 		copy(points.begin(), points.end(), desc.nfls);
 	}
+	if (const auto& points = getLayerPoints(OcularLayerType::GCL); points.empty() == false) {
+		copy(points.begin(), points.end(), desc.gcls);
+	}
 	if (const auto& points = getLayerPoints(OcularLayerType::IPL); points.empty() == false) {
 		copy(points.begin(), points.end(), desc.ipls);
 	}
@@ -584,6 +587,10 @@ bool oct_report::BscanContent::exportBsegmResult(std::wstring path, const OctSca
 			layer = getLayerPoints(OcularLayerType::NFL);
 			j["layers"]["NFL"] = layer;
 		}
+		if (isLayerPoints(OcularLayerType::GCL) || true) {
+			layer = getLayerPoints(OcularLayerType::GCL);
+			j["layers"]["GCL"] = layer;
+		}
 		if (isLayerPoints(OcularLayerType::IPL) || true) {
 			layer = getLayerPoints(OcularLayerType::IPL);
 			j["layers"]["IPL"] = layer;
@@ -726,6 +733,15 @@ bool oct_report::BscanContent::importBsegmResult(std::wstring path, const OctSca
 				points = std::vector<int>(desc.getNumberOfScanPoints(), -1);
 			}
 			layers->setLayerPoints(OcularLayerType::OPR, points);
+
+			// Files exported before GCL was added have no such key.
+			try {
+				points = j.at("layers").at("GCL").get<std::vector<int>>();
+				layers->setLayerPoints(OcularLayerType::GCL, points);
+			}
+			catch (...) {
+				layers->assignMidpointGCL();
+			}
 			/*
 			layers->getILM()->setRegionSize(256, 384);
 			layers->getNFL()->setRegionSize(256, 384);

@@ -27,6 +27,9 @@
     <ClInclude Include="BoundaryILM.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="BoundaryGCL.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="BoundaryINN.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -126,6 +129,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="BoundaryILM.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="BoundaryGCL.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="BoundaryINN.cpp">

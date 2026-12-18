@@ -30,6 +30,7 @@ namespace semt_retina
 
 		const std::vector<int>& boundaryILM(void) const;
 		const std::vector<int>& boundaryNFL(void) const;
+		const std::vector<int>& boundaryGCL(void) const;
 		const std::vector<int>& boundaryIPL(void) const;
 		const std::vector<int>& boundaryOPL(void) const;
 		const std::vector<int>& boundaryONL(void) const;

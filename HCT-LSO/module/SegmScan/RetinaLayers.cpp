@@ -83,6 +83,13 @@ OcularLayer * segm_scan::RetinaLayers::getNFL(void) const
 }
 
 
+OcularLayer * segm_scan::RetinaLayers::getGCL(void) const
+{
+	auto type = static_cast<unsigned short>(OcularLayerType::GCL);
+	return getLayer(type);
+}
+
+
 OcularLayer * segm_scan::RetinaLayers::getIPL(void) const
 {
 	auto type = static_cast<unsigned short>(OcularLayerType::IPL);
@@ -141,6 +148,30 @@ OcularLayer * segm_scan::RetinaLayers::getOPR(void) const
 {
 	auto type = static_cast<unsigned short>(OcularLayerType::OPR);
 	return getLayer(type);
+}
+
+
+// For results that carry no GCL: the midpoint of NFL and IPL, -1 where either is missing.
+void segm_scan::RetinaLayers::assignMidpointGCL(void)
+{
+	auto* nfl = getNFL();
+	auto* ipl = getIPL();
+	auto* gcl = getGCL();
+	if (nfl == nullptr || ipl == nullptr || gcl == nullptr) {
+		return;
+	}
+
+	auto nfls = nfl->getYs();
+	auto ipls = ipl->getYs();
+	auto gcls = std::vector<int>(nfls.size(), -1);
+
+	for (size_t i = 0; i < nfls.size() && i < ipls.size(); i++) {
+		if (nfls[i] >= 0 && ipls[i] >= 0) {
+			gcls[i] = (nfls[i] + ipls[i]) / 2;
+		}
+	}
+	gcl->initialize(gcls, nfl->getRegionWidth(), nfl->getRegionHeight());
+	return;
 }
 
 

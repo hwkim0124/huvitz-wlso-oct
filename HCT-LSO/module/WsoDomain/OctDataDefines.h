@@ -8,7 +8,8 @@
 namespace wso_domain
 {
 	constexpr unsigned short NUMBER_OF_CORNEA_LAYERS = 2;
-	constexpr unsigned short NUMBER_OF_RETINA_LAYERS = 8;
+	// OcularLayerType ILM to BRM, walked as one consecutive range.
+	constexpr unsigned short NUMBER_OF_RETINA_LAYERS = 9;
 
 	constexpr int LAYER_POINT_INVALID = -1;
 
@@ -69,19 +70,23 @@ namespace wso_domain
 		UNKNOWN = 0,
 		ILM = 101,
 		NFL = 102,
-		IPL = 103,
-		OPL = 104,
-		IOS = 105,
-		RPE = 106,
-		OPR = 107,
-		BRM = 108,
-		BMO = 109,		//baseline for disc BMO Imgae
+		GCL = 103,
+		IPL = 104,
+		OPL = 105,
+		IOS = 106,
+		RPE = 107,
+		OPR = 108,
+		BRM = 109,
+		BMO = 110,		//baseline for disc BMO Imgae
 		EPI = 201,
 		BOW = 202,
 		END = 203,
 		INNER = 1,
 		OUTER = 2
 	};
+
+	static_assert(static_cast<int>(OcularLayerType::BRM) - static_cast<int>(OcularLayerType::ILM) + 1 == NUMBER_OF_RETINA_LAYERS,
+		"NUMBER_OF_RETINA_LAYERS must cover OcularLayerType ILM to BRM");
 
 
 	inline std::string WSODOMAIN_DLL_API LayerTypeToString(OcularLayerType type)
@@ -91,6 +96,9 @@ namespace wso_domain
 		}
 		if (type == OcularLayerType::NFL) {
 			return "NFL";
+		}
+		if (type == OcularLayerType::GCL) {
+			return "GCL";
 		}
 		if (type == OcularLayerType::IPL) {
 			return "IPL";

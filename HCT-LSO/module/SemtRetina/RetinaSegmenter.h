@@ -10,6 +10,7 @@
 
 #include "BoundaryILM.h"
 #include "BoundaryNFL.h"
+#include "BoundaryGCL.h"
 #include "BoundaryIPL.h"
 #include "BoundaryOPL.h"
 #include "BoundaryONL.h"
@@ -52,6 +53,7 @@ namespace semt_retina
 
 		BoundaryILM* boundaryILM(void) const;
 		BoundaryNFL* boundaryNFL(void) const;
+		BoundaryGCL* boundaryGCL(void) const;
 		BoundaryIPL* boundaryIPL(void) const;
 		BoundaryOPL* boundaryOPL(void) const;
 		BoundaryONL* boundaryONL(void) const;
@@ -73,6 +75,7 @@ namespace semt_retina
 
 		void setBoundaryILM(BoundaryILM* p);
 		void setBoundaryNFL(BoundaryNFL* p);
+		void setBoundaryGCL(BoundaryGCL* p);
 		void setBoundaryIPL(BoundaryIPL* p);
 		void setBoundaryOPL(BoundaryOPL* p);
 		void setBoundaryONL(BoundaryONL* p);

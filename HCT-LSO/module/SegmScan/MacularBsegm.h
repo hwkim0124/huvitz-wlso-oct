@@ -29,6 +29,7 @@ namespace segm_scan
 		OcularLayer* layerOut(void) const;
 		OcularLayer* layerILM(void) const;
 		OcularLayer* layerNFL(void) const;
+		OcularLayer* layerGCL(void) const;
 		OcularLayer* layerIPL(void) const;
 		OcularLayer* layerOPL(void) const;
 		OcularLayer* layerOPR(void) const;

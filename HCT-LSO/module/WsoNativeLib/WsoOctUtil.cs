@@ -186,6 +186,8 @@ namespace WsoNativeLib
                     return segm.ilms;
                 case OcularLayerType.NFL:
                     return segm.nfls;
+                case OcularLayerType.GCL:
+                    return segm.gcls;
                 case OcularLayerType.IPL:
                     return segm.ipls;
                 case OcularLayerType.OPL:
